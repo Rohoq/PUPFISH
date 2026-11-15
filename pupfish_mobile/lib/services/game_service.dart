@@ -176,9 +176,9 @@ class GameService {
   /// Endpoint nie wymaga autoryzacji, ale używamy [_authenticatedGet]
   /// dla spójności (nagłówek auth jest opcjonalny po stronie serwera).
   Future<List<dynamic>> getGameNews(int gameId, {int count = 10}) async {
-    final uri = Uri.parse('$baseUrl/games/$gameId/news/').replace(
-      queryParameters: {'count': count.toString()},
-    );
+    final uri = Uri.parse(
+      '$baseUrl/games/$gameId/news/',
+    ).replace(queryParameters: {'count': count.toString()});
 
     final res = await http.get(uri);
 
@@ -195,16 +195,16 @@ class GameService {
     throw Exception('Błąd pobierania newsów: ${res.statusCode}');
   }
 
-  Future<List<dynamic>> getMyLibrary() async {
-    final res = await _authenticatedGet(Uri.parse('$baseUrl/library/'));
+  Future<Map<String, dynamic>> getMyLibrary({int page = 1}) async {
+    final uri = Uri.parse(
+      '$baseUrl/library/',
+    ).replace(queryParameters: {'page': page.toString()});
+    final res = await _authenticatedGet(uri);
 
     debugPrint('MY LIBRARY: ${res.statusCode}');
 
     if (res.statusCode == 200) {
       final data = jsonDecode(res.body);
-      if (data is Map<String, dynamic> && data.containsKey('results')) {
-        return data['results'];
-      }
       return data;
     }
 
@@ -216,9 +216,9 @@ class GameService {
   // --- KOMENTARZE DO GIER ---
 
   Future<List<dynamic>> getGameComments(int gameId) async {
-    final uri = Uri.parse('$baseUrl/game-comments/').replace(
-      queryParameters: {'game': gameId.toString()},
-    );
+    final uri = Uri.parse(
+      '$baseUrl/game-comments/',
+    ).replace(queryParameters: {'game': gameId.toString()});
 
     final res = await _authenticatedGet(uri);
 
@@ -237,16 +237,15 @@ class GameService {
     required int gameId,
     required String comment,
   }) async {
-    final res = await _authenticatedPost(
-      Uri.parse('$baseUrl/game-comments/'),
-      {
-        'game': gameId,
-        'comment': comment,
-      },
-    );
+    final res = await _authenticatedPost(Uri.parse('$baseUrl/game-comments/'), {
+      'game': gameId,
+      'comment': comment,
+    });
 
     if (res.statusCode != 201) {
-      throw Exception('Błąd dodawania komentarza: ${res.statusCode} ${res.body}');
+      throw Exception(
+        'Błąd dodawania komentarza: ${res.statusCode} ${res.body}',
+      );
     }
   }
 
@@ -263,11 +262,9 @@ class GameService {
   // --- PLATFORMY GRY ---
 
   Future<List<dynamic>> getGamePlatforms({int? gameId}) async {
-    final uri = Uri.parse('$baseUrl/game-platforms/').replace(
-      queryParameters: {
-        if (gameId != null) 'game': gameId.toString(),
-      },
-    );
+    final uri = Uri.parse(
+      '$baseUrl/game-platforms/',
+    ).replace(queryParameters: {if (gameId != null) 'game': gameId.toString()});
     final res = await http.get(uri);
 
     if (res.statusCode == 200) {

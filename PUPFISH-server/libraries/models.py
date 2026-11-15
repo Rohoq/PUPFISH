@@ -1,5 +1,6 @@
 from django.conf import settings
 from django.db import models
+from django.core.validators import MinValueValidator, MaxValueValidator
 
 
 class GamesLibrary(models.Model):
@@ -14,7 +15,9 @@ class GamesLibrary(models.Model):
 
     game = models.ForeignKey("games.Game", on_delete=models.CASCADE)
 
-    rating = models.IntegerField(null=True, blank=True)
+    rating = models.IntegerField(
+        null=True, blank=True, validators=[MinValueValidator(1), MaxValueValidator(10)]
+    )
 
     state = models.CharField(max_length=20, choices=STATUS_CHOICES, default="playing")
 

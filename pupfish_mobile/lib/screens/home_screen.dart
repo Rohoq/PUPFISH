@@ -7,7 +7,17 @@ import 'posts_screen.dart';
 import 'platforms_screen.dart';
 
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key});
+  const HomeScreen({super.key, this.onDestinationSelected});
+
+  final ValueChanged<int>? onDestinationSelected;
+
+  void _openTab(BuildContext context, int index, Widget screen) {
+    if (onDestinationSelected != null) {
+      onDestinationSelected!(index);
+    } else {
+      Navigator.push(context, MaterialPageRoute(builder: (_) => screen));
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -34,11 +44,9 @@ class HomeScreen extends StatelessWidget {
               await AuthService().logout();
 
               if (context.mounted) {
-                Navigator.pushReplacement(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => const LoginScreen(),
-                  ),
+                Navigator.of(context, rootNavigator: true).pushAndRemoveUntil(
+                  MaterialPageRoute(builder: (_) => const LoginScreen()),
+                  (_) => false,
                 );
               }
             },
@@ -97,12 +105,8 @@ class HomeScreen extends StatelessWidget {
                         ),
                         const SizedBox(height: 16),
                         FilledButton.tonal(
-                          onPressed: () => Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => const GamesScreen(),
-                            ),
-                          ),
+                          onPressed: () =>
+                              _openTab(context, 1, const GamesScreen()),
                           style: FilledButton.styleFrom(
                             backgroundColor: Colors.white,
                             foregroundColor: const Color(0xFF168A83),
@@ -134,30 +138,21 @@ class HomeScreen extends StatelessWidget {
               icon: Icons.explore_outlined,
               title: 'Katalog gier',
               subtitle: 'Wyszukaj kolejny ulubiony tytuł',
-              onTap: () => Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const GamesScreen()),
-              ),
+              onTap: () => _openTab(context, 1, const GamesScreen()),
             ),
             const SizedBox(height: 12),
             _DestinationCard(
               icon: Icons.collections_bookmark_outlined,
               title: 'Moja biblioteka',
               subtitle: 'Wszystkie dodane przez Ciebie gry',
-              onTap: () => Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const LibraryScreen()),
-              ),
+              onTap: () => _openTab(context, 3, const LibraryScreen()),
             ),
             const SizedBox(height: 12),
             _DestinationCard(
               icon: Icons.forum_outlined,
               title: 'Dyskusje i posty',
               subtitle: 'Rozmawiaj o grach ze społecznością',
-              onTap: () => Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const PostsScreen()),
-              ),
+              onTap: () => _openTab(context, 2, const PostsScreen()),
             ),
             const SizedBox(height: 12),
             _DestinationCard(

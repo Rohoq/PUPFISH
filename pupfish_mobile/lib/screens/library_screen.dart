@@ -3,18 +3,23 @@ import '../services/game_service.dart';
 import '../widgets/game_cover.dart';
 
 class LibraryScreen extends StatefulWidget {
-  const LibraryScreen({super.key});
+  const LibraryScreen({super.key, this.gameService});
+
+  final GameService? gameService;
 
   @override
   State<LibraryScreen> createState() => _LibraryScreenState();
 }
 
 class _LibraryScreenState extends State<LibraryScreen> {
-  final _gameService = GameService();
+  late final _gameService = widget.gameService ?? GameService();
   final Set<int> _updatingEntries = {};
 
   List<dynamic> _games = [];
   bool _loading = true;
+  bool _loadingMore = false;
+  bool _hasMore = false;
+  int _page = 1;
 
   static const _statuses = <String, String>{
     'playing': 'W trakcie',
@@ -29,16 +34,19 @@ class _LibraryScreenState extends State<LibraryScreen> {
   }
 
   Future<void> _loadLibrary() async {
+    if (_loadingMore) return;
     setState(() {
       _loading = true;
     });
 
     try {
-      final games = await _gameService.getMyLibrary();
+      final data = await _gameService.getMyLibrary();
 
       if (!mounted) return;
       setState(() {
-        _games = games;
+        _games = data['results'] as List<dynamic>;
+        _page = 1;
+        _hasMore = data['next'] != null;
         _loading = false;
       });
     } catch (e) {
@@ -50,6 +58,27 @@ class _LibraryScreenState extends State<LibraryScreen> {
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text('Błąd: $e')));
+    }
+  }
+
+  Future<void> _loadMore() async {
+    if (_loading || _loadingMore || !_hasMore) return;
+    setState(() => _loadingMore = true);
+    try {
+      final data = await _gameService.getMyLibrary(page: _page + 1);
+      if (!mounted) return;
+      setState(() {
+        _games = [..._games, ...data['results'] as List<dynamic>];
+        _page++;
+        _hasMore = data['next'] != null;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Nie udało się pobrać kolejnej strony: $error')),
+      );
+    } finally {
+      if (mounted) setState(() => _loadingMore = false);
     }
   }
 
@@ -178,10 +207,21 @@ class _LibraryScreenState extends State<LibraryScreen> {
                       ],
                     )
                   : ListView.separated(
+                      physics: const AlwaysScrollableScrollPhysics(),
                       padding: const EdgeInsets.all(20),
-                      itemCount: _games.length,
+                      itemCount: _games.length + (_hasMore ? 1 : 0),
                       separatorBuilder: (_, _) => const SizedBox(height: 10),
                       itemBuilder: (context, index) {
+                        if (index == _games.length) {
+                          return Center(
+                            child: _loadingMore
+                                ? const CircularProgressIndicator()
+                                : FilledButton(
+                                    onPressed: _loadMore,
+                                    child: const Text('Pokaż więcej'),
+                                  ),
+                          );
+                        }
                         final game = _games[index] as Map<String, dynamic>;
                         final state = game['state'] as String?;
                         final rating = game['rating'];
