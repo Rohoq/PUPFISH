@@ -11,7 +11,7 @@ void main() {
     expect(find.byType(NavigationBar), findsOneWidget);
     expect(find.byType(NavigationDestination), findsNWidgets(5));
     await tester.tap(find.text('Profil'));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 400));
     expect(find.byType(ProfileScreen), findsOneWidget);
     expect(find.text('Profil już wkrótce'), findsOneWidget);
     expect(
@@ -19,8 +19,8 @@ void main() {
       4,
     );
     await tester.tap(find.text('Start'));
-    await tester.pumpAndSettle();
-    expect(find.text('Twoja kolekcja,\ntwoje zasady.'), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('Najlepsze gry według\nspołeczności'), findsOneWidget);
     expect(
       tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
       0,
@@ -39,7 +39,7 @@ void main() {
         1,
       );
       await tester.tap(find.text('Profil'));
-      await tester.pumpAndSettle();
+      await tester.pump(const Duration(milliseconds: 400));
       expect(find.text('Profil już wkrótce'), findsOneWidget);
     },
   );

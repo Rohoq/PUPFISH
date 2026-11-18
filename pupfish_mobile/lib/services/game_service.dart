@@ -5,6 +5,17 @@ import '../config/api_config.dart';
 import 'auth_service.dart';
 
 class GameService {
+  Future<List<Map<String, dynamic>>> getTopGames() async {
+    final response = await _authenticatedGet(
+      Uri.parse('$baseUrl/games/').replace(queryParameters: {'top': '10'}),
+    );
+    if (response.statusCode != 200) {
+      throw Exception('Nie udało się pobrać rankingu.');
+    }
+    final data = jsonDecode(response.body) as Map<String, dynamic>;
+    return (data['results'] as List).cast<Map<String, dynamic>>();
+  }
+
   final AuthService _authService = AuthService();
   String get baseUrl => ApiConfig.baseUrl;
 

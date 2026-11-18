@@ -65,7 +65,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   Text(
                     'Miło Cię widzieć!',
                     style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                      color: const Color(0xFF17283F),
+                      color: const Color(0xFF073B50),
                       fontWeight: FontWeight.w800,
                     ),
                   ),
@@ -73,7 +73,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   Text(
                     'Zaloguj się i wróć do swojej kolekcji.',
                     style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                      color: const Color(0xFF728092),
+                      color: const Color(0xFF456B7B),
                     ),
                   ),
                   const SizedBox(height: 28),
@@ -139,7 +139,7 @@ class _BrandMark extends StatelessWidget {
         Text(
           'pupfish',
           style: Theme.of(context).textTheme.titleLarge?.copyWith(
-            color: const Color(0xFF17283F),
+            color: const Color(0xFF073B50),
             fontWeight: FontWeight.w800,
             letterSpacing: -0.5,
           ),

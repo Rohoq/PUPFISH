@@ -34,7 +34,7 @@ class SteamNewsCard extends StatelessWidget {
                       style: const TextStyle(
                         fontWeight: FontWeight.w700,
                         fontSize: 14,
-                        color: Color(0xFF17283F),
+                        color: Color(0xFF073B50),
                       ),
                     ),
                   ),
@@ -44,7 +44,7 @@ class SteamNewsCard extends StatelessWidget {
                       child: Icon(
                         Icons.article_outlined,
                         size: 18,
-                        color: Color(0xFF168A83),
+                        color: Color(0xFF087E98),
                       ),
                     ),
                 ],

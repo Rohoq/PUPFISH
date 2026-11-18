@@ -15,7 +15,7 @@ class ProfileScreen extends StatelessWidget {
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(28),
               gradient: const LinearGradient(
-                colors: [Color(0xFF17283F), Color(0xFF168A83)],
+                colors: [Color(0xFF073B50), Color(0xFF087E98)],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
@@ -24,11 +24,11 @@ class ProfileScreen extends StatelessWidget {
               children: [
                 CircleAvatar(
                   radius: 42,
-                  backgroundColor: Color(0xFFE0F4EF),
+                  backgroundColor: Color(0xFFD2E8EB),
                   child: Icon(
                     Icons.person_rounded,
                     size: 52,
-                    color: Color(0xFF168A83),
+                    color: Color(0xFF087E98),
                   ),
                 ),
                 SizedBox(height: 18),
@@ -45,7 +45,7 @@ class ProfileScreen extends StatelessWidget {
                 Text(
                   'Gry, pasje i ludzie, z którymi je dzielisz.',
                   textAlign: TextAlign.center,
-                  style: TextStyle(color: Color(0xFFE1F6F1), height: 1.5),
+                  style: TextStyle(color: Color(0xFFE8FAFD), height: 1.5),
                 ),
               ],
             ),
@@ -59,7 +59,7 @@ class ProfileScreen extends StatelessWidget {
                 children: [
                   Icon(
                     Icons.auto_awesome_outlined,
-                    color: Color(0xFF168A83),
+                    color: Color(0xFF087E98),
                     size: 30,
                   ),
                   SizedBox(height: 16),
@@ -68,13 +68,13 @@ class ProfileScreen extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFF17283F),
+                      color: Color(0xFF073B50),
                     ),
                   ),
                   SizedBox(height: 10),
                   Text(
                     'Tutaj pojawią się informacje o Tobie i Twojej aktywności. Na razie to podgląd wyglądu profilu.',
-                    style: TextStyle(color: Color(0xFF728092), height: 1.6),
+                    style: TextStyle(color: Color(0xFF456B7B), height: 1.6),
                   ),
                 ],
               ),

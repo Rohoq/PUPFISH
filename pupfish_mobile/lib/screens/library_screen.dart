@@ -183,7 +183,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                         const SizedBox(height: 120),
                         const Icon(
                           Icons.collections_bookmark_outlined,
-                          color: Color(0xFF20A894),
+                          color: Color(0xFF087E98),
                           size: 52,
                         ),
                         const SizedBox(height: 16),
@@ -191,7 +191,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                           child: Text(
                             'Twoja biblioteka jest jeszcze pusta',
                             style: TextStyle(
-                              color: Color(0xFF17283F),
+                              color: Color(0xFF073B50),
                               fontWeight: FontWeight.w700,
                               fontSize: 17,
                             ),
@@ -201,7 +201,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                         const Center(
                           child: Text(
                             'Dodaj gry, które chcesz mieć pod ręką.',
-                            style: TextStyle(color: Color(0xFF728092)),
+                            style: TextStyle(color: Color(0xFF456B7B)),
                           ),
                         ),
                       ],
@@ -234,6 +234,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                             child: Row(
                               children: [
                                 GameCover(
+                                  gameId: game['game'] as int?,
                                   url:
                                       game['game_cover_url'] as String? ??
                                       game['cover_url'] as String?,
@@ -250,7 +251,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                                         maxLines: 2,
                                         overflow: TextOverflow.ellipsis,
                                         style: const TextStyle(
-                                          color: Color(0xFF17283F),
+                                          color: Color(0xFF073B50),
                                           fontWeight: FontWeight.w700,
                                           fontSize: 16,
                                         ),
@@ -259,7 +260,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                                       Text(
                                         'Premiera: ${game['game_release_date'] ?? 'brak danych'}',
                                         style: const TextStyle(
-                                          color: Color(0xFF728092),
+                                          color: Color(0xFF456B7B),
                                         ),
                                       ),
                                       const SizedBox(height: 8),
@@ -277,7 +278,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                                             size: 18,
                                           ),
                                           style: const TextStyle(
-                                            color: Color(0xFF168A83),
+                                            color: Color(0xFF087E98),
                                             fontSize: 13,
                                             fontWeight: FontWeight.w700,
                                           ),
@@ -317,7 +318,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                                                   ? 'Twoja ocena: ${rating.toInt()}/10'
                                                   : 'Nie oceniono',
                                               style: const TextStyle(
-                                                color: Color(0xFF728092),
+                                                color: Color(0xFF456B7B),
                                                 fontSize: 12,
                                               ),
                                             ),
@@ -343,7 +344,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                                               icon: const Icon(
                                                 Icons.edit_outlined,
                                                 size: 18,
-                                                color: Color(0xFF168A83),
+                                                color: Color(0xFF087E98),
                                               ),
                                             ),
                                         ],

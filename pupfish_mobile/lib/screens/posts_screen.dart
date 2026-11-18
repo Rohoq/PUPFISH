@@ -7,11 +7,7 @@ class PostsScreen extends StatefulWidget {
   final int? gameId;
   final String? gameTitle;
 
-  const PostsScreen({
-    super.key,
-    this.gameId,
-    this.gameTitle,
-  });
+  const PostsScreen({super.key, this.gameId, this.gameTitle});
 
   @override
   State<PostsScreen> createState() => _PostsScreenState();
@@ -53,9 +49,9 @@ class _PostsScreenState extends State<PostsScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() => _loading = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Błąd ładowania postów: $e')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Błąd ładowania postów: $e')));
     }
   }
 
@@ -86,7 +82,9 @@ class _PostsScreenState extends State<PostsScreen> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+          ),
           title: Text(
             widget.gameTitle != null
                 ? 'Nowy post dla: ${widget.gameTitle}'
@@ -103,7 +101,10 @@ class _PostsScreenState extends State<PostsScreen> {
                   if (widget.gameId == null) ...[
                     const Text(
                       'Wybierz grę:',
-                      style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+                      style: TextStyle(
+                        fontWeight: FontWeight.w600,
+                        fontSize: 13,
+                      ),
                     ),
                     const SizedBox(height: 6),
                     if (loadingGames)
@@ -115,8 +116,13 @@ class _PostsScreenState extends State<PostsScreen> {
                         value: selectedGameId,
                         isExpanded: true,
                         decoration: InputDecoration(
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 10,
+                          ),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
                         ),
                         items: availableGames.map<DropdownMenuItem<int>>((g) {
                           return DropdownMenuItem<int>(
@@ -144,7 +150,9 @@ class _PostsScreenState extends State<PostsScreen> {
                     controller: titleController,
                     decoration: InputDecoration(
                       hintText: 'Wpisz tytuł posta...',
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
                     ),
                   ),
                   const SizedBox(height: 14),
@@ -158,7 +166,9 @@ class _PostsScreenState extends State<PostsScreen> {
                     maxLines: 4,
                     decoration: InputDecoration(
                       hintText: 'Podziel się swoją opinią lub pytaniem...',
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
                     ),
                   ),
                 ],
@@ -175,7 +185,9 @@ class _PostsScreenState extends State<PostsScreen> {
                 final title = titleController.text.trim();
                 final content = contentController.text.trim();
 
-                if (title.isEmpty || content.isEmpty || selectedGameId == null) {
+                if (title.isEmpty ||
+                    content.isEmpty ||
+                    selectedGameId == null) {
                   ScaffoldMessenger.of(ctx).showSnackBar(
                     const SnackBar(content: Text('Uzupełnij wszystkie pola!')),
                   );
@@ -205,9 +217,9 @@ class _PostsScreenState extends State<PostsScreen> {
     );
 
     if (created == true && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Post został opublikowany')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Post został opublikowany')));
       _currentPage = 1;
       _loadPosts();
     }
@@ -218,7 +230,9 @@ class _PostsScreenState extends State<PostsScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('Usuń post'),
-        content: const Text('Czy na pewno chcesz usunąć ten post wraz z komentarzami?'),
+        content: const Text(
+          'Czy na pewno chcesz usunąć ten post wraz z komentarzami?',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
@@ -241,14 +255,14 @@ class _PostsScreenState extends State<PostsScreen> {
       setState(() {
         _posts.removeWhere((p) => p['id'] == postId);
       });
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Post został usunięty')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Post został usunięty')));
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Nie udało się usunąć posta: $e')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Nie udało się usunąć posta: $e')));
     }
   }
 
@@ -269,12 +283,10 @@ class _PostsScreenState extends State<PostsScreen> {
         : 'Posty i dyskusje';
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(titleText),
-      ),
+      appBar: AppBar(title: Text(titleText)),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _showCreatePostDialog,
-        backgroundColor: const Color(0xFF20A894),
+        backgroundColor: const Color(0xFF087E98),
         foregroundColor: Colors.white,
         icon: const Icon(Icons.add_comment_rounded),
         label: const Text('Nowy post'),
@@ -290,7 +302,7 @@ class _PostsScreenState extends State<PostsScreen> {
                         const SizedBox(height: 120),
                         const Icon(
                           Icons.forum_outlined,
-                          color: Color(0xFF20A894),
+                          color: Color(0xFF087E98),
                           size: 52,
                         ),
                         const SizedBox(height: 16),
@@ -298,7 +310,7 @@ class _PostsScreenState extends State<PostsScreen> {
                           child: Text(
                             'Brak postów',
                             style: TextStyle(
-                              color: Color(0xFF17283F),
+                              color: Color(0xFF073B50),
                               fontWeight: FontWeight.w700,
                               fontSize: 17,
                             ),
@@ -308,7 +320,7 @@ class _PostsScreenState extends State<PostsScreen> {
                         const Center(
                           child: Text(
                             'Bądź pierwszą osobą, która rozpocznie dyskusję!',
-                            style: TextStyle(color: Color(0xFF728092)),
+                            style: TextStyle(color: Color(0xFF456B7B)),
                           ),
                         ),
                       ],
@@ -319,14 +331,20 @@ class _PostsScreenState extends State<PostsScreen> {
                           child: ListView.separated(
                             padding: const EdgeInsets.fromLTRB(20, 12, 20, 80),
                             itemCount: _posts.length,
-                            separatorBuilder: (_, _) => const SizedBox(height: 12),
+                            separatorBuilder: (_, _) =>
+                                const SizedBox(height: 12),
                             itemBuilder: (context, index) {
-                              final post = _posts[index] as Map<String, dynamic>;
+                              final post =
+                                  _posts[index] as Map<String, dynamic>;
                               final postId = post['id'] as int;
-                              final title = post['title'] as String? ?? 'Bez tytułu';
+                              final title =
+                                  post['title'] as String? ?? 'Bez tytułu';
                               final content = post['content'] as String? ?? '';
-                              final username = post['username'] as String? ?? 'Użytkownik';
-                              final dateStr = _formatDate(post['created_at'] as String?);
+                              final username =
+                                  post['username'] as String? ?? 'Użytkownik';
+                              final dateStr = _formatDate(
+                                post['created_at'] as String?,
+                              );
 
                               return Card(
                                 clipBehavior: Clip.antiAlias,
@@ -335,7 +353,8 @@ class _PostsScreenState extends State<PostsScreen> {
                                     await Navigator.push(
                                       context,
                                       MaterialPageRoute(
-                                        builder: (_) => PostDetailScreen(post: post),
+                                        builder: (_) =>
+                                            PostDetailScreen(post: post),
                                       ),
                                     );
                                     _loadPosts();
@@ -343,23 +362,26 @@ class _PostsScreenState extends State<PostsScreen> {
                                   child: Padding(
                                     padding: const EdgeInsets.all(16),
                                     child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       children: [
                                         Row(
                                           children: [
                                             Container(
-                                              padding: const EdgeInsets.symmetric(
-                                                horizontal: 8,
-                                                vertical: 4,
-                                              ),
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                    horizontal: 8,
+                                                    vertical: 4,
+                                                  ),
                                               decoration: BoxDecoration(
-                                                color: const Color(0xFFE7F4F1),
-                                                borderRadius: BorderRadius.circular(8),
+                                                color: const Color(0xFFBDEFF6),
+                                                borderRadius:
+                                                    BorderRadius.circular(8),
                                               ),
                                               child: Text(
                                                 username,
                                                 style: const TextStyle(
-                                                  color: Color(0xFF168A83),
+                                                  color: Color(0xFF087E98),
                                                   fontWeight: FontWeight.w700,
                                                   fontSize: 12,
                                                 ),
@@ -369,29 +391,32 @@ class _PostsScreenState extends State<PostsScreen> {
                                             Text(
                                               dateStr,
                                               style: const TextStyle(
-                                                color: Color(0xFF728092),
+                                                color: Color(0xFF456B7B),
                                                 fontSize: 12,
                                               ),
                                             ),
                                             const Spacer(),
-                                            IconButton(
-                                              icon: const Icon(
-                                                Icons.delete_outline_rounded,
-                                                size: 18,
-                                                color: Colors.grey,
+                                            if (post['can_delete'] == true)
+                                              IconButton(
+                                                icon: const Icon(
+                                                  Icons.delete_outline_rounded,
+                                                  size: 18,
+                                                  color: Colors.grey,
+                                                ),
+                                                padding: EdgeInsets.zero,
+                                                constraints:
+                                                    const BoxConstraints(),
+                                                tooltip: 'Usuń post',
+                                                onPressed: () =>
+                                                    _deletePost(postId),
                                               ),
-                                              padding: EdgeInsets.zero,
-                                              constraints: const BoxConstraints(),
-                                              tooltip: 'Usuń post',
-                                              onPressed: () => _deletePost(postId),
-                                            ),
                                           ],
                                         ),
                                         const SizedBox(height: 10),
                                         Text(
                                           title,
                                           style: const TextStyle(
-                                            color: Color(0xFF17283F),
+                                            color: Color(0xFF073B50),
                                             fontWeight: FontWeight.w700,
                                             fontSize: 16,
                                           ),
@@ -402,7 +427,7 @@ class _PostsScreenState extends State<PostsScreen> {
                                           maxLines: 3,
                                           overflow: TextOverflow.ellipsis,
                                           style: const TextStyle(
-                                            color: Color(0xFF728092),
+                                            color: Color(0xFF456B7B),
                                             fontSize: 14,
                                             height: 1.4,
                                           ),
@@ -413,13 +438,13 @@ class _PostsScreenState extends State<PostsScreen> {
                                             Icon(
                                               Icons.mode_comment_outlined,
                                               size: 16,
-                                              color: Color(0xFF20A894),
+                                              color: Color(0xFF087E98),
                                             ),
                                             SizedBox(width: 6),
                                             Text(
                                               'Zobacz dyskusję i komentarze',
                                               style: TextStyle(
-                                                color: Color(0xFF20A894),
+                                                color: Color(0xFF087E98),
                                                 fontWeight: FontWeight.w600,
                                                 fontSize: 13,
                                               ),
@@ -428,7 +453,7 @@ class _PostsScreenState extends State<PostsScreen> {
                                             Icon(
                                               Icons.arrow_forward_ios_rounded,
                                               size: 14,
-                                              color: Color(0xFF728092),
+                                              color: Color(0xFF456B7B),
                                             ),
                                           ],
                                         ),
@@ -457,11 +482,13 @@ class _PostsScreenState extends State<PostsScreen> {
                                   icon: const Icon(Icons.chevron_left),
                                 ),
                                 Padding(
-                                  padding: const EdgeInsets.symmetric(horizontal: 18),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 18,
+                                  ),
                                   child: Text(
                                     '$_currentPage / $_totalPages',
                                     style: const TextStyle(
-                                      color: Color(0xFF17283F),
+                                      color: Color(0xFF073B50),
                                       fontWeight: FontWeight.w700,
                                     ),
                                   ),
@@ -485,4 +512,3 @@ class _PostsScreenState extends State<PostsScreen> {
     );
   }
 }
-

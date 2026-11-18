@@ -20,6 +20,15 @@ class GameListView(generics.ListAPIView):
     filter_backends = [filters.SearchFilter]
     search_fields = ["name"]
 
+    def filter_queryset(self, queryset):
+        queryset = super().filter_queryset(queryset)
+        if self.request.query_params.get("top") == "10":
+            # Search first, then rank and limit the matching rated games.
+            return queryset.filter(rating__isnull=False).order_by(
+                "-rating", "-rating_count", "id"
+            )[:10]
+        return queryset
+
 
 class GameNewsView(APIView):
     permission_classes = [AllowAny]

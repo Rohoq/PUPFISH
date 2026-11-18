@@ -202,6 +202,7 @@ class _GameDetailsScreenState extends State<GameDetailsScreen> {
             Center(
               child: GameCover(
                 url: game['cover_url'] as String?,
+                gameId: _gameId,
                 width: 190,
                 height: 250,
                 borderRadius: 22,
@@ -211,7 +212,7 @@ class _GameDetailsScreenState extends State<GameDetailsScreen> {
             Text(
               gameTitle,
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                color: const Color(0xFF17283F),
+                color: const Color(0xFF073B50),
                 fontWeight: FontWeight.w800,
               ),
             ),
@@ -272,8 +273,8 @@ class _GameDetailsScreenState extends State<GameDetailsScreen> {
               label: const Text('Dyskusje i posty o tej grze'),
               style: OutlinedButton.styleFrom(
                 minimumSize: const Size(0, 50),
-                foregroundColor: const Color(0xFF168A83),
-                side: const BorderSide(color: Color(0xFF168A83)),
+                foregroundColor: const Color(0xFF087E98),
+                side: const BorderSide(color: Color(0xFF087E98)),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14),
                 ),
@@ -285,7 +286,7 @@ class _GameDetailsScreenState extends State<GameDetailsScreen> {
             Text(
               'Komentarze społeczności (${_comments.length})',
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                color: const Color(0xFF17283F),
+                color: const Color(0xFF073B50),
                 fontWeight: FontWeight.w800,
               ),
             ),
@@ -297,7 +298,7 @@ class _GameDetailsScreenState extends State<GameDetailsScreen> {
             Text(
               'Aktualności ze Steam',
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                color: const Color(0xFF17283F),
+                color: const Color(0xFF073B50),
                 fontWeight: FontWeight.w800,
               ),
             ),
@@ -329,7 +330,7 @@ class _GameDetailsScreenState extends State<GameDetailsScreen> {
           style: TextStyle(
             fontWeight: FontWeight.w700,
             fontSize: 13,
-            color: Color(0xFF728092),
+            color: Color(0xFF456B7B),
           ),
         ),
         const SizedBox(height: 8),
@@ -341,7 +342,7 @@ class _GameDetailsScreenState extends State<GameDetailsScreen> {
             return Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
               decoration: BoxDecoration(
-                color: const Color(0xFFE7F4F1),
+                color: const Color(0xFFBDEFF6),
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Row(
@@ -350,13 +351,13 @@ class _GameDetailsScreenState extends State<GameDetailsScreen> {
                   const Icon(
                     Icons.sports_esports_rounded,
                     size: 14,
-                    color: Color(0xFF168A83),
+                    color: Color(0xFF087E98),
                   ),
                   const SizedBox(width: 5),
                   Text(
                     name,
                     style: const TextStyle(
-                      color: Color(0xFF168A83),
+                      color: Color(0xFF087E98),
                       fontWeight: FontWeight.w600,
                       fontSize: 12,
                     ),
@@ -454,7 +455,7 @@ class _GameDetailsScreenState extends State<GameDetailsScreen> {
                           user,
                           style: const TextStyle(
                             fontWeight: FontWeight.w700,
-                            color: Color(0xFF17283F),
+                            color: Color(0xFF073B50),
                             fontSize: 13,
                           ),
                         ),
@@ -467,16 +468,18 @@ class _GameDetailsScreenState extends State<GameDetailsScreen> {
                                 fontSize: 11,
                               ),
                             ),
-                            const SizedBox(width: 4),
-                            IconButton(
-                              icon: const Icon(Icons.close, size: 16),
-                              visualDensity: VisualDensity.compact,
-                              padding: EdgeInsets.zero,
-                              constraints: const BoxConstraints(),
-                              color: Colors.grey[400],
-                              tooltip: 'Usuń',
-                              onPressed: () => _deleteComment(commentId),
-                            ),
+                            if (c['can_delete'] == true) ...[
+                              const SizedBox(width: 4),
+                              IconButton(
+                                icon: const Icon(Icons.close, size: 16),
+                                visualDensity: VisualDensity.compact,
+                                padding: EdgeInsets.zero,
+                                constraints: const BoxConstraints(),
+                                color: Colors.grey[400],
+                                tooltip: 'Usuń',
+                                onPressed: () => _deleteComment(commentId),
+                              ),
+                            ],
                           ],
                         ),
                       ],
@@ -485,7 +488,7 @@ class _GameDetailsScreenState extends State<GameDetailsScreen> {
                     Text(
                       text,
                       style: const TextStyle(
-                        color: Color(0xFF17283F),
+                        color: Color(0xFF073B50),
                         fontSize: 14,
                       ),
                     ),
@@ -569,15 +572,15 @@ class _GameInfoRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Icon(icon, color: const Color(0xFF20A894)),
+        Icon(icon, color: const Color(0xFF087E98)),
         const SizedBox(width: 12),
         Expanded(
-          child: Text(label, style: const TextStyle(color: Color(0xFF728092))),
+          child: Text(label, style: const TextStyle(color: Color(0xFF456B7B))),
         ),
         Text(
           value,
           style: const TextStyle(
-            color: Color(0xFF17283F),
+            color: Color(0xFF073B50),
             fontWeight: FontWeight.w700,
           ),
         ),
