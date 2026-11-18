@@ -55,11 +55,9 @@ class _GamesScreenState extends State<GamesScreen> {
         _loading = false;
       });
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Błąd: $e'),
-        ),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Błąd: $e')));
     }
   }
 
@@ -97,9 +95,7 @@ class _GamesScreenState extends State<GamesScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Odkrywaj gry'),
-      ),
+      appBar: AppBar(title: const Text('Odkrywaj gry')),
       body: Column(
         children: [
           Padding(
@@ -110,9 +106,9 @@ class _GamesScreenState extends State<GamesScreen> {
                 Text(
                   'Znajdź swoją następną grę',
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        color: const Color(0xFF17283F),
-                        fontWeight: FontWeight.w700,
-                      ),
+                    color: const Color(0xFF073B50),
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
                 const SizedBox(height: 12),
                 TextField(
@@ -136,30 +132,27 @@ class _GamesScreenState extends State<GamesScreen> {
             child: _loading
                 ? const Center(child: CircularProgressIndicator())
                 : _games.isEmpty
-                    ? _EmptyGames(onRetry: _loadGames)
-                    : RefreshIndicator(
-                        onRefresh: _loadGames,
-                        child: ListView.separated(
-                          padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
-                          itemCount: _games.length,
-                          separatorBuilder: (_, _) =>
-                              const SizedBox(height: 10),
-                          itemBuilder: (context, index) {
-                            final game =
-                                _games[index] as Map<String, dynamic>;
-                            return _GameCard(
-                              game: game,
-                              onTap: () => Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) =>
-                                      GameDetailsScreen(game: game),
-                                ),
-                              ),
-                            );
-                          },
-                        ),
-                      ),
+                ? _EmptyGames(onRetry: _loadGames)
+                : RefreshIndicator(
+                    onRefresh: _loadGames,
+                    child: ListView.separated(
+                      padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+                      itemCount: _games.length,
+                      separatorBuilder: (_, _) => const SizedBox(height: 10),
+                      itemBuilder: (context, index) {
+                        final game = _games[index] as Map<String, dynamic>;
+                        return _GameCard(
+                          game: game,
+                          onTap: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => GameDetailsScreen(game: game),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
           ),
           if (!_loading && _games.isNotEmpty)
             Padding(
@@ -177,15 +170,14 @@ class _GamesScreenState extends State<GamesScreen> {
                     child: Text(
                       '$_currentPage / $_totalPages',
                       style: const TextStyle(
-                        color: Color(0xFF17283F),
+                        color: Color(0xFF073B50),
                         fontWeight: FontWeight.w700,
                       ),
                     ),
                   ),
                   IconButton.filledTonal(
                     tooltip: 'Następna strona',
-                    onPressed:
-                        _currentPage < _totalPages ? _nextPage : null,
+                    onPressed: _currentPage < _totalPages ? _nextPage : null,
                     icon: const Icon(Icons.chevron_right),
                   ),
                 ],
@@ -218,7 +210,10 @@ class _GameCard extends StatelessWidget {
           padding: const EdgeInsets.all(12),
           child: Row(
             children: [
-              GameCover(url: game['cover_url'] as String?),
+              GameCover(
+                url: game['cover_url'] as String?,
+                gameId: game['id'] as int?,
+              ),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(
@@ -229,7 +224,7 @@ class _GameCard extends StatelessWidget {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        color: Color(0xFF17283F),
+                        color: Color(0xFF073B50),
                         fontWeight: FontWeight.w700,
                         fontSize: 16,
                       ),
@@ -237,7 +232,7 @@ class _GameCard extends StatelessWidget {
                     const SizedBox(height: 8),
                     Text(
                       'Premiera: ${game['release_date'] ?? 'brak danych'}',
-                      style: const TextStyle(color: Color(0xFF728092)),
+                      style: const TextStyle(color: Color(0xFF456B7B)),
                     ),
                     const SizedBox(height: 8),
                     Row(
@@ -251,7 +246,7 @@ class _GameCard extends StatelessWidget {
                         Text(
                           ratingLabel,
                           style: const TextStyle(
-                            color: Color(0xFF728092),
+                            color: Color(0xFF456B7B),
                             fontSize: 13,
                           ),
                         ),
@@ -260,7 +255,7 @@ class _GameCard extends StatelessWidget {
                   ],
                 ),
               ),
-              const Icon(Icons.chevron_right, color: Color(0xFF728092)),
+              const Icon(Icons.chevron_right, color: Color(0xFF456B7B)),
             ],
           ),
         ),
@@ -282,7 +277,7 @@ class _EmptyGames extends StatelessWidget {
         const SizedBox(height: 90),
         const Icon(
           Icons.search_off_rounded,
-          color: Color(0xFF20A894),
+          color: Color(0xFF087E98),
           size: 48,
         ),
         const SizedBox(height: 12),
@@ -290,7 +285,7 @@ class _EmptyGames extends StatelessWidget {
           child: Text(
             'Nie znaleziono gier',
             style: TextStyle(
-              color: Color(0xFF17283F),
+              color: Color(0xFF073B50),
               fontWeight: FontWeight.w700,
               fontSize: 17,
             ),
@@ -300,7 +295,7 @@ class _EmptyGames extends StatelessWidget {
         const Center(
           child: Text(
             'Spróbuj zmienić wyszukiwaną frazę.',
-            style: TextStyle(color: Color(0xFF728092)),
+            style: TextStyle(color: Color(0xFF456B7B)),
           ),
         ),
         Center(

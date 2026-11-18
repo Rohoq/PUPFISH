@@ -40,9 +40,9 @@ class _PlatformsScreenState extends State<PlatformsScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() => _loading = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Błąd: $e')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Błąd: $e')));
     }
   }
 
@@ -62,14 +62,14 @@ class _PlatformsScreenState extends State<PlatformsScreen> {
 
       setState(() => _userPlatforms = updated);
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Platforma została dodana')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Platforma została dodana')));
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Błąd dodawania: $e')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Błąd dodawania: $e')));
     } finally {
       if (mounted) setState(() => _processingIds.remove(platformId));
     }
@@ -107,14 +107,14 @@ class _PlatformsScreenState extends State<PlatformsScreen> {
         _userPlatforms.removeWhere((up) => up['id'] == entryId);
       });
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Usunięto platformę "$name"')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Usunięto platformę "$name"')));
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Błąd usuwania: $e')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Błąd usuwania: $e')));
     } finally {
       if (mounted) setState(() => _processingIds.remove(entryId));
     }
@@ -139,9 +139,9 @@ class _PlatformsScreenState extends State<PlatformsScreen> {
                   Text(
                     'Twoje platformy',
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          color: const Color(0xFF17283F),
-                          fontWeight: FontWeight.w800,
-                        ),
+                      color: const Color(0xFF073B50),
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
                   const SizedBox(height: 6),
                   Text(
@@ -170,15 +170,14 @@ class _PlatformsScreenState extends State<PlatformsScreen> {
                         final entryId = up['id'] as int;
                         final name =
                             up['platform_name'] as String? ?? 'Platforma';
-                        final isProcessing =
-                            _processingIds.contains(entryId);
+                        final isProcessing = _processingIds.contains(entryId);
 
                         return InputChip(
                           label: Text(
                             name,
                             style: const TextStyle(
                               fontWeight: FontWeight.w600,
-                              color: Color(0xFF17283F),
+                              color: Color(0xFF073B50),
                             ),
                           ),
                           deleteIcon: isProcessing
@@ -193,7 +192,7 @@ class _PlatformsScreenState extends State<PlatformsScreen> {
                           onDeleted: isProcessing
                               ? null
                               : () => _removePlatform(entryId, name),
-                          backgroundColor: const Color(0xFFE7F4F1),
+                          backgroundColor: const Color(0xFFBDEFF6),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
                             side: BorderSide.none,
@@ -205,9 +204,9 @@ class _PlatformsScreenState extends State<PlatformsScreen> {
                   Text(
                     'Dostępne platformy',
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          color: const Color(0xFF17283F),
-                          fontWeight: FontWeight.w800,
-                        ),
+                      color: const Color(0xFF073B50),
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
                   const SizedBox(height: 6),
                   Text(
@@ -246,12 +245,12 @@ class _PlatformsScreenState extends State<PlatformsScreen> {
                               width: 40,
                               height: 40,
                               decoration: BoxDecoration(
-                                color: const Color(0xFFE7F4F1),
+                                color: const Color(0xFFBDEFF6),
                                 borderRadius: BorderRadius.circular(12),
                               ),
                               child: const Icon(
                                 Icons.sports_esports_rounded,
-                                color: Color(0xFF168A83),
+                                color: Color(0xFF087E98),
                                 size: 22,
                               ),
                             ),
@@ -259,7 +258,7 @@ class _PlatformsScreenState extends State<PlatformsScreen> {
                               name,
                               style: const TextStyle(
                                 fontWeight: FontWeight.w600,
-                                color: Color(0xFF17283F),
+                                color: Color(0xFF073B50),
                               ),
                             ),
                             trailing: isProcessing
@@ -273,12 +272,13 @@ class _PlatformsScreenState extends State<PlatformsScreen> {
                                 : IconButton(
                                     icon: const Icon(
                                       Icons.add_circle_outline_rounded,
-                                      color: Color(0xFF20A894),
+                                      color: Color(0xFF087E98),
                                     ),
                                     onPressed: () => _addPlatform(pId),
                                   ),
-                            onTap:
-                                isProcessing ? null : () => _addPlatform(pId),
+                            onTap: isProcessing
+                                ? null
+                                : () => _addPlatform(pId),
                           ),
                         );
                       },
@@ -289,4 +289,3 @@ class _PlatformsScreenState extends State<PlatformsScreen> {
     );
   }
 }
-

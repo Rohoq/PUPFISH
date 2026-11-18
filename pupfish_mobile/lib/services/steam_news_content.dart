@@ -11,13 +11,13 @@ class SteamNewsContent {
   static String toPlainText(String contents) {
     var text = contents
         .replaceAll(r'\', '\n\n')
-        .replaceAll(
+        .replaceAllMapped(
           RegExp(
             r'\[url=[^\]]*\](.*?)\[/url\]',
             caseSensitive: false,
             dotAll: true,
           ),
-          r'$1',
+          (match) => match.group(1)!,
         )
         .replaceAll(
           RegExp(r'\[img\].*?\[/img\]', caseSensitive: false, dotAll: true),

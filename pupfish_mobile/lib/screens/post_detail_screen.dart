@@ -43,9 +43,9 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() => _loading = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Błąd pobierania komentarzy: $e')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Błąd pobierania komentarzy: $e')));
     }
   }
 
@@ -61,9 +61,9 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
       await _loadComments();
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Błąd dodawania komentarza: $e')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Błąd dodawania komentarza: $e')));
     } finally {
       if (mounted) setState(() => _submitting = false);
     }
@@ -127,7 +127,9 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
     final createdAt = _formatDate(post['created_at'] as String?);
 
     return Scaffold(
-      appBar: AppBar(title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis)),
+      appBar: AppBar(
+        title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
+      ),
       body: Column(
         children: [
           Expanded(
@@ -143,8 +145,9 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
                       children: [
                         Text(
                           title,
-                          style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                                color: const Color(0xFF17283F),
+                          style: Theme.of(context).textTheme.titleLarge
+                              ?.copyWith(
+                                color: const Color(0xFF073B50),
                                 fontWeight: FontWeight.w800,
                               ),
                         ),
@@ -154,14 +157,14 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
                             const Icon(
                               Icons.person_outline_rounded,
                               size: 16,
-                              color: Color(0xFF168A83),
+                              color: Color(0xFF087E98),
                             ),
                             const SizedBox(width: 4),
                             Text(
                               username,
                               style: const TextStyle(
                                 fontWeight: FontWeight.w600,
-                                color: Color(0xFF168A83),
+                                color: Color(0xFF087E98),
                                 fontSize: 13,
                               ),
                             ),
@@ -169,13 +172,13 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
                             const Icon(
                               Icons.access_time_rounded,
                               size: 15,
-                              color: Color(0xFF728092),
+                              color: Color(0xFF456B7B),
                             ),
                             const SizedBox(width: 4),
                             Text(
                               createdAt,
                               style: const TextStyle(
-                                color: Color(0xFF728092),
+                                color: Color(0xFF456B7B),
                                 fontSize: 13,
                               ),
                             ),
@@ -185,7 +188,7 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
                         Text(
                           content,
                           style: const TextStyle(
-                            color: Color(0xFF17283F),
+                            color: Color(0xFF073B50),
                             fontSize: 15,
                             height: 1.5,
                           ),
@@ -199,9 +202,9 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
                 Text(
                   'Komentarze (${_comments.length})',
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        color: const Color(0xFF17283F),
-                        fontWeight: FontWeight.w800,
-                      ),
+                    color: const Color(0xFF073B50),
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
                 const SizedBox(height: 12),
                 if (_loading)
@@ -245,14 +248,14 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
                                     const Icon(
                                       Icons.chat_bubble_outline_rounded,
                                       size: 14,
-                                      color: Color(0xFF20A894),
+                                      color: Color(0xFF087E98),
                                     ),
                                     const SizedBox(width: 6),
                                     Text(
                                       cUser,
                                       style: const TextStyle(
                                         fontWeight: FontWeight.w700,
-                                        color: Color(0xFF17283F),
+                                        color: Color(0xFF073B50),
                                         fontSize: 13,
                                       ),
                                     ),
@@ -267,16 +270,18 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
                                         fontSize: 11,
                                       ),
                                     ),
-                                    const SizedBox(width: 4),
-                                    IconButton(
-                                      icon: const Icon(Icons.close, size: 16),
-                                      visualDensity: VisualDensity.compact,
-                                      padding: EdgeInsets.zero,
-                                      constraints: const BoxConstraints(),
-                                      color: Colors.grey[400],
-                                      tooltip: 'Usuń',
-                                      onPressed: () => _deleteComment(cId),
-                                    ),
+                                    if (c['can_delete'] == true) ...[
+                                      const SizedBox(width: 4),
+                                      IconButton(
+                                        icon: const Icon(Icons.close, size: 16),
+                                        visualDensity: VisualDensity.compact,
+                                        padding: EdgeInsets.zero,
+                                        constraints: const BoxConstraints(),
+                                        color: Colors.grey[400],
+                                        tooltip: 'Usuń',
+                                        onPressed: () => _deleteComment(cId),
+                                      ),
+                                    ],
                                   ],
                                 ),
                               ],
@@ -285,7 +290,7 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
                             Text(
                               cText,
                               style: const TextStyle(
-                                color: Color(0xFF17283F),
+                                color: Color(0xFF073B50),
                                 fontSize: 14,
                               ),
                             ),
@@ -307,9 +312,7 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
             ),
             decoration: const BoxDecoration(
               color: Colors.white,
-              border: Border(
-                top: BorderSide(color: Color(0xFFE9EEF0)),
-              ),
+              border: Border(top: BorderSide(color: Color(0xFFD6EBF2))),
             ),
             child: Row(
               children: [
@@ -327,7 +330,7 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
                         borderRadius: BorderRadius.circular(20),
                         borderSide: BorderSide.none,
                       ),
-                      fillColor: const Color(0xFFF4F7F8),
+                      fillColor: const Color(0xFFEFFAFF),
                     ),
                     maxLines: null,
                     textInputAction: TextInputAction.send,
@@ -356,4 +359,3 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
     );
   }
 }
-

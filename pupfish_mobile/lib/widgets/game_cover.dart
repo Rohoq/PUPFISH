@@ -1,22 +1,30 @@
 import 'package:flutter/material.dart';
+import '../config/api_config.dart';
 
 class GameCover extends StatelessWidget {
   const GameCover({
     super.key,
     this.url,
+    this.gameId,
     this.width = 72,
     this.height = 96,
     this.borderRadius = 14,
   });
 
   final String? url;
+  final int? gameId;
   final double width;
   final double height;
   final double borderRadius;
 
   @override
   Widget build(BuildContext context) {
-    final imageUrl = url;
+    final coverUrl = url?.trim();
+    final imageUrl = coverUrl != null && coverUrl.isNotEmpty
+        ? coverUrl
+        : gameId != null
+        ? '${ApiConfig.baseUrl}/games/$gameId/thumbnail/'
+        : null;
     return ClipRRect(
       borderRadius: BorderRadius.circular(borderRadius),
       child: SizedBox(
@@ -40,11 +48,11 @@ class _CoverPlaceholder extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const ColoredBox(
-      color: Color(0xFFE7F4F1),
+      color: Color(0xFFBDEFF6),
       child: Center(
         child: Icon(
           Icons.videogame_asset_rounded,
-          color: Color(0xFF20A894),
+          color: Color(0xFF087E98),
           size: 30,
         ),
       ),

@@ -42,7 +42,7 @@ class SteamNewsDetailScreen extends StatelessWidget {
               Text(
                 gameName,
                 style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                  color: const Color(0xFF168A83),
+                  color: const Color(0xFF087E98),
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -50,7 +50,7 @@ class SteamNewsDetailScreen extends StatelessWidget {
               Text(
                 title,
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                  color: const Color(0xFF17283F),
+                  color: const Color(0xFF073B50),
                   fontWeight: FontWeight.w800,
                 ),
               ),

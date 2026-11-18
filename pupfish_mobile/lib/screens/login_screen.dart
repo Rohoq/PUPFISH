@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../services/auth_service.dart';
-import 'home_screen.dart';
+import 'main_navigation_screen.dart';
 import 'register_screen.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -24,7 +24,7 @@ class _LoginScreenState extends State<LoginScreen> {
       if (ok) {
         Navigator.pushReplacement(
           context,
-          MaterialPageRoute(builder: (_) => const HomeScreen()),
+          MaterialPageRoute(builder: (_) => const MainNavigationScreen()),
         );
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -65,16 +65,16 @@ class _LoginScreenState extends State<LoginScreen> {
                   Text(
                     'Miło Cię widzieć!',
                     style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                          color: const Color(0xFF17283F),
-                          fontWeight: FontWeight.w800,
-                        ),
+                      color: const Color(0xFF073B50),
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
                   const SizedBox(height: 8),
                   Text(
                     'Zaloguj się i wróć do swojej kolekcji.',
                     style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                          color: const Color(0xFF728092),
-                        ),
+                      color: const Color(0xFF456B7B),
+                    ),
                   ),
                   const SizedBox(height: 28),
                   TextField(
@@ -113,9 +113,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   TextButton(
                     onPressed: () => Navigator.push(
                       context,
-                      MaterialPageRoute(
-                        builder: (_) => const RegisterScreen(),
-                      ),
+                      MaterialPageRoute(builder: (_) => const RegisterScreen()),
                     ),
                     child: const Text('Nie masz konta?  Załóż je'),
                   ),
@@ -141,10 +139,10 @@ class _BrandMark extends StatelessWidget {
         Text(
           'pupfish',
           style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                color: const Color(0xFF17283F),
-                fontWeight: FontWeight.w800,
-                letterSpacing: -0.5,
-              ),
+            color: const Color(0xFF073B50),
+            fontWeight: FontWeight.w800,
+            letterSpacing: -0.5,
+          ),
         ),
       ],
     );

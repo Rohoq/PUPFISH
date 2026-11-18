@@ -20,4 +20,8 @@ class UserLibraryView(ListAPIView):
     permission_classes = [AllowAny]
 
     def get_queryset(self):
-        return GamesLibrary.objects.filter(user_id=self.kwargs["id"])
+        return (
+            GamesLibrary.objects.filter(user_id=self.kwargs["id"])
+            .select_related("game")
+            .order_by("id")
+        )

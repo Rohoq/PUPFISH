@@ -37,9 +37,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
       }
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Błąd rejestracji: $error')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Błąd rejestracji: $error')));
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -69,16 +69,16 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   Text(
                     'Dołącz do Pupfish',
                     style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                          color: const Color(0xFF17283F),
-                          fontWeight: FontWeight.w800,
-                        ),
+                      color: const Color(0xFF073B50),
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
                   const SizedBox(height: 8),
                   Text(
                     'Stwórz konto i zacznij budować swoją kolekcję.',
                     style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                          color: const Color(0xFF728092),
-                        ),
+                      color: const Color(0xFF456B7B),
+                    ),
                   ),
                   const SizedBox(height: 28),
                   TextField(

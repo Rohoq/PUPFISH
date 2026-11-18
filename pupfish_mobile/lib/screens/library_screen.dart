@@ -3,18 +3,23 @@ import '../services/game_service.dart';
 import '../widgets/game_cover.dart';
 
 class LibraryScreen extends StatefulWidget {
-  const LibraryScreen({super.key});
+  const LibraryScreen({super.key, this.gameService});
+
+  final GameService? gameService;
 
   @override
   State<LibraryScreen> createState() => _LibraryScreenState();
 }
 
 class _LibraryScreenState extends State<LibraryScreen> {
-  final _gameService = GameService();
+  late final _gameService = widget.gameService ?? GameService();
   final Set<int> _updatingEntries = {};
 
   List<dynamic> _games = [];
   bool _loading = true;
+  bool _loadingMore = false;
+  bool _hasMore = false;
+  int _page = 1;
 
   static const _statuses = <String, String>{
     'playing': 'W trakcie',
@@ -29,16 +34,19 @@ class _LibraryScreenState extends State<LibraryScreen> {
   }
 
   Future<void> _loadLibrary() async {
+    if (_loadingMore) return;
     setState(() {
       _loading = true;
     });
 
     try {
-      final games = await _gameService.getMyLibrary();
+      final data = await _gameService.getMyLibrary();
 
       if (!mounted) return;
       setState(() {
-        _games = games;
+        _games = data['results'] as List<dynamic>;
+        _page = 1;
+        _hasMore = data['next'] != null;
         _loading = false;
       });
     } catch (e) {
@@ -50,6 +58,27 @@ class _LibraryScreenState extends State<LibraryScreen> {
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text('Błąd: $e')));
+    }
+  }
+
+  Future<void> _loadMore() async {
+    if (_loading || _loadingMore || !_hasMore) return;
+    setState(() => _loadingMore = true);
+    try {
+      final data = await _gameService.getMyLibrary(page: _page + 1);
+      if (!mounted) return;
+      setState(() {
+        _games = [..._games, ...data['results'] as List<dynamic>];
+        _page++;
+        _hasMore = data['next'] != null;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Nie udało się pobrać kolejnej strony: $error')),
+      );
+    } finally {
+      if (mounted) setState(() => _loadingMore = false);
     }
   }
 
@@ -154,7 +183,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                         const SizedBox(height: 120),
                         const Icon(
                           Icons.collections_bookmark_outlined,
-                          color: Color(0xFF20A894),
+                          color: Color(0xFF087E98),
                           size: 52,
                         ),
                         const SizedBox(height: 16),
@@ -162,7 +191,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                           child: Text(
                             'Twoja biblioteka jest jeszcze pusta',
                             style: TextStyle(
-                              color: Color(0xFF17283F),
+                              color: Color(0xFF073B50),
                               fontWeight: FontWeight.w700,
                               fontSize: 17,
                             ),
@@ -172,16 +201,27 @@ class _LibraryScreenState extends State<LibraryScreen> {
                         const Center(
                           child: Text(
                             'Dodaj gry, które chcesz mieć pod ręką.',
-                            style: TextStyle(color: Color(0xFF728092)),
+                            style: TextStyle(color: Color(0xFF456B7B)),
                           ),
                         ),
                       ],
                     )
                   : ListView.separated(
+                      physics: const AlwaysScrollableScrollPhysics(),
                       padding: const EdgeInsets.all(20),
-                      itemCount: _games.length,
+                      itemCount: _games.length + (_hasMore ? 1 : 0),
                       separatorBuilder: (_, _) => const SizedBox(height: 10),
                       itemBuilder: (context, index) {
+                        if (index == _games.length) {
+                          return Center(
+                            child: _loadingMore
+                                ? const CircularProgressIndicator()
+                                : FilledButton(
+                                    onPressed: _loadMore,
+                                    child: const Text('Pokaż więcej'),
+                                  ),
+                          );
+                        }
                         final game = _games[index] as Map<String, dynamic>;
                         final state = game['state'] as String?;
                         final rating = game['rating'];
@@ -194,6 +234,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                             child: Row(
                               children: [
                                 GameCover(
+                                  gameId: game['game'] as int?,
                                   url:
                                       game['game_cover_url'] as String? ??
                                       game['cover_url'] as String?,
@@ -210,7 +251,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                                         maxLines: 2,
                                         overflow: TextOverflow.ellipsis,
                                         style: const TextStyle(
-                                          color: Color(0xFF17283F),
+                                          color: Color(0xFF073B50),
                                           fontWeight: FontWeight.w700,
                                           fontSize: 16,
                                         ),
@@ -219,7 +260,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                                       Text(
                                         'Premiera: ${game['game_release_date'] ?? 'brak danych'}',
                                         style: const TextStyle(
-                                          color: Color(0xFF728092),
+                                          color: Color(0xFF456B7B),
                                         ),
                                       ),
                                       const SizedBox(height: 8),
@@ -237,7 +278,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                                             size: 18,
                                           ),
                                           style: const TextStyle(
-                                            color: Color(0xFF168A83),
+                                            color: Color(0xFF087E98),
                                             fontSize: 13,
                                             fontWeight: FontWeight.w700,
                                           ),
@@ -277,7 +318,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                                                   ? 'Twoja ocena: ${rating.toInt()}/10'
                                                   : 'Nie oceniono',
                                               style: const TextStyle(
-                                                color: Color(0xFF728092),
+                                                color: Color(0xFF456B7B),
                                                 fontSize: 12,
                                               ),
                                             ),
@@ -303,7 +344,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                                               icon: const Icon(
                                                 Icons.edit_outlined,
                                                 size: 18,
-                                                color: Color(0xFF168A83),
+                                                color: Color(0xFF087E98),
                                               ),
                                             ),
                                         ],
