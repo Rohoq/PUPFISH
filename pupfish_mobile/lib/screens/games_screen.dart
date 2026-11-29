@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../theme/app_theme.dart';
 import '../services/game_service.dart';
 import './game_details_screen.dart';
 import '../widgets/game_cover.dart';
@@ -106,7 +107,7 @@ class _GamesScreenState extends State<GamesScreen> {
                 Text(
                   'Znajdź swoją następną grę',
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    color: const Color(0xFF073B50),
+                    color: AppColors.text,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -170,7 +171,7 @@ class _GamesScreenState extends State<GamesScreen> {
                     child: Text(
                       '$_currentPage / $_totalPages',
                       style: const TextStyle(
-                        color: Color(0xFF073B50),
+                        color: AppColors.text,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -224,7 +225,7 @@ class _GameCard extends StatelessWidget {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        color: Color(0xFF073B50),
+                        color: AppColors.text,
                         fontWeight: FontWeight.w700,
                         fontSize: 16,
                       ),
@@ -232,21 +233,21 @@ class _GameCard extends StatelessWidget {
                     const SizedBox(height: 8),
                     Text(
                       'Premiera: ${game['release_date'] ?? 'brak danych'}',
-                      style: const TextStyle(color: Color(0xFF456B7B)),
+                      style: const TextStyle(color: AppColors.muted),
                     ),
                     const SizedBox(height: 8),
                     Row(
                       children: [
                         const Icon(
                           Icons.star_rounded,
-                          color: Color(0xFFF2AE43),
+                          color: AppColors.amber,
                           size: 18,
                         ),
                         const SizedBox(width: 4),
                         Text(
                           ratingLabel,
                           style: const TextStyle(
-                            color: Color(0xFF456B7B),
+                            color: AppColors.muted,
                             fontSize: 13,
                           ),
                         ),
@@ -255,7 +256,7 @@ class _GameCard extends StatelessWidget {
                   ],
                 ),
               ),
-              const Icon(Icons.chevron_right, color: Color(0xFF456B7B)),
+              const Icon(Icons.chevron_right, color: AppColors.muted),
             ],
           ),
         ),
@@ -277,7 +278,7 @@ class _EmptyGames extends StatelessWidget {
         const SizedBox(height: 90),
         const Icon(
           Icons.search_off_rounded,
-          color: Color(0xFF087E98),
+          color: AppColors.lavender,
           size: 48,
         ),
         const SizedBox(height: 12),
@@ -285,7 +286,7 @@ class _EmptyGames extends StatelessWidget {
           child: Text(
             'Nie znaleziono gier',
             style: TextStyle(
-              color: Color(0xFF073B50),
+              color: AppColors.text,
               fontWeight: FontWeight.w700,
               fontSize: 17,
             ),
@@ -295,7 +296,7 @@ class _EmptyGames extends StatelessWidget {
         const Center(
           child: Text(
             'Spróbuj zmienić wyszukiwaną frazę.',
-            style: TextStyle(color: Color(0xFF456B7B)),
+            style: TextStyle(color: AppColors.muted),
           ),
         ),
         Center(

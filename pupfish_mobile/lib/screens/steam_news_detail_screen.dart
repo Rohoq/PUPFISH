@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../theme/app_theme.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -42,7 +43,7 @@ class SteamNewsDetailScreen extends StatelessWidget {
               Text(
                 gameName,
                 style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                  color: const Color(0xFF087E98),
+                  color: AppColors.lavender,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -50,7 +51,7 @@ class SteamNewsDetailScreen extends StatelessWidget {
               Text(
                 title,
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                  color: const Color(0xFF073B50),
+                  color: AppColors.text,
                   fontWeight: FontWeight.w800,
                 ),
               ),
@@ -60,7 +61,7 @@ class SteamNewsDetailScreen extends StatelessWidget {
                   _metadataText(author, publishedAt),
                   style: Theme.of(
                     context,
-                  ).textTheme.bodySmall?.copyWith(color: Colors.grey[600]),
+                  ).textTheme.bodySmall?.copyWith(color: AppColors.muted),
                 ),
               ],
               const Divider(height: 32),
@@ -74,7 +75,7 @@ class SteamNewsDetailScreen extends StatelessWidget {
                   contents,
                   style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                     height: 1.55,
-                    color: const Color(0xFF26364A),
+                    color: AppColors.text,
                   ),
                 ),
               if (showSteamLink) ...[

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../theme/app_theme.dart';
 import '../config/api_config.dart';
 
 class GameCover extends StatelessWidget {
@@ -48,11 +49,11 @@ class _CoverPlaceholder extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const ColoredBox(
-      color: Color(0xFFBDEFF6),
+      color: AppColors.primarySoft,
       child: Center(
         child: Icon(
           Icons.videogame_asset_rounded,
-          color: Color(0xFF087E98),
+          color: AppColors.lavender,
           size: 30,
         ),
       ),

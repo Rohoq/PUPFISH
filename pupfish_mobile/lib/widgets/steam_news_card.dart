@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../theme/app_theme.dart';
 
 import '../services/steam_news_content.dart';
 
@@ -34,7 +35,7 @@ class SteamNewsCard extends StatelessWidget {
                       style: const TextStyle(
                         fontWeight: FontWeight.w700,
                         fontSize: 14,
-                        color: Color(0xFF073B50),
+                        color: AppColors.text,
                       ),
                     ),
                   ),
@@ -44,7 +45,7 @@ class SteamNewsCard extends StatelessWidget {
                       child: Icon(
                         Icons.article_outlined,
                         size: 18,
-                        color: Color(0xFF087E98),
+                        color: AppColors.lavender,
                       ),
                     ),
                 ],
@@ -53,7 +54,7 @@ class SteamNewsCard extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   author,
-                  style: TextStyle(fontSize: 12, color: Colors.grey[500]),
+                  style: TextStyle(fontSize: 12, color: AppColors.muted),
                 ),
               ],
               if (contents.isNotEmpty) ...[
@@ -62,7 +63,7 @@ class SteamNewsCard extends StatelessWidget {
                   contents,
                   maxLines: 3,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 13, color: Colors.grey[700]),
+                  style: TextStyle(fontSize: 13, color: AppColors.muted),
                 ),
               ],
             ],

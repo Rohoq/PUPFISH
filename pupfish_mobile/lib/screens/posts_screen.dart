@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../theme/app_theme.dart';
 import '../services/post_service.dart';
 import '../services/game_service.dart';
 import 'post_detail_screen.dart';
@@ -59,7 +60,6 @@ class _PostsScreenState extends State<PostsScreen> {
     final titleController = TextEditingController();
     final contentController = TextEditingController();
     int? selectedGameId = widget.gameId;
-    String? selectedGameName = widget.gameTitle;
     List<dynamic> availableGames = [];
     bool loadingGames = false;
 
@@ -70,7 +70,6 @@ class _PostsScreenState extends State<PostsScreen> {
         availableGames = data['results'] ?? [];
         if (availableGames.isNotEmpty) {
           selectedGameId = availableGames[0]['id'];
-          selectedGameName = availableGames[0]['name'];
         }
       } catch (_) {}
       loadingGames = false;
@@ -113,7 +112,7 @@ class _PostsScreenState extends State<PostsScreen> {
                       const Text('Brak dostępnych gier do wyboru.')
                     else
                       DropdownButtonFormField<int>(
-                        value: selectedGameId,
+                        initialValue: selectedGameId,
                         isExpanded: true,
                         decoration: InputDecoration(
                           contentPadding: const EdgeInsets.symmetric(
@@ -286,7 +285,7 @@ class _PostsScreenState extends State<PostsScreen> {
       appBar: AppBar(title: Text(titleText)),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _showCreatePostDialog,
-        backgroundColor: const Color(0xFF087E98),
+        backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
         icon: const Icon(Icons.add_comment_rounded),
         label: const Text('Nowy post'),
@@ -302,7 +301,7 @@ class _PostsScreenState extends State<PostsScreen> {
                         const SizedBox(height: 120),
                         const Icon(
                           Icons.forum_outlined,
-                          color: Color(0xFF087E98),
+                          color: AppColors.lavender,
                           size: 52,
                         ),
                         const SizedBox(height: 16),
@@ -310,7 +309,7 @@ class _PostsScreenState extends State<PostsScreen> {
                           child: Text(
                             'Brak postów',
                             style: TextStyle(
-                              color: Color(0xFF073B50),
+                              color: AppColors.text,
                               fontWeight: FontWeight.w700,
                               fontSize: 17,
                             ),
@@ -320,7 +319,7 @@ class _PostsScreenState extends State<PostsScreen> {
                         const Center(
                           child: Text(
                             'Bądź pierwszą osobą, która rozpocznie dyskusję!',
-                            style: TextStyle(color: Color(0xFF456B7B)),
+                            style: TextStyle(color: AppColors.muted),
                           ),
                         ),
                       ],
@@ -374,14 +373,14 @@ class _PostsScreenState extends State<PostsScreen> {
                                                     vertical: 4,
                                                   ),
                                               decoration: BoxDecoration(
-                                                color: const Color(0xFFBDEFF6),
+                                                color: AppColors.primarySoft,
                                                 borderRadius:
                                                     BorderRadius.circular(8),
                                               ),
                                               child: Text(
                                                 username,
                                                 style: const TextStyle(
-                                                  color: Color(0xFF087E98),
+                                                  color: AppColors.lavender,
                                                   fontWeight: FontWeight.w700,
                                                   fontSize: 12,
                                                 ),
@@ -391,7 +390,7 @@ class _PostsScreenState extends State<PostsScreen> {
                                             Text(
                                               dateStr,
                                               style: const TextStyle(
-                                                color: Color(0xFF456B7B),
+                                                color: AppColors.muted,
                                                 fontSize: 12,
                                               ),
                                             ),
@@ -416,7 +415,7 @@ class _PostsScreenState extends State<PostsScreen> {
                                         Text(
                                           title,
                                           style: const TextStyle(
-                                            color: Color(0xFF073B50),
+                                            color: AppColors.text,
                                             fontWeight: FontWeight.w700,
                                             fontSize: 16,
                                           ),
@@ -427,7 +426,7 @@ class _PostsScreenState extends State<PostsScreen> {
                                           maxLines: 3,
                                           overflow: TextOverflow.ellipsis,
                                           style: const TextStyle(
-                                            color: Color(0xFF456B7B),
+                                            color: AppColors.muted,
                                             fontSize: 14,
                                             height: 1.4,
                                           ),
@@ -438,13 +437,13 @@ class _PostsScreenState extends State<PostsScreen> {
                                             Icon(
                                               Icons.mode_comment_outlined,
                                               size: 16,
-                                              color: Color(0xFF087E98),
+                                              color: AppColors.lavender,
                                             ),
                                             SizedBox(width: 6),
                                             Text(
                                               'Zobacz dyskusję i komentarze',
                                               style: TextStyle(
-                                                color: Color(0xFF087E98),
+                                                color: AppColors.lavender,
                                                 fontWeight: FontWeight.w600,
                                                 fontSize: 13,
                                               ),
@@ -453,7 +452,7 @@ class _PostsScreenState extends State<PostsScreen> {
                                             Icon(
                                               Icons.arrow_forward_ios_rounded,
                                               size: 14,
-                                              color: Color(0xFF456B7B),
+                                              color: AppColors.muted,
                                             ),
                                           ],
                                         ),
@@ -488,7 +487,7 @@ class _PostsScreenState extends State<PostsScreen> {
                                   child: Text(
                                     '$_currentPage / $_totalPages',
                                     style: const TextStyle(
-                                      color: Color(0xFF073B50),
+                                      color: AppColors.text,
                                       fontWeight: FontWeight.w700,
                                     ),
                                   ),
