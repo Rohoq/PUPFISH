@@ -32,20 +32,20 @@ class SteamNewsCard extends StatelessWidget {
                   Expanded(
                     child: Text(
                       title,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontWeight: FontWeight.w700,
                         fontSize: 14,
-                        color: AppColors.text,
+                        color: context.colors.text,
                       ),
                     ),
                   ),
                   if (onTap != null)
-                    const Tooltip(
+                    Tooltip(
                       message: 'Czytaj w aplikacji',
                       child: Icon(
                         Icons.article_outlined,
                         size: 18,
-                        color: AppColors.lavender,
+                        color: context.colors.accent,
                       ),
                     ),
                 ],
@@ -54,7 +54,7 @@ class SteamNewsCard extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   author,
-                  style: TextStyle(fontSize: 12, color: AppColors.muted),
+                  style: TextStyle(fontSize: 12, color: context.colors.muted),
                 ),
               ],
               if (contents.isNotEmpty) ...[
@@ -63,7 +63,7 @@ class SteamNewsCard extends StatelessWidget {
                   contents,
                   maxLines: 3,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 13, color: AppColors.muted),
+                  style: TextStyle(fontSize: 13, color: context.colors.muted),
                 ),
               ],
             ],

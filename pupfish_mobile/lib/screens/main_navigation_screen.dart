@@ -4,21 +4,33 @@ import '../services/game_service.dart';
 import 'home_screen.dart';
 import 'library_screen.dart';
 import 'profile_screen.dart';
-import 'upcoming_screens.dart';
 import 'games_screen.dart';
+import 'posts_screen.dart';
 
 class MainNavigationScreen extends StatefulWidget {
-  const MainNavigationScreen({super.key, this.gameService});
+  const MainNavigationScreen({
+    super.key,
+    this.gameService,
+    this.initialIndex = 0,
+  }) : assert(initialIndex >= 0 && initialIndex < 5);
   final GameService? gameService;
+  final int initialIndex;
   @override
   State<MainNavigationScreen> createState() => _MainNavigationScreenState();
 }
 
 class _MainNavigationScreenState extends State<MainNavigationScreen> {
-  int _selectedIndex = 0;
-  final _visitedTabs = <int>{0};
+  late int _selectedIndex;
+  late final Set<int> _visitedTabs;
   final _navigatorKeys = List.generate(5, (_) => GlobalKey<NavigatorState>());
   final _libraryKey = GlobalKey<LibraryScreenState>();
+
+  @override
+  void initState() {
+    super.initState();
+    _selectedIndex = widget.initialIndex;
+    _visitedTabs = {widget.initialIndex};
+  }
 
   void _selectTab(int index) {
     if (index == _selectedIndex) {
@@ -29,26 +41,24 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
       _selectedIndex = index;
       _visitedTabs.add(index);
     });
-    if (index == 0) _libraryKey.currentState?.refresh();
-  }
-
-  Future<void> _discover() async {
-    await _navigatorKeys[_selectedIndex].currentState?.push<void>(
-      MaterialPageRoute(builder: (_) => const GamesScreen()),
-    );
-    _libraryKey.currentState?.refresh();
+    if (index == 3) _libraryKey.currentState?.refresh();
   }
 
   Widget _page(int index) => switch (index) {
-    0 => LibraryScreen(
+    0 => HomeScreen(
+      gameService: widget.gameService,
+      onDiscover: () => _selectTab(1),
+      onLibrary: () => _selectTab(3),
+      onDiscussions: () => _selectTab(2),
+    ),
+    1 => GamesScreen(gameService: widget.gameService),
+    2 => const PostsScreen(),
+    3 => LibraryScreen(
       key: _libraryKey,
       gameService: widget.gameService,
-      onDiscover: _discover,
+      onDiscover: () => _selectTab(1),
       onProfile: () => _selectTab(4),
     ),
-    1 => HomeScreen(onDiscover: _discover, onProfile: () => _selectTab(4)),
-    2 => FriendsScreen(onProfile: () => _selectTab(4)),
-    3 => StatisticsScreen(onProfile: () => _selectTab(4)),
     _ => const ProfileScreen(),
   };
 
@@ -75,8 +85,8 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     ),
     bottomNavigationBar: DecoratedBox(
       position: DecorationPosition.foreground,
-      decoration: const BoxDecoration(
-        border: Border(top: BorderSide(color: AppColors.border)),
+      decoration: BoxDecoration(
+        border: Border(top: BorderSide(color: context.colors.border)),
       ),
       child: NavigationBar(
         selectedIndex: _selectedIndex,
@@ -84,24 +94,24 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
         destinations: const [
           NavigationDestination(
+            icon: Icon(Icons.home_outlined),
+            selectedIcon: Icon(Icons.home_rounded),
+            label: 'Start',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.explore_outlined),
+            selectedIcon: Icon(Icons.explore_rounded),
+            label: 'Odkrywaj',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.forum_outlined),
+            selectedIcon: Icon(Icons.forum_rounded),
+            label: 'Dyskusje',
+          ),
+          NavigationDestination(
             icon: Icon(Icons.library_books_outlined),
             selectedIcon: Icon(Icons.library_books_rounded),
             label: 'Biblioteka',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.auto_awesome_outlined),
-            selectedIcon: Icon(Icons.auto_awesome_rounded),
-            label: 'Dla Ciebie',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.people_outline_rounded),
-            selectedIcon: Icon(Icons.people_rounded),
-            label: 'Znajomi',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.bar_chart_outlined),
-            selectedIcon: Icon(Icons.bar_chart_rounded),
-            label: 'Statystyki',
           ),
           NavigationDestination(
             icon: Icon(Icons.person_outline_rounded),

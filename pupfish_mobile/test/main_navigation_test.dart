@@ -14,100 +14,121 @@ class EmptyLibraryService extends GameService {
     'next': null,
     'count': 0,
   };
+  @override
+  Future<List<Map<String, dynamic>>> getTopGames() async => [];
+  @override
+  Future<Map<String, dynamic>> getGames({
+    int page = 1,
+    String search = '',
+  }) async => {'results': <Map<String, dynamic>>[], 'count': 0};
 }
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  testWidgets('navigation starts in library and opens profile placeholders', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.dark,
-        home: MainNavigationScreen(gameService: EmptyLibraryService()),
-      ),
-    );
-    await tester.pumpAndSettle();
-    expect(find.byType(NavigationDestination), findsNWidgets(5));
-    expect(find.text('Twoja biblioteka'), findsOneWidget);
-    await tester.tap(find.text('Profil'));
-    await tester.pumpAndSettle();
-    expect(find.byType(ProfileScreen), findsOneWidget);
-    expect(find.text('Zapisz zmiany · Wkrótce'), findsOneWidget);
-    expect(
-      tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
-      4,
-    );
-    expect(tester.takeException(), isNull);
-    await tester.tap(find.text('Biblioteka'));
-    await tester.pumpAndSettle();
-    expect(find.text('Twoja biblioteka'), findsOneWidget);
-    expect(
-      tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
-      0,
-    );
-  });
-
   testWidgets(
-    'catalog stays inside library tab and switching tabs preserves route',
+    'navigation starts at Start and exposes appearance and friends from profile',
     (tester) async {
       await tester.pumpWidget(
         MaterialApp(
-          theme: AppTheme.dark,
+          theme: AppTheme.light,
           home: MainNavigationScreen(gameService: EmptyLibraryService()),
         ),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Dodaj grę'));
-      await tester.pumpAndSettle();
-      expect(find.byType(GamesScreen), findsOneWidget);
-      expect(find.byType(NavigationBar), findsOneWidget);
+      expect(find.byType(NavigationDestination), findsNWidgets(5));
+      expect(find.text('Dobrze trafiłeś.'), findsOneWidget);
       expect(
         tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
         0,
       );
       await tester.tap(find.text('Profil'));
       await tester.pumpAndSettle();
+      expect(find.byType(ProfileScreen), findsOneWidget);
+      expect(find.text('Znajomi'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text('Wygląd aplikacji'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Wygląd aplikacji'), findsOneWidget);
       await tester.tap(find.text('Biblioteka'));
       await tester.pumpAndSettle();
-      expect(find.byType(GamesScreen), findsOneWidget);
-      // Reselecting a destination returns to its root.
-      await tester.tap(find.text('Biblioteka'));
-      await tester.pumpAndSettle();
-      expect(find.byType(GamesScreen), findsNothing);
-      expect(find.text('Twoja biblioteka'), findsOneWidget);
+      expect(find.text('Moja biblioteka'), findsOneWidget);
+      expect(
+        tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
+        3,
+      );
       expect(tester.takeException(), isNull);
     },
   );
 
   testWidgets(
-    'friends and statistics use explicit upcoming states on a narrow phone',
+    'library add action opens catalog tab and its search survives tab changes',
     (tester) async {
-      tester.view.physicalSize = const Size(320, 740);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
       await tester.pumpWidget(
         MaterialApp(
-          theme: AppTheme.dark,
-          home: MainNavigationScreen(gameService: EmptyLibraryService()),
+          theme: AppTheme.light,
+          home: MainNavigationScreen(
+            gameService: EmptyLibraryService(),
+            initialIndex: 3,
+          ),
         ),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Znajomi'));
+      await tester.tap(find.byTooltip('Dodaj grę'));
       await tester.pumpAndSettle();
-      expect(find.text('Granie łączy ludzi'), findsOneWidget);
-      expect(tester.widget<TextField>(find.byType(TextField)).enabled, isFalse);
-      expect(tester.takeException(), isNull);
-      await tester.tap(find.text('Statystyki'));
+      expect(find.byType(GamesScreen), findsOneWidget);
+      expect(
+        tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
+        1,
+      );
+      await tester.enterText(find.byType(TextField), 'Hades');
+      await tester.pump(const Duration(milliseconds: 500));
       await tester.pumpAndSettle();
-      expect(find.text('Twoje granie w liczbach'), findsOneWidget);
-      expect(find.text('Wkrótce'), findsWidgets);
-      expect(tester.takeException(), isNull);
       await tester.tap(find.text('Profil'));
       await tester.pumpAndSettle();
+      await tester.tap(find.text('Odkrywaj'));
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<TextField>(find.byType(TextField)).controller!.text,
+        'Hades',
+      );
+      expect(find.byType(NavigationBar), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets('friends expose search and request tabs on a narrow phone', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 740);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: MainNavigationScreen(
+          gameService: EmptyLibraryService(),
+          initialIndex: 4,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Znajomi'));
+    await tester.pumpAndSettle();
+    expect(find.text('Moi znajomi'), findsOneWidget);
+    expect(find.text('Otrzymane'), findsOneWidget);
+    expect(find.text('Wkrótce'), findsNothing);
+    expect(
+      tester.widget<TextField>(find.byType(TextField)).enabled,
+      isNot(false),
+    );
+    expect(tester.takeException(), isNull);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.text('Mój profil'), findsOneWidget);
+  });
 }

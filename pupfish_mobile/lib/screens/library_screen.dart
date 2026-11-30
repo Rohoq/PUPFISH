@@ -29,7 +29,7 @@ class LibraryScreenState extends State<LibraryScreen> {
   bool _loading = true;
   bool _loadingMore = false;
   bool _hasMore = false;
-  bool _listView = false;
+  bool _listView = true;
   bool _failed = false;
   int _page = 1;
   int? _total;
@@ -189,10 +189,10 @@ class LibraryScreenState extends State<LibraryScreen> {
                             ),
                           ),
                           const SizedBox(height: 6),
-                          const Text(
+                          Text(
                             'Twoje miejsce na tę przygodę.',
                             style: TextStyle(
-                              color: AppColors.muted,
+                              color: context.colors.muted,
                               fontSize: 12,
                             ),
                           ),
@@ -202,9 +202,9 @@ class LibraryScreenState extends State<LibraryScreen> {
                   ],
                 ),
                 const SizedBox(height: 24),
-                const Text(
+                Text(
                   'Status w bibliotece',
-                  style: TextStyle(fontSize: 13, color: AppColors.muted),
+                  style: TextStyle(fontSize: 13, color: context.colors.muted),
                 ),
                 const SizedBox(height: 8),
                 DropdownButtonFormField<String>(
@@ -226,16 +226,16 @@ class LibraryScreenState extends State<LibraryScreen> {
                   children: [
                     const Text('Twoja ocena', style: TextStyle(fontSize: 13)),
                     const Spacer(),
-                    const Icon(
+                    Icon(
                       Icons.star_rounded,
-                      color: AppColors.amber,
+                      color: context.colors.amber,
                       size: 18,
                     ),
                     const SizedBox(width: 5),
                     Text(
                       rating == null ? 'Brak oceny' : '${rating!}/10',
-                      style: const TextStyle(
-                        color: AppColors.lavender,
+                      style: TextStyle(
+                        color: context.colors.accent,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -251,9 +251,9 @@ class LibraryScreenState extends State<LibraryScreen> {
                     () => rating = value == 0 ? null : value.toInt(),
                   ),
                 ),
-                const Text(
+                Text(
                   '1–10 · przesuń do 0, aby usunąć ocenę',
-                  style: TextStyle(color: AppColors.muted, fontSize: 11),
+                  style: TextStyle(color: context.colors.muted, fontSize: 11),
                 ),
                 const SizedBox(height: 22),
                 const Wrap(
@@ -430,13 +430,16 @@ class LibraryScreenState extends State<LibraryScreen> {
           padding: const EdgeInsets.fromLTRB(20, 28, 20, 28),
           children: [
             ScreenHeading(
-              title: 'Twoja biblioteka',
-              subtitle: 'Wszystkie Twoje przygody. W jednym miejscu.',
+              eyebrow: 'Twoja kolekcja, Twoje zasady',
+              title: 'Moja biblioteka',
+              subtitle: _loading
+                  ? 'Twoje gry, Twoje historie.'
+                  : '${_hasMore ? '${_games.length} wczytanych' : _games.length} gier · ${_games.where((game) => game['state'] == 'completed').length} ukończonych${_hasMore ? ' wśród wczytanych' : ' przygód'}',
               action: IconButton.filled(
                 tooltip: 'Dodaj grę',
                 onPressed: _discover,
                 style: IconButton.styleFrom(
-                  backgroundColor: AppColors.primary,
+                  backgroundColor: context.colors.primary,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),
@@ -461,23 +464,6 @@ class LibraryScreenState extends State<LibraryScreen> {
                 ),
               )
             else ...[
-              _metrics(),
-              if (_hasMore)
-                Padding(
-                  padding: const EdgeInsets.only(top: 10),
-                  child: Text(
-                    'Podsumowanie wczytanych gier (${_games.length}).',
-                    style: const TextStyle(
-                      color: AppColors.muted,
-                      fontSize: 11,
-                    ),
-                  ),
-                ),
-              const SizedBox(height: 24),
-              if (_games.any((g) => g['state'] == 'playing')) ...[
-                _hero(_games.firstWhere((g) => g['state'] == 'playing')),
-                const SizedBox(height: 24),
-              ],
               Row(
                 children: [
                   Expanded(
@@ -503,7 +489,7 @@ class LibraryScreenState extends State<LibraryScreen> {
                     onPressed: _showFilters,
                     style: IconButton.styleFrom(
                       minimumSize: const Size(48, 48),
-                      side: const BorderSide(color: AppColors.border),
+                      side: BorderSide(color: context.colors.border),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
@@ -532,26 +518,8 @@ class LibraryScreenState extends State<LibraryScreen> {
                           labelStyle: TextStyle(
                             fontSize: 12,
                             color: _filter == filter.key
-                                ? AppColors.lavender
-                                : AppColors.muted,
-                          ),
-                        ),
-                      ),
-                    for (final label in ['Posiadane', 'Lista życzeń'])
-                      Padding(
-                        padding: const EdgeInsets.only(right: 8),
-                        child: ActionChip(
-                          label: Text(
-                            '$label · Wkrótce',
-                            style: const TextStyle(
-                              fontSize: 11,
-                              color: AppColors.muted,
-                            ),
-                          ),
-                          onPressed: () => showComingSoon(
-                            context,
-                            label,
-                            'Ten status biblioteki będzie dostępny w kolejnej wersji.',
+                                ? context.colors.accent
+                                : context.colors.muted,
                           ),
                         ),
                       ),
@@ -579,8 +547,8 @@ class LibraryScreenState extends State<LibraryScreen> {
                   padding: const EdgeInsets.only(top: 10),
                   child: Text(
                     'Wczytano ${_games.length}${_total == null ? '' : ' z $_total'} gier. Wyszukiwanie, filtry i sortowanie obejmują wczytane gry.',
-                    style: const TextStyle(
-                      color: AppColors.muted,
+                    style: TextStyle(
+                      color: context.colors.muted,
                       fontSize: 11,
                       height: 1.5,
                     ),
@@ -670,192 +638,15 @@ class LibraryScreenState extends State<LibraryScreen> {
     isSelected: _listView == list,
     style: IconButton.styleFrom(
       backgroundColor: _listView == list
-          ? AppColors.primarySoft
-          : AppColors.surface,
-      foregroundColor: _listView == list ? AppColors.lavender : AppColors.muted,
+          ? context.colors.primarySoft
+          : context.colors.surface,
+      foregroundColor: _listView == list
+          ? context.colors.accent
+          : context.colors.muted,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(9)),
     ),
     onPressed: () => setState(() => _listView = list),
     icon: Icon(icon, size: 19),
-  );
-
-  Widget _metrics() {
-    final rated = _games.where((g) => g['rating'] is num).toList();
-    final average = rated.isEmpty
-        ? '—'
-        : (rated.fold<double>(
-                    0,
-                    (s, g) => s + (g['rating'] as num).toDouble(),
-                  ) /
-                  rated.length)
-              .toStringAsFixed(1)
-              .replaceAll('.', ',');
-    final metrics = [
-      (
-        '${_games.length}',
-        'Gier w bibliotece',
-        Icons.library_books_outlined,
-        AppColors.lavender,
-      ),
-      (
-        '${_games.where((g) => g['state'] == 'playing').length}',
-        'W trakcie grania',
-        Icons.auto_awesome_outlined,
-        AppColors.blue,
-      ),
-      (
-        '${_games.where((g) => g['state'] == 'completed').length}',
-        'Ukończone gry',
-        Icons.check_rounded,
-        AppColors.green,
-      ),
-      (
-        average,
-        'Średnia Twoich ocen',
-        Icons.star_outline_rounded,
-        AppColors.amber,
-      ),
-    ];
-    return Column(
-      children: [
-        for (var row = 0; row < 2; row++)
-          Padding(
-            padding: EdgeInsets.only(bottom: row == 0 ? 10 : 0),
-            child: Row(
-              children: [
-                for (var col = 0; col < 2; col++) ...[
-                  if (col > 0) const SizedBox(width: 10),
-                  Expanded(
-                    child: SurfaceCard(
-                      padding: const EdgeInsets.all(12),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Container(
-                                padding: const EdgeInsets.all(7),
-                                decoration: BoxDecoration(
-                                  color: metrics[row * 2 + col].$4.withValues(
-                                    alpha: .1,
-                                  ),
-                                  borderRadius: BorderRadius.circular(9),
-                                ),
-                                child: Icon(
-                                  metrics[row * 2 + col].$3,
-                                  color: metrics[row * 2 + col].$4,
-                                  size: 18,
-                                ),
-                              ),
-                              const SizedBox(width: 10),
-                              Flexible(
-                                child: Text(
-                                  metrics[row * 2 + col].$1,
-                                  style: const TextStyle(
-                                    color: AppColors.text,
-                                    fontSize: 23,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 10),
-                          Text(
-                            metrics[row * 2 + col].$2,
-                            style: const TextStyle(
-                              fontSize: 10,
-                              color: AppColors.muted,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
-      ],
-    );
-  }
-
-  Widget _hero(Map<String, dynamic> game) => ClipRRect(
-    borderRadius: BorderRadius.circular(18),
-    child: Stack(
-      children: [
-        Positioned.fill(
-          child: LayoutBuilder(
-            builder: (context, constraints) => GameCover(
-              gameId: game['game'] as int?,
-              url: _coverUrl(game),
-              width: constraints.maxWidth,
-              height: constraints.maxHeight,
-              borderRadius: 0,
-            ),
-          ),
-        ),
-        Positioned.fill(
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  const Color(0xFF23212F),
-                  const Color(0xFF23212F).withValues(alpha: .92),
-                  const Color(0xFF23212F).withValues(alpha: .3),
-                ],
-              ),
-            ),
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.all(22),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                '●  W TRAKCIE PRZYGODY',
-                style: TextStyle(
-                  color: AppColors.lavender,
-                  fontSize: 10,
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: 1,
-                ),
-              ),
-              const SizedBox(height: 14),
-              const Text(
-                'Twoja przygoda trwa.',
-                style: TextStyle(
-                  color: AppColors.text,
-                  fontWeight: FontWeight.w700,
-                  fontSize: 23,
-                  letterSpacing: -.5,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'Wróć do gry ${game['game_name'] ?? ''}\ni napisz kolejny rozdział.',
-                style: const TextStyle(
-                  color: Color(0xFFCCC6DA),
-                  fontSize: 12,
-                  height: 1.6,
-                ),
-              ),
-              const SizedBox(height: 18),
-              FilledButton.icon(
-                onPressed: () => _editGame(game),
-                style: FilledButton.styleFrom(
-                  backgroundColor: AppColors.text,
-                  foregroundColor: AppColors.surface,
-                ),
-                icon: const Icon(Icons.arrow_forward_rounded, size: 17),
-                label: const Text('Zobacz swoją grę'),
-              ),
-            ],
-          ),
-        ),
-      ],
-    ),
   );
 
   Widget _gameCard(Map<String, dynamic> game, {bool list = false}) {
@@ -872,35 +663,38 @@ class LibraryScreenState extends State<LibraryScreen> {
             borderRadius: 12,
           ),
         ),
-        if (rating is num)
+        if (rating is num && !list)
           Positioned(
             bottom: 8,
             right: 8,
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
               decoration: BoxDecoration(
-                color: Colors.black.withValues(alpha: .8),
+                color: context.colors.surface,
                 borderRadius: BorderRadius.circular(7),
-                border: Border.all(color: Colors.white.withValues(alpha: .12)),
+                border: Border.all(color: context.colors.border),
               ),
               child: Text.rich(
                 TextSpan(
                   children: [
-                    const TextSpan(
+                    TextSpan(
                       text: '★ ',
-                      style: TextStyle(color: AppColors.amber),
+                      style: TextStyle(color: context.colors.amber),
                     ),
                     TextSpan(
                       text: '${rating.toInt()}',
                       style: const TextStyle(fontWeight: FontWeight.w700),
                     ),
-                    const TextSpan(
+                    TextSpan(
                       text: '/10',
-                      style: TextStyle(color: AppColors.muted, fontSize: 9),
+                      style: TextStyle(
+                        color: context.colors.muted,
+                        fontSize: 9,
+                      ),
                     ),
                   ],
                 ),
-                style: const TextStyle(color: AppColors.text, fontSize: 12),
+                style: TextStyle(color: context.colors.text, fontSize: 12),
               ),
             ),
           ),
@@ -913,9 +707,9 @@ class LibraryScreenState extends State<LibraryScreen> {
           game['game_name'] as String? ?? 'Bez nazwy',
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
-          style: const TextStyle(
-            fontSize: 13,
-            color: AppColors.text,
+          style: TextStyle(
+            fontSize: list ? 15 : 13,
+            color: context.colors.text,
             fontWeight: FontWeight.w600,
             height: 1.4,
           ),
@@ -925,10 +719,28 @@ class LibraryScreenState extends State<LibraryScreen> {
           game['game_release_date']?.toString() ?? 'Data premiery nieznana',
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: const TextStyle(color: AppColors.muted, fontSize: 10),
+          style: TextStyle(color: context.colors.muted, fontSize: 10),
         ),
         const SizedBox(height: 9),
         LibraryStatusBadge(state: game['state'] as String?),
+        if (list) ...[
+          const SizedBox(height: 8),
+          Text(
+            'Twoja ocena: ${rating is num ? '${rating.toInt()}/10' : 'brak'}',
+            style: TextStyle(color: context.colors.muted, fontSize: 12),
+          ),
+          TextButton(
+            style: TextButton.styleFrom(
+              padding: EdgeInsets.zero,
+              alignment: Alignment.centerLeft,
+            ),
+            onPressed: updating ? null : () => _editGame(game),
+            child: const Text(
+              'Zmień status i ocenę',
+              style: TextStyle(fontSize: 12),
+            ),
+          ),
+        ],
       ],
     );
     return Semantics(
@@ -936,8 +748,13 @@ class LibraryScreenState extends State<LibraryScreen> {
       button: true,
       label: 'Edytuj grę ${game['game_name']}',
       child: Material(
-        color: list ? AppColors.surface : Colors.transparent,
-        borderRadius: BorderRadius.circular(14),
+        color: list ? context.colors.surface : Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(
+            color: list ? context.colors.border : Colors.transparent,
+          ),
+        ),
         child: InkWell(
           onTap: updating ? null : () => _editGame(game),
           borderRadius: BorderRadius.circular(14),
@@ -946,7 +763,7 @@ class LibraryScreenState extends State<LibraryScreen> {
                   padding: const EdgeInsets.all(12),
                   child: Row(
                     children: [
-                      SizedBox(width: 66, height: 92, child: cover),
+                      SizedBox(width: 82, height: 124, child: cover),
                       const SizedBox(width: 14),
                       Expanded(child: info),
                       if (updating)
@@ -956,9 +773,9 @@ class LibraryScreenState extends State<LibraryScreen> {
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
                       else
-                        const Icon(
+                        Icon(
                           Icons.chevron_right_rounded,
-                          color: AppColors.muted,
+                          color: context.colors.muted,
                           size: 20,
                         ),
                     ],

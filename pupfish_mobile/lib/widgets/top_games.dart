@@ -5,9 +5,10 @@ import '../services/game_service.dart';
 import 'game_cover.dart';
 
 class TopGames extends StatefulWidget {
-  const TopGames({super.key, this.loadGames});
+  const TopGames({super.key, this.loadGames, this.title = 'TOP 10 gier'});
 
   final Future<List<Map<String, dynamic>>> Function()? loadGames;
+  final String title;
 
   @override
   State<TopGames> createState() => _TopGamesState();
@@ -33,12 +34,12 @@ class _TopGamesState extends State<TopGames> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Padding(
+          Padding(
             padding: EdgeInsets.only(bottom: 14),
             child: Text(
-              'TOP 10 gier',
+              widget.title,
               style: TextStyle(
-                color: AppColors.text,
+                color: context.colors.text,
                 fontSize: 18,
                 fontWeight: FontWeight.w800,
               ),
@@ -74,10 +75,10 @@ class _TopGamesState extends State<TopGames> {
                     Padding(
                       padding: const EdgeInsets.only(bottom: 12),
                       child: Card(
-                        color: AppColors.surface,
+                        color: context.colors.surface,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(20),
-                          side: const BorderSide(color: AppColors.border),
+                          side: BorderSide(color: context.colors.border),
                         ),
                         clipBehavior: Clip.antiAlias,
                         child: InkWell(
@@ -106,7 +107,7 @@ class _TopGamesState extends State<TopGames> {
                                           vertical: 3,
                                         ),
                                         decoration: BoxDecoration(
-                                          color: AppColors.primary,
+                                          color: context.colors.primary,
                                           borderRadius: BorderRadius.circular(
                                             7,
                                           ),
@@ -128,8 +129,8 @@ class _TopGamesState extends State<TopGames> {
                                   child: Text(
                                     games[index]['name'] as String? ??
                                         'Bez nazwy',
-                                    style: const TextStyle(
-                                      color: AppColors.text,
+                                    style: TextStyle(
+                                      color: context.colors.text,
                                       fontSize: 15,
                                       fontWeight: FontWeight.w700,
                                     ),
@@ -142,7 +143,7 @@ class _TopGamesState extends State<TopGames> {
                                     vertical: 6,
                                   ),
                                   decoration: BoxDecoration(
-                                    color: AppColors.primarySoft,
+                                    color: context.colors.primarySoft,
                                     borderRadius: BorderRadius.circular(12),
                                   ),
                                   child: Row(
@@ -151,16 +152,16 @@ class _TopGamesState extends State<TopGames> {
                                       Text(
                                         (games[index]['rating'] as num)
                                             .toStringAsFixed(1),
-                                        style: const TextStyle(
-                                          color: AppColors.text,
+                                        style: TextStyle(
+                                          color: context.colors.text,
                                           fontWeight: FontWeight.w700,
                                         ),
                                       ),
                                       const SizedBox(width: 5),
-                                      const Icon(
+                                      Icon(
                                         Icons.star_rounded,
                                         size: 19,
-                                        color: AppColors.amber,
+                                        color: context.colors.amber,
                                       ),
                                     ],
                                   ),

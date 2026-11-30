@@ -6,12 +6,13 @@ from game_comment.models import GameComment
 from posts.models import Post
 from post_comment.models import PostComment
 from libraries.models import GamesLibrary
-from user.models import User
+from user.models import Friendship, User
 from user_platform.models import UserPlatform
 
 admin.site.register(Game)
 admin.site.register(Platform)
 admin.site.register(User)
+admin.site.register(Friendship)
 admin.site.register(GameComment)
 admin.site.register(UserPlatform)
 admin.site.register(GamePlatform)

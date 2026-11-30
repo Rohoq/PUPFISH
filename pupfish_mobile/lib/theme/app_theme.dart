@@ -1,133 +1,257 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-abstract final class AppColors {
-  static const background = Color(0xFF121319);
-  static const navigation = Color(0xFF17181F);
-  static const surface = Color(0xFF1B1C24);
-  static const input = Color(0xFF14151C);
-  static const border = Color(0xFF2B2C36);
-  static const text = Color(0xFFF2F1F7);
-  static const muted = Color(0xFFAAAABA);
-  static const primary = Color(0xFF8B5CF6);
-  static const lavender = Color(0xFFC4B5FD);
-  static const primarySoft = Color(0xFF2C243F);
-  static const green = Color(0xFF6EE7B7);
-  static const blue = Color(0xFF7DD3FC);
-  static const amber = Color(0xFFFCD34D);
-  static const rose = Color(0xFFFDA4AF);
+@immutable
+class AppPalette extends ThemeExtension<AppPalette> {
+  const AppPalette({
+    required this.background,
+    required this.navigation,
+    required this.surface,
+    required this.input,
+    required this.border,
+    required this.text,
+    required this.muted,
+    required this.primary,
+    required this.accent,
+    required this.primarySoft,
+    required this.green,
+    required this.blue,
+    required this.amber,
+    required this.rose,
+  });
+
+  final Color background, navigation, surface, input, border, text, muted;
+  final Color primary, accent, primarySoft, green, blue, amber, rose;
+
+  static const light = AppPalette(
+    background: Color(0xFFEFFAFF),
+    navigation: Colors.white,
+    surface: Colors.white,
+    input: Colors.white,
+    border: Color(0xFFD6EBF2),
+    text: Color(0xFF073B50),
+    muted: Color(0xFF456B7B),
+    primary: Color(0xFF087E98),
+    accent: Color(0xFF087E98),
+    primarySoft: Color(0xFFE5F5FA),
+    green: Color(0xFF2C6750),
+    blue: Color(0xFF256D98),
+    amber: Color(0xFF956C14),
+    rose: Color(0xFFA23F3F),
+  );
+
+  static const dark = AppPalette(
+    background: Color(0xFF0C1B23),
+    navigation: Color(0xFF10232D),
+    surface: Color(0xFF142B35),
+    input: Color(0xFF10252F),
+    border: Color(0xFF2B4855),
+    text: Color(0xFFEAF6FB),
+    muted: Color(0xFFA4BFCC),
+    primary: Color(0xFF087E98),
+    accent: Color(0xFF70D2E5),
+    primarySoft: Color(0xFF1C3C47),
+    green: Color(0xFF8BD3AE),
+    blue: Color(0xFF94CFF2),
+    amber: Color(0xFFF0CE7C),
+    rose: Color(0xFFF1A5A5),
+  );
+
+  @override
+  AppPalette copyWith({
+    Color? background,
+    Color? navigation,
+    Color? surface,
+    Color? input,
+    Color? border,
+    Color? text,
+    Color? muted,
+    Color? primary,
+    Color? accent,
+    Color? primarySoft,
+    Color? green,
+    Color? blue,
+    Color? amber,
+    Color? rose,
+  }) => AppPalette(
+    background: background ?? this.background,
+    navigation: navigation ?? this.navigation,
+    surface: surface ?? this.surface,
+    input: input ?? this.input,
+    border: border ?? this.border,
+    text: text ?? this.text,
+    muted: muted ?? this.muted,
+    primary: primary ?? this.primary,
+    accent: accent ?? this.accent,
+    primarySoft: primarySoft ?? this.primarySoft,
+    green: green ?? this.green,
+    blue: blue ?? this.blue,
+    amber: amber ?? this.amber,
+    rose: rose ?? this.rose,
+  );
+
+  @override
+  AppPalette lerp(covariant AppPalette? other, double t) {
+    if (other == null) return this;
+    return AppPalette(
+      background: Color.lerp(background, other.background, t)!,
+      navigation: Color.lerp(navigation, other.navigation, t)!,
+      surface: Color.lerp(surface, other.surface, t)!,
+      input: Color.lerp(input, other.input, t)!,
+      border: Color.lerp(border, other.border, t)!,
+      text: Color.lerp(text, other.text, t)!,
+      muted: Color.lerp(muted, other.muted, t)!,
+      primary: Color.lerp(primary, other.primary, t)!,
+      accent: Color.lerp(accent, other.accent, t)!,
+      primarySoft: Color.lerp(primarySoft, other.primarySoft, t)!,
+      green: Color.lerp(green, other.green, t)!,
+      blue: Color.lerp(blue, other.blue, t)!,
+      amber: Color.lerp(amber, other.amber, t)!,
+      rose: Color.lerp(rose, other.rose, t)!,
+    );
+  }
+}
+
+extension AppPaletteContext on BuildContext {
+  AppPalette get colors =>
+      Theme.of(this).extension<AppPalette>() ??
+      (Theme.of(this).brightness == Brightness.dark
+          ? AppPalette.dark
+          : AppPalette.light);
 }
 
 abstract final class AppTheme {
-  static ThemeData get dark {
+  static ThemeData get light => _build(Brightness.light, AppPalette.light);
+  static ThemeData get dark => _build(Brightness.dark, AppPalette.dark);
+
+  static ThemeData _build(Brightness brightness, AppPalette colors) {
+    final scheme =
+        ColorScheme.fromSeed(
+          seedColor: colors.primary,
+          brightness: brightness,
+        ).copyWith(
+          primary: colors.primary,
+          onPrimary: Colors.white,
+          secondary: colors.accent,
+          surface: colors.surface,
+          onSurface: colors.text,
+          onSurfaceVariant: colors.muted,
+          outline: colors.border,
+          error: colors.rose,
+        );
     final base = ThemeData(
       useMaterial3: true,
-      brightness: Brightness.dark,
-      scaffoldBackgroundColor: AppColors.background,
-      colorScheme: const ColorScheme.dark(
-        primary: AppColors.primary,
-        onPrimary: Colors.white,
-        secondary: AppColors.lavender,
-        surface: AppColors.surface,
-        onSurface: AppColors.text,
-        onSurfaceVariant: AppColors.muted,
-        outline: AppColors.border,
-        error: AppColors.rose,
-      ),
+      brightness: brightness,
+      colorScheme: scheme,
+      scaffoldBackgroundColor: colors.background,
+      extensions: [colors],
     );
     final shape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(12),
     );
     final button = FilledButton.styleFrom(
       minimumSize: const Size(48, 48),
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
       shape: shape,
-      textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+      textStyle: const TextStyle(
+        fontFamily: 'Roboto',
+        fontSize: 14,
+        fontWeight: FontWeight.w600,
+      ),
     );
     return base.copyWith(
       textTheme: base.textTheme.apply(
-        bodyColor: AppColors.text,
-        displayColor: AppColors.text,
+        bodyColor: colors.text,
+        displayColor: colors.text,
       ),
-      dividerColor: AppColors.border,
-      dividerTheme: const DividerThemeData(
-        color: AppColors.border,
-        thickness: 1,
-      ),
-      appBarTheme: const AppBarTheme(
-        backgroundColor: AppColors.background,
-        foregroundColor: AppColors.text,
+      dividerColor: colors.border,
+      dividerTheme: DividerThemeData(color: colors.border, thickness: 1),
+      appBarTheme: AppBarTheme(
+        backgroundColor: colors.background,
+        foregroundColor: colors.text,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: false,
-        systemOverlayStyle: SystemUiOverlayStyle.light,
+        systemOverlayStyle: brightness == Brightness.dark
+            ? SystemUiOverlayStyle.light
+            : SystemUiOverlayStyle.dark,
         titleTextStyle: TextStyle(
-          color: AppColors.text,
+          fontFamily: 'Roboto',
+          color: colors.text,
           fontSize: 18,
           fontWeight: FontWeight.w700,
         ),
       ),
       cardTheme: CardThemeData(
-        color: AppColors.surface,
+        color: colors.surface,
         elevation: 0,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(18),
-          side: const BorderSide(color: AppColors.border),
+          borderRadius: BorderRadius.circular(20),
+          side: BorderSide(color: colors.border),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: AppColors.input,
-        hintStyle: const TextStyle(color: AppColors.muted, fontSize: 14),
-        labelStyle: const TextStyle(color: AppColors.muted, fontSize: 14),
-        prefixIconColor: AppColors.muted,
+        fillColor: colors.input,
+        hintStyle: TextStyle(color: colors.muted, fontSize: 14),
+        labelStyle: TextStyle(color: colors.muted, fontSize: 14),
+        prefixIconColor: colors.muted,
+        suffixIconColor: colors.muted,
         contentPadding: const EdgeInsets.all(16),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: AppColors.border),
+          borderSide: BorderSide(color: colors.border),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: AppColors.border),
+          borderSide: BorderSide(color: colors.border),
+        ),
+        disabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: colors.border),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: AppColors.lavender),
+          borderSide: BorderSide(color: colors.accent, width: 1.5),
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(style: button),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.primary,
+          backgroundColor: colors.primary,
           foregroundColor: Colors.white,
           minimumSize: const Size(48, 48),
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-          shape: shape,
           elevation: 0,
-          textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+          shape: shape,
+          textStyle: const TextStyle(
+            fontFamily: 'Roboto',
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+          ),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           minimumSize: const Size(48, 48),
-          foregroundColor: AppColors.lavender,
-          side: const BorderSide(color: AppColors.border),
+          foregroundColor: colors.accent,
+          backgroundColor: colors.surface,
+          side: BorderSide(color: colors.border),
           shape: shape,
         ),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          foregroundColor: AppColors.lavender,
+          foregroundColor: colors.accent,
           minimumSize: const Size(48, 48),
         ),
       ),
       navigationBarTheme: NavigationBarThemeData(
         height: 76,
-        backgroundColor: AppColors.navigation,
+        backgroundColor: colors.navigation,
         surfaceTintColor: Colors.transparent,
-        indicatorColor: AppColors.primarySoft,
+        indicatorColor: colors.primarySoft,
         labelTextStyle: WidgetStateProperty.resolveWith(
           (states) => TextStyle(
             fontSize: 11,
@@ -135,34 +259,44 @@ abstract final class AppTheme {
                 ? FontWeight.w600
                 : FontWeight.w400,
             color: states.contains(WidgetState.selected)
-                ? AppColors.lavender
-                : AppColors.muted,
+                ? colors.accent
+                : colors.muted,
           ),
         ),
         iconTheme: WidgetStateProperty.resolveWith(
           (states) => IconThemeData(
             size: 22,
             color: states.contains(WidgetState.selected)
-                ? AppColors.lavender
-                : AppColors.muted,
+                ? colors.accent
+                : colors.muted,
           ),
         ),
       ),
       chipTheme: base.chipTheme.copyWith(
-        backgroundColor: AppColors.surface,
-        selectedColor: AppColors.primarySoft,
-        side: const BorderSide(color: AppColors.border),
-        labelStyle: const TextStyle(color: AppColors.muted, fontSize: 12),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        backgroundColor: colors.surface,
+        selectedColor: colors.primarySoft,
+        side: BorderSide(color: colors.border),
+        labelStyle: TextStyle(
+          fontFamily: 'Roboto',
+          color: colors.muted,
+          fontSize: 12,
+        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       ),
-      bottomSheetTheme: const BottomSheetThemeData(
-        backgroundColor: AppColors.surface,
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: colors.surface,
         surfaceTintColor: Colors.transparent,
         showDragHandle: true,
       ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: colors.surface,
+        surfaceTintColor: Colors.transparent,
+      ),
       snackBarTheme: SnackBarThemeData(
-        backgroundColor: AppColors.primarySoft,
-        contentTextStyle: const TextStyle(color: AppColors.text),
+        backgroundColor: brightness == Brightness.light
+            ? const Color(0xFF073B50)
+            : colors.primarySoft,
+        contentTextStyle: const TextStyle(color: Colors.white),
         behavior: SnackBarBehavior.floating,
         shape: shape,
       ),

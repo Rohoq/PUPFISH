@@ -48,12 +48,12 @@ class _CoverPlaceholder extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const ColoredBox(
-      color: AppColors.primarySoft,
+    return ColoredBox(
+      color: context.colors.primarySoft,
       child: Center(
         child: Icon(
           Icons.videogame_asset_rounded,
-          color: AppColors.lavender,
+          color: context.colors.accent,
           size: 30,
         ),
       ),

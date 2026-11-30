@@ -1,94 +1,160 @@
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
+import '../theme/theme_controller.dart';
+
+class FishMark extends StatelessWidget {
+  const FishMark({super.key, this.size = 38});
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => Image.asset(
+    'assets/Devils_Hole_Pupfish.webp',
+    width: size,
+    height: size,
+    fit: BoxFit.contain,
+    filterQuality: FilterQuality.none,
+    excludeFromSemantics: true,
+  );
+}
 
 class BrandMark extends StatelessWidget {
   const BrandMark({super.key});
-
   @override
   Widget build(BuildContext context) => Row(
     mainAxisSize: MainAxisSize.min,
     children: [
-      Container(
-        width: 34,
-        height: 34,
-        padding: const EdgeInsets.all(5),
-        decoration: BoxDecoration(
-          color: AppColors.primarySoft,
-          borderRadius: BorderRadius.circular(11),
-          border: Border.all(color: AppColors.primary.withValues(alpha: .3)),
-        ),
-        child: Image.asset('assets/Devils_Hole_Pupfish.webp'),
-      ),
-      const SizedBox(width: 9),
-      const Flexible(
-        child: Text.rich(
-          TextSpan(
-            style: TextStyle(
-              fontSize: 23,
-              fontWeight: FontWeight.w800,
-              letterSpacing: -.8,
-            ),
-            children: [
-              TextSpan(
-                text: 'pup',
-                style: TextStyle(color: AppColors.text),
-              ),
-              TextSpan(
-                text: 'fish',
-                style: TextStyle(color: AppColors.lavender),
-              ),
-            ],
-          ),
+      const FishMark(),
+      const SizedBox(width: 6),
+      Flexible(
+        child: Text(
+          'PUPFISH',
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            fontFamily: 'Roboto',
+            color: context.colors.accent,
+            fontSize: 21,
+            fontWeight: FontWeight.w900,
+            letterSpacing: -1.2,
+          ),
         ),
       ),
     ],
   );
 }
 
-class SpaceAppBar extends StatelessWidget implements PreferredSizeWidget {
-  const SpaceAppBar({super.key, this.onProfile});
-  final VoidCallback? onProfile;
+class ThemeToggleButton extends StatelessWidget {
+  const ThemeToggleButton({super.key});
 
   @override
-  Size get preferredSize => const Size.fromHeight(72);
+  Widget build(BuildContext context) {
+    final controller = ThemeScope.maybeOf(context);
+    if (controller == null) return const SizedBox.shrink();
+    final dark = controller.mode == ThemeMode.dark;
+    return IconButton(
+      tooltip: dark ? 'Włącz jasny motyw' : 'Włącz ciemny motyw',
+      onPressed: controller.toggle,
+      style: IconButton.styleFrom(
+        minimumSize: const Size(48, 48),
+        foregroundColor: context.colors.accent,
+      ),
+      icon: Icon(
+        dark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
+        size: 22,
+      ),
+    );
+  }
+}
+
+class AppearanceSettings extends StatelessWidget {
+  const AppearanceSettings({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = ThemeScope.maybeOf(context);
+    return SurfaceCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            'Wygląd aplikacji',
+            style: TextStyle(
+              color: context.colors.text,
+              fontSize: 17,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'Wybierz swój rytm. Zapamiętamy go na kolejną wizytę.',
+            style: TextStyle(
+              color: context.colors.muted,
+              fontSize: 13,
+              height: 1.5,
+            ),
+          ),
+          const SizedBox(height: 18),
+          SegmentedButton<ThemeMode>(
+            segments: const [
+              ButtonSegment(
+                value: ThemeMode.light,
+                icon: Icon(Icons.light_mode_outlined),
+                label: Text('Jasny'),
+              ),
+              ButtonSegment(
+                value: ThemeMode.dark,
+                icon: Icon(Icons.dark_mode_outlined),
+                label: Text('Ciemny'),
+              ),
+            ],
+            selected: {
+              controller?.mode ??
+                  (Theme.of(context).brightness == Brightness.dark
+                      ? ThemeMode.dark
+                      : ThemeMode.light),
+            },
+            onSelectionChanged: controller == null
+                ? null
+                : (selection) => controller.setMode(selection.single),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class SpaceAppBar extends StatelessWidget implements PreferredSizeWidget {
+  const SpaceAppBar({super.key, this.onProfile, this.showBack = false});
+  final VoidCallback? onProfile;
+  final bool showBack;
+  @override
+  Size get preferredSize => const Size.fromHeight(76);
 
   @override
   Widget build(BuildContext context) => AppBar(
-    automaticallyImplyLeading: false,
-    toolbarHeight: 72,
-    titleSpacing: 20,
+    automaticallyImplyLeading: showBack,
+    toolbarHeight: 76,
+    titleSpacing: showBack ? 0 : 20,
+    backgroundColor: context.colors.navigation,
     title: const BrandMark(),
-    shape: const Border(bottom: BorderSide(color: AppColors.border)),
+    shape: Border(bottom: BorderSide(color: context.colors.border)),
     actions: [
+      const ThemeToggleButton(),
       IconButton.outlined(
         tooltip: 'Powiadomienia',
         onPressed: () => showComingSoon(
           context,
-          'Powiadomienia',
-          'Tutaj pojawią się zaproszenia i aktualności od znajomych.',
+          'Na bieżąco z ławicą',
+          'Powiadomienia i zaproszenia pojawią się tutaj po uruchomieniu obsługi znajomych.',
         ),
         style: IconButton.styleFrom(
-          side: const BorderSide(color: AppColors.border),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
+          minimumSize: const Size(48, 48),
+          side: BorderSide(color: context.colors.border),
+          shape: const CircleBorder(),
+          foregroundColor: context.colors.text,
         ),
         icon: const Icon(Icons.notifications_none_rounded, size: 21),
       ),
-      if (onProfile != null) ...[
-        const SizedBox(width: 8),
-        IconButton.filledTonal(
-          tooltip: 'Twój profil',
-          onPressed: onProfile,
-          style: IconButton.styleFrom(backgroundColor: AppColors.primarySoft),
-          icon: const Icon(
-            Icons.person_outline_rounded,
-            color: AppColors.lavender,
-          ),
-        ),
-      ],
       const SizedBox(width: 16),
     ],
   );
@@ -99,20 +165,20 @@ class ScreenHeading extends StatelessWidget {
     super.key,
     required this.title,
     required this.subtitle,
+    this.eyebrow = 'Twój świat gier',
     this.action,
   });
-  final String title;
-  final String subtitle;
+  final String title, subtitle, eyebrow;
   final Widget? action;
 
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      const Text(
-        '●  TWÓJ GAMINGOWY ŚWIAT',
+      Text(
+        eyebrow.toUpperCase(),
         style: TextStyle(
-          color: AppColors.lavender,
+          color: context.colors.accent,
           fontSize: 10,
           fontWeight: FontWeight.w700,
           letterSpacing: 1.7,
@@ -124,8 +190,8 @@ class ScreenHeading extends StatelessWidget {
           Expanded(
             child: Text(
               title,
-              style: const TextStyle(
-                color: AppColors.text,
+              style: TextStyle(
+                color: context.colors.text,
                 fontSize: 29,
                 height: 1.15,
                 letterSpacing: -.8,
@@ -136,15 +202,17 @@ class ScreenHeading extends StatelessWidget {
           if (action != null) ...[const SizedBox(width: 12), action!],
         ],
       ),
-      const SizedBox(height: 8),
-      Text(
-        subtitle,
-        style: const TextStyle(
-          color: AppColors.muted,
-          fontSize: 13,
-          height: 1.5,
+      if (subtitle.isNotEmpty) ...[
+        const SizedBox(height: 10),
+        Text(
+          subtitle,
+          style: TextStyle(
+            color: context.colors.muted,
+            fontSize: 13,
+            height: 1.6,
+          ),
         ),
-      ),
+      ],
     ],
   );
 }
@@ -160,10 +228,10 @@ class SurfaceCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-    color: AppColors.surface,
+    color: context.colors.surface,
     shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(18),
-      side: const BorderSide(color: AppColors.border),
+      borderRadius: BorderRadius.circular(20),
+      side: BorderSide(color: context.colors.border),
     ),
     child: Padding(padding: padding, child: child),
   );
@@ -175,13 +243,13 @@ class ComingSoonBadge extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
     decoration: BoxDecoration(
-      color: AppColors.primarySoft,
+      color: context.colors.primarySoft,
       borderRadius: BorderRadius.circular(6),
     ),
-    child: const Text(
+    child: Text(
       'Wkrótce',
       style: TextStyle(
-        color: AppColors.lavender,
+        color: context.colors.accent,
         fontSize: 10,
         fontWeight: FontWeight.w600,
       ),
@@ -196,8 +264,7 @@ class FeaturePlaceholder extends StatelessWidget {
     required this.description,
     this.icon = Icons.auto_awesome_outlined,
   });
-  final String title;
-  final String description;
+  final String title, description;
   final IconData icon;
 
   @override
@@ -210,10 +277,10 @@ class FeaturePlaceholder extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(11),
               decoration: BoxDecoration(
-                color: AppColors.primarySoft,
+                color: context.colors.primarySoft,
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: Icon(icon, color: AppColors.lavender, size: 24),
+              child: Icon(icon, color: context.colors.accent, size: 24),
             ),
             const Spacer(),
             const ComingSoonBadge(),
@@ -222,8 +289,8 @@ class FeaturePlaceholder extends StatelessWidget {
         const SizedBox(height: 18),
         Text(
           title,
-          style: const TextStyle(
-            color: AppColors.text,
+          style: TextStyle(
+            color: context.colors.text,
             fontWeight: FontWeight.w600,
             fontSize: 18,
           ),
@@ -231,8 +298,8 @@ class FeaturePlaceholder extends StatelessWidget {
         const SizedBox(height: 8),
         Text(
           description,
-          style: const TextStyle(
-            color: AppColors.muted,
+          style: TextStyle(
+            color: context.colors.muted,
             fontSize: 13,
             height: 1.6,
           ),
@@ -251,7 +318,7 @@ Future<void> showComingSoon(
   useRootNavigator: true,
   isScrollControlled: true,
   builder: (context) => SafeArea(
-    child: Padding(
+    child: SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -274,21 +341,20 @@ Future<void> showComingSoon(
 class LibraryStatusBadge extends StatelessWidget {
   const LibraryStatusBadge({super.key, required this.state});
   final String? state;
-
   static const labels = {
     'playing': 'W trakcie',
     'completed': 'Ukończona',
     'dropped': 'Porzucona',
   };
-  static const colors = {
-    'playing': AppColors.lavender,
-    'completed': AppColors.green,
-    'dropped': AppColors.rose,
-  };
 
   @override
   Widget build(BuildContext context) {
-    final color = colors[state] ?? AppColors.muted;
+    final color = switch (state) {
+      'playing' => context.colors.accent,
+      'completed' => context.colors.green,
+      'dropped' => context.colors.rose,
+      _ => context.colors.muted,
+    };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
       decoration: BoxDecoration(
@@ -296,13 +362,13 @@ class LibraryStatusBadge extends StatelessWidget {
         borderRadius: BorderRadius.circular(6),
       ),
       child: Text(
-        '●  ${labels[state] ?? 'Bez statusu'}',
+        labels[state] ?? 'Bez statusu',
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: TextStyle(
           color: color,
-          fontSize: 10,
-          fontWeight: FontWeight.w500,
+          fontSize: 11,
+          fontWeight: FontWeight.w600,
         ),
       ),
     );
@@ -317,8 +383,7 @@ class EmptyState extends StatelessWidget {
     this.icon = Icons.library_books_outlined,
     this.action,
   });
-  final String title;
-  final String description;
+  final String title, description;
   final IconData icon;
   final Widget? action;
 
@@ -327,23 +392,23 @@ class EmptyState extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 32),
     child: Column(
       children: [
-        Icon(icon, size: 36, color: AppColors.lavender),
+        Icon(icon, size: 36, color: context.colors.accent),
         const SizedBox(height: 16),
         Text(
           title,
           textAlign: TextAlign.center,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.w600,
-            color: AppColors.text,
+            color: context.colors.text,
           ),
         ),
         const SizedBox(height: 8),
         Text(
           description,
           textAlign: TextAlign.center,
-          style: const TextStyle(
-            color: AppColors.muted,
+          style: TextStyle(
+            color: context.colors.muted,
             height: 1.6,
             fontSize: 13,
           ),

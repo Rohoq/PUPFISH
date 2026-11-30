@@ -104,7 +104,7 @@ Future<void> openLibrary(WidgetTester tester, DesignGameService service) async {
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
         theme: AppTheme.dark,
-        home: MainNavigationScreen(gameService: service),
+        home: MainNavigationScreen(gameService: service, initialIndex: 3),
       ),
     ),
   );
@@ -145,7 +145,7 @@ void main() {
       final service = DesignGameService();
       await openLibrary(tester, service);
       await capture(tester, 'library-top');
-      expect(find.text('Twoja biblioteka'), findsOneWidget);
+      expect(find.text('Moja biblioteka'), findsOneWidget);
       expect(tester.takeException(), isNull);
       await reveal(tester, find.byKey(const ValueKey('library-game-1')));
       await capture(tester, 'library-games');

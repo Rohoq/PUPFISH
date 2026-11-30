@@ -70,21 +70,26 @@ class _LoginScreenState extends State<LoginScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const BrandMark(),
+                  const Row(
+                    children: [
+                      Expanded(child: BrandMark()),
+                      ThemeToggleButton(),
+                    ],
+                  ),
                   const SizedBox(height: 32),
                   Text(
-                    'Miło Cię widzieć!',
+                    'Dobrze Cię widzieć!',
                     style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                      color: AppColors.text,
+                      color: context.colors.text,
                       fontWeight: FontWeight.w800,
                     ),
                   ),
                   const SizedBox(height: 8),
                   Text(
                     'Zaloguj się i wróć do swojej kolekcji.',
-                    style: Theme.of(
-                      context,
-                    ).textTheme.bodyLarge?.copyWith(color: AppColors.muted),
+                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                      color: context.colors.muted,
+                    ),
                   ),
                   const SizedBox(height: 28),
                   TextField(
@@ -149,12 +154,17 @@ class _LoginScreenState extends State<LoginScreen> {
                   TextButton(
                     onPressed: _loading
                         ? null
-                        : () => Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => const RegisterScreen(),
-                            ),
-                          ),
+                        : () async {
+                            final username = await Navigator.push<String>(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => const RegisterScreen(),
+                              ),
+                            );
+                            if (mounted && username != null) {
+                              _username.text = username;
+                            }
+                          },
                     child: const Text('Nie masz konta?  Załóż je'),
                   ),
                 ],

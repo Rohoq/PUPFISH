@@ -1,7 +1,18 @@
 # Pupfish Mobile
 
-Aplikacja Flutter dla społeczności graczy. Interfejs wykorzystuje ciemny motyw,
-fioletowe akcenty i układ biblioteki z przesłanego projektu.
+Aplikacja Flutter dla społeczności graczy. Interfejs wykorzystuje turkusowe
+akcenty, jasny motyw i ciemny wariant. Nawigacja: Start, Odkrywaj, Dyskusje,
+Biblioteka i Profil.
+
+## Wygląd
+
+Przełącznik w nagłówku zmienia jasny/ciemny motyw. W profilu dostępne są
+także przyciski „Jasny” i „Ciemny”. Wybór jest zapisywany w preferencjach
+urządzenia i przywracany przy kolejnym uruchomieniu; zmiana zachowuje nawigację,
+formularze i dane otwartych ekranów.
+
+Kolory pochodzą z `AppPalette` (rozszerzenia motywu Fluttera), dzięki czemu
+ekrany, formularze, karty i okna modalne przełączają się razem.
 
 ## Dostępne funkcje
 
@@ -11,17 +22,21 @@ fioletowe akcenty i układ biblioteki z przesłanego projektu.
 - Edycja statusu i własnej oceny 1–10, w tym usuwanie oceny.
 - Katalog, ranking społeczności, szczegóły gier i aktualności Steam.
 - Posty, komentarze oraz zarządzanie platformami.
+- Profile graczy otwierane z nazw autorów postów i komentarzy, z publiczną
+  biblioteką, statusami i ocenami oraz wczytywaniem kolejnych stron.
+- Znajomi: wyszukiwanie po nazwie, wysyłanie, akceptowanie, odrzucanie
+  i anulowanie zaproszeń oraz usuwanie znajomości.
+- Zmiana własnej unikalnej nazwy w profilu. Przy rejestracji pusta nazwa
+  powoduje nadanie losowej nazwy przez serwer; ekran pokazuje ją i przenosi
+  do formularza logowania. Zmiana nazwy zmienia też nazwę do logowania.
 
 Biblioteka zachowuje paginację. Podsumowanie, wyszukiwanie, filtry i sortowanie
 obejmują wczytane wpisy; przy kolejnych stronach ekran wyraźnie pokazuje ten zakres.
 
 ## Placeholdery
 
-Oznaczenie „Wkrótce” obejmuje znajomych i zaproszenia, personalizowane
-rekomendacje, pełne statystyki, edycję profilu, ulubione gry, prywatność,
-powiadomienia, reset hasła, prywatne notatki, usuwanie gier oraz dodatkowe
-statusy „Posiadane” i „Lista życzeń”. Te elementy nie zapisują zmian
-i nie prezentują fikcyjnych danych konta.
+Powiadomienia, reset hasła, prywatne notatki i usuwanie gier zachowują
+oznaczenie „Wkrótce”. Logowanie, katalog i biblioteka korzystają z API.
 
 ## Uruchamianie i weryfikacja
 
@@ -34,8 +49,11 @@ flutter analyze --no-pub
 flutter test --no-pub
 ```
 
-Testy obejmują nawigację, paginację, filtrowanie oraz udany i nieudany zapis
-oceny. Testy układu sprawdzają także ekran o szerokości 320 px.
+Testy obejmują nawigację, paginację, filtrowanie, udany i nieudany zapis
+oceny oraz trwałość ustawień i zmianę motywu na otwartych ekranach i w oknach.
+Testy układu sprawdzają także ekran o szerokości 320 px.
+Profile i znajomi mają testy nawigacji, zaproszeń, zmiany nazwy, paginacji
+biblioteki, odświeżania tokenu oraz komunikatów walidacji API.
 
 Opcjonalny eksport podglądów testowych:
 

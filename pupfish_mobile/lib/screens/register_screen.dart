@@ -18,21 +18,33 @@ class _RegisterScreenState extends State<RegisterScreen> {
   bool _passwordVisible = false;
 
   Future<void> _register() async {
+    if (_loading) return;
     setState(() => _loading = true);
     try {
-      final ok = await _auth.register(
-        _username.text,
-        _email.text,
+      final username = await _auth.register(
+        _username.text.trim(),
+        _email.text.trim(),
         _password.text,
       );
       if (!mounted) return;
 
-      if (ok) {
-        final messenger = ScaffoldMessenger.of(context);
-        Navigator.pop(context);
-        messenger.showSnackBar(
-          const SnackBar(content: Text('Konto zostało utworzone.')),
+      if (username != null) {
+        await showDialog<void>(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: const Text('Konto zostało utworzone'),
+            content: SelectableText(
+              'Twoja nazwa użytkownika: $username\nUżyj jej do logowania. Możesz ją później zmienić w profilu.',
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text('Przejdź do logowania'),
+              ),
+            ],
+          ),
         );
+        if (mounted) Navigator.pop(context, username);
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Nie udało się utworzyć konta.')),
@@ -59,7 +71,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Utwórz konto')),
+      appBar: AppBar(
+        title: const Text('Utwórz konto'),
+        actions: const [ThemeToggleButton(), SizedBox(width: 12)],
+      ),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -74,23 +89,24 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   Text(
                     'Dołącz do Pupfish',
                     style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                      color: AppColors.text,
+                      color: context.colors.text,
                       fontWeight: FontWeight.w800,
                     ),
                   ),
                   const SizedBox(height: 8),
                   Text(
                     'Stwórz konto i zacznij budować swoją kolekcję.',
-                    style: Theme.of(
-                      context,
-                    ).textTheme.bodyLarge?.copyWith(color: AppColors.muted),
+                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                      color: context.colors.muted,
+                    ),
                   ),
                   const SizedBox(height: 28),
                   TextField(
                     controller: _username,
                     textInputAction: TextInputAction.next,
                     decoration: const InputDecoration(
-                      labelText: 'Nazwa użytkownika',
+                      labelText: 'Nazwa użytkownika (opcjonalnie)',
+                      helperText: 'Pozostaw puste, aby nadać losową nazwę.',
                       prefixIcon: Icon(Icons.person_outline),
                     ),
                   ),
