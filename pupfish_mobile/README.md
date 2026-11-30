@@ -21,6 +21,12 @@ ekrany, formularze, karty i okna modalne przełączają się razem.
   i sortowaniem wczytanych gier.
 - Edycja statusu i własnej oceny 1–10, w tym usuwanie oceny.
 - Katalog, ranking społeczności, szczegóły gier i aktualności Steam.
+- Sekcja „Dla Ciebie” z rekomendacjami oraz uzasadnieniem wyboru gier.
+  Propozycje odświeżają się po powrocie na Start i po przeciągnięciu ekranu.
+  Przy braku danych można przejść do biblioteki, aby ocenić pierwsze gry.
+- Osobne oceny „Krytycy IGDB” i „Gracze Pupfish”, w skali do 10,
+  wraz z liczbą głosów. Brak ocen jest pokazany wprost. Ranking IGDB
+  zachowuje osobne oznaczenie źródła.
 - Posty, komentarze oraz zarządzanie platformami.
 - Profile graczy otwierane z nazw autorów postów i komentarzy, z publiczną
   biblioteką, statusami i ocenami oraz wczytywaniem kolejnych stron.

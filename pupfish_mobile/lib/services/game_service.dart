@@ -5,6 +5,26 @@ import '../config/api_config.dart';
 import 'auth_service.dart';
 
 class GameService {
+  Future<Map<String, dynamic>> getRecommendations() async {
+    final response = await _authenticatedGet(
+      Uri.parse('$baseUrl/recommendations/'),
+    );
+    if (response.statusCode != 200) {
+      throw Exception('Nie udało się pobrać rekomendacji.');
+    }
+    return jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
+  }
+
+  Future<Map<String, dynamic>> getGameDetails(int gameId) async {
+    final response = await _authenticatedGet(
+      Uri.parse('$baseUrl/games/$gameId/'),
+    );
+    if (response.statusCode != 200) {
+      throw Exception('Nie udało się odświeżyć ocen gry.');
+    }
+    return jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
+  }
+
   Future<List<Map<String, dynamic>>> getTopGames() async {
     final response = await _authenticatedGet(
       Uri.parse('$baseUrl/games/').replace(queryParameters: {'top': '10'}),

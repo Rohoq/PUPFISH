@@ -1,5 +1,55 @@
 # Backend
 
+## Recommendations and rating sources
+
+`GET /api/recommendations/?limit=10` requires authentication and returns
+`{count, personalized, results}`. Each result includes a `recommendation_reason`.
+The optional limit accepts 1–50. Candidates exclude the user's library and
+respect selected platforms. Genre/theme similarity to highly rated games is
+the main signal; unrated completed/playing games contribute less. Low ratings
+reduce affinity, while a dropped status alone is neutral. Accepted, active
+friends' high ratings add a small bonus. With little preference data, the
+endpoint uses general ratings with vote-count smoothing and marks the result
+as not personalized. Scores are recomputed from current library entries.
+The initial score combines 70% feature affinity, 25% smoothed quality and a 5%
+friend bonus. Preference confidence keeps an isolated unrated status weaker
+than an explicit favorite. Negative ratings also count as personalization.
+
+`GET /api/games/`, `GET /api/games/<id>/`, and recommendations expose:
+
+- `critic_rating`, `critic_rating_count`: IGDB external critics, normalized to 0–10.
+- `community_rating`, `community_rating_count`: mean of non-null 1–10 ratings in active Pupfish users' libraries.
+- `igdb_user_rating`, `igdb_user_rating_count`: IGDB's own audience, normalized to 0–10.
+
+No votes are represented as `null` and count `0`. Legacy raw `rating` and
+`aggregated_rating` fields remain on IGDB's 0–100 scale. The existing top-ten
+ranking continues to use the IGDB audience, with that source labelled in the UI.
+The source meanings follow the [IGDB game schema](https://api-docs.igdb.com/#game).
+
+Apply migrations, then synchronize metadata to populate genres, themes and
+stable IGDB IDs (existing local IDs are preserved when a unique legacy name
+can be matched safely):
+
+```shell
+python manage.py migrate
+python manage.py seed_igdb --pages 100 --limit 100
+```
+
+To enrich a large existing catalog efficiently, fetch and apply metadata in
+batches instead. This updates existing games only, preserves local IDs, covers,
+platforms and library links, and safely skips ambiguous names:
+
+```shell
+python manage.py backfill_game_metadata --pages 30 --limit 500
+```
+
+The command fetches all requested pages before writing, then atomically updates
+matched games, ratings and taxonomy relations with bulk operations. Its summary
+distinguishes fetched source games from matched local games.
+
+`seed_igdb` and the daily Celery job use the same synchronization service.
+The recommendation endpoint reads the local database and makes no IGDB calls.
+
 ## Profiles and friends
 
 Apply the migration before running the updated API:

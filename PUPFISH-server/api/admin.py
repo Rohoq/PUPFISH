@@ -1,5 +1,5 @@
 from django.contrib import admin
-from games.models import Game
+from games.models import Game, Genre, Theme
 from platforms.models import Platform
 from game_platform.models import GamePlatform
 from game_comment.models import GameComment
@@ -10,6 +10,8 @@ from user.models import Friendship, User
 from user_platform.models import UserPlatform
 
 admin.site.register(Game)
+admin.site.register(Genre)
+admin.site.register(Theme)
 admin.site.register(Platform)
 admin.site.register(User)
 admin.site.register(Friendship)

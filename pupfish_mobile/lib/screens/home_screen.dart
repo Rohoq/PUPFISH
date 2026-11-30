@@ -6,6 +6,7 @@ import '../widgets/game_cover.dart';
 import '../widgets/game_tile.dart';
 import '../widgets/space_widgets.dart';
 import '../widgets/top_games.dart';
+import '../widgets/recommendations_section.dart';
 import 'game_details_screen.dart';
 import 'games_screen.dart';
 import 'library_screen.dart';
@@ -26,10 +27,12 @@ class HomeScreen extends StatefulWidget {
   final VoidCallback? onDiscover, onLibrary, onDiscussions;
 
   @override
-  State<HomeScreen> createState() => _HomeScreenState();
+  State<HomeScreen> createState() => HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class HomeScreenState extends State<HomeScreen> {
+  late final _gameService = widget.gameService ?? GameService();
+  int _recommendationsVersion = 0;
   late Future<List<Map<String, dynamic>>> _topGames;
   late Future<Map<String, dynamic>?> _posts;
 
@@ -40,7 +43,8 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _load() {
-    _topGames = (widget.gameService ?? GameService()).getTopGames();
+    _topGames = _gameService.getTopGames();
+    _recommendationsVersion++;
     _posts = (widget.postService ?? PostService())
         .getPosts()
         .then<Map<String, dynamic>?>(
@@ -49,7 +53,7 @@ class _HomeScreenState extends State<HomeScreen> {
         );
   }
 
-  Future<void> _refresh() async {
+  Future<void> refresh() async {
     setState(_load);
     await _topGames.then<void>((_) {}, onError: (Object _) {});
   }
@@ -89,7 +93,9 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void _openGame(Map<String, dynamic> game) => Navigator.push(
     context,
-    MaterialPageRoute<void>(builder: (_) => GameDetailsScreen(game: game)),
+    MaterialPageRoute<void>(
+      builder: (_) => GameDetailsScreen(game: game, gameService: _gameService),
+    ),
   );
 
   @override
@@ -109,7 +115,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 .firstOrNull ??
             games.firstOrNull;
         return RefreshIndicator(
-          onRefresh: _refresh,
+          onRefresh: refresh,
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.fromLTRB(20, 28, 20, 28),
@@ -141,8 +147,15 @@ class _HomeScreenState extends State<HomeScreen> {
               const SizedBox(height: 26),
               _hero(featured),
               const SizedBox(height: 30),
+              RecommendationsSection(
+                key: ValueKey(_recommendationsVersion),
+                loadRecommendations: _gameService.getRecommendations,
+                onOpenGame: _openGame,
+                onOpenLibrary: _library,
+              ),
+              const SizedBox(height: 30),
               Text(
-                'Najlepsze gry według społeczności',
+                'Najlepsze gry według społeczności IGDB',
                 style: TextStyle(
                   color: context.colors.text,
                   fontSize: 21,
@@ -161,7 +174,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   title: 'Fala na chwilę ucichła.',
                   description: 'Nie udało się pobrać gier społeczności.',
                   action: TextButton(
-                    onPressed: _refresh,
+                    onPressed: refresh,
                     child: const Text('Spróbuj ponownie'),
                   ),
                 )
@@ -276,7 +289,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 SurfaceCard(
                   child: TopGames(
                     loadGames: () => _topGames,
-                    title: 'Na szczycie fali',
+                    title: 'Na szczycie fali · społeczność IGDB',
                   ),
                 ),
               if (games.isNotEmpty) const SizedBox(height: 26),
