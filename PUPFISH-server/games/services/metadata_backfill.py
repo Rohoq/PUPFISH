@@ -153,6 +153,9 @@ def backfill_game_metadata(pages=100, limit=100, delay=0.25, progress_callback=N
             Game.objects.bulk_update([game for game, _ in matches], fields, batch_size=500)
         genres = _replace_taxonomy(Genre, "genres", matches)
         themes = _replace_taxonomy(Theme, "themes", matches)
+        if matches:
+            from .recommendation_cache import invalidate_all_recommendations
+            invalidate_all_recommendations()
 
     return {
         "fetched": fetched,

@@ -573,6 +573,9 @@ def sync_games(
         offset += limit
         time.sleep(delay)
 
+    if total:
+        from .recommendation_cache import invalidate_all_recommendations
+        invalidate_all_recommendations()
     return {
         "total": total,
         "created": created,

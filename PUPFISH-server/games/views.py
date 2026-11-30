@@ -10,7 +10,7 @@ from .models import Game
 from .serializers import GameSerializer
 from .catalog import canonical_game
 from .ratings import with_game_ratings
-from .services.recommendations import recommend_games
+from .services.recommendation_cache import cached_recommendations
 from .services.igdb import fetch_game_cover_from_igdb, fetch_game_metadata_from_igdb
 from .services.steam import fetch_game_news
 
@@ -59,12 +59,16 @@ class RecommendationsView(APIView):
             limit = 0
         if not 1 <= limit <= 50:
             return Response({"detail": "Parametr limit musi być liczbą od 1 do 50."}, status=status.HTTP_400_BAD_REQUEST)
-        recommendations, personalized = recommend_games(request.user, limit=limit)
+        snapshot, recommendations, cache_status = cached_recommendations(request.user, limit)
         games = [game for game, _ in recommendations]
         results = GameSerializer(games, many=True, context={"request": request}).data
         for result, (_, reason) in zip(results, recommendations):
             result["recommendation_reason"] = reason
-        return Response({"count": len(results), "personalized": personalized, "results": results})
+        return Response({
+            "count": len(results), "personalized": snapshot.personalized, "results": results,
+            "status": cache_status, "generated_at": snapshot.generated_at,
+            "retry_after": 3 if cache_status != "ready" else None,
+        })
 
 
 class GameNewsView(APIView):

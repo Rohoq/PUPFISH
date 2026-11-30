@@ -25,6 +25,10 @@ ekrany, formularze, karty i okna modalne przełączają się razem.
   Katalog i dyskusje mają jeden obszar przewijania, wraz z paginacją.
 - Sekcja „Dla Ciebie” z rekomendacjami oraz uzasadnieniem wyboru gier.
   Propozycje odświeżają się po powrocie na Start i po przeciągnięciu ekranu.
+  Serwer odczytuje gotową listę z bazy i przelicza ją po zmianach w tle
+  w tej samej usłudze API, również na Render Free.
+  Aplikacja automatycznie sprawdza zakończenie przygotowania i zachowuje
+  poprzednie propozycje podczas odświeżania. Przewijanie nie pobiera ich ponownie.
   Przy braku danych można przejść do biblioteki, aby ocenić pierwsze gry.
 - Osobne oceny „Krytycy IGDB” i „Gracze Pupfish”, w skali do 10,
   wraz z liczbą głosów. Brak ocen jest pokazany wprost. Ranking „Najlepsze”

@@ -1,0 +1,26 @@
+# One free API service. Recommendations run inside it; no broker/worker service.
+# Existing deployments can keep their service and redeploy this code directly.
+services:
+  - type: web
+    name: pupfish
+    runtime: python
+    plan: free
+    rootDir: PUPFISH-server
+    buildCommand: pip install -r requirements.txt
+    startCommand: >-
+      python manage.py migrate --noinput &&
+      gunicorn config.wsgi:application --workers 1 --threads 4 --bind 0.0.0.0:$PORT
+    envVars:
+      # Copy these values from the existing API's environment in Render.
+      - key: DATABASE_URL
+        sync: false
+      - key: SECRET_KEY
+        sync: false
+      - key: CLIENT_ID
+        sync: false
+      - key: CLIENT_SECRET
+        sync: false
+      - key: RECOMMENDATIONS_QUEUE_ENABLED
+        value: "true"
+      - key: RECOMMENDATIONS_BACKEND
+        value: thread

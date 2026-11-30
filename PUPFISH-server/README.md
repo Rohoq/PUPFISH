@@ -37,17 +37,104 @@ collect any references created by a legacy client after the earlier cleanup.
 ## Recommendations and rating sources
 
 `GET /api/recommendations/?limit=10` requires authentication and returns
-`{count, personalized, results}`. Each result includes a `recommendation_reason`.
+`{count, personalized, results, status, generated_at, retry_after}`. Each result includes a `recommendation_reason`.
 The optional limit accepts 1–50. Candidates exclude the user's library and
 respect selected platforms. Genre/theme similarity to highly rated games is
 the main signal; unrated completed/playing games contribute less. Low ratings
 reduce affinity, while a dropped status alone is neutral. Accepted, active
 friends' high ratings add a small bonus. With little preference data, the
 endpoint uses general ratings with vote-count smoothing and marks the result
-as not personalized. Scores are recomputed from current library entries.
+as not personalized.
 The initial score combines 70% feature affinity, 25% smoothed quality and a 5%
 friend bonus. Preference confidence keeps an isolated unrated status weaker
 than an explicit favorite. Negative ratings also count as personalization.
+
+Recommendations are saved in `games_userrecommendations`: up to 50 ordered game
+IDs with explanations, personalization and generation time. GET reads this
+snapshot and fetches current game data/ratings only for the requested results;
+it never runs the full ranking algorithm. Newly owned games, edition aliases,
+deleted games and games outside the user's current platforms are filtered even
+while an older snapshot is displayed.
+
+The API regenerates lists in its own background thread after library/rating/status changes (the owner and
+accepted friends), platform changes (the owner), accepted/removed friendships
+(both users), registration and account activity changes. Changes are marked in
+the same database transaction and the thread is notified after commit. A three-second
+debounce coalesces rapid edits. Revisions prevent a computation from publishing
+after another edit, and expiring leases prevent concurrent recomputation while
+allowing recovery after a worker crash. Django model signals cover API/admin
+writes; bulk ORM changes bypass signals and must explicitly invalidate snapshots.
+
+The endpoint returns `pending` for the first generation, `refreshing` while
+serving the previous list, or `ready` (including a genuinely empty generated
+list). Clients poll pending/refreshing lists using `retry_after`. Ratings are
+always live; changes to unrelated users' votes affect the stored ordering on
+the next periodic regeneration. The thread checks for due/lost jobs every 30 seconds;
+all snapshots expire after six hours. IGDB sync, metadata backfill and edition
+merging explicitly invalidate existing lists. Snapshots and pending revisions
+remain in Postgres if the API sleeps or restarts. The first request to any API
+endpoint starts the thread again and resumes due work. A job interrupted during
+computation can be claimed again after its processing lease expires (five minutes).
+Failed jobs retry after 30 seconds and do not block other users' lists. New users
+and changed preferences take priority over routine six-hour refreshes.
+
+Apply the migration, then optionally prewarm all existing accounts before
+deploying the API. The synchronous command does not require Redis:
+
+```shell
+python manage.py migrate
+python manage.py refresh_recommendations
+python manage.py refresh_recommendations --user 123
+python manage.py refresh_recommendations --enqueue
+```
+
+Inspect generation time and pending revisions in Django admin under
+**User recommendations**. Cached reads should keep `generated_at` unchanged;
+an edit first increments `revision`, then the worker catches up
+`generated_revision` and updates `generated_at`.
+
+### Render Free: one API service
+
+The default `RECOMMENDATIONS_BACKEND=thread` and
+`RECOMMENDATIONS_QUEUE_ENABLED=true` need only the existing API and database.
+Recommendations require no Redis, Celery worker or additional paid service.
+Middleware starts one serial background thread per API process lazily, after an
+HTTP view finishes. `AppConfig.ready` and CLI model saves do not start threads.
+The thread closes its own database connections between jobs and waits for an
+event or the next due time rather than polling continuously.
+
+The repository-root `render.yaml` defines a **single Free web service**, including
+migration before startup. It contains no Background Worker or Key Value service.
+For an existing Render API, redeploy the code in that service; there is no need
+to create another service or a new database. Keep the existing `DATABASE_URL`,
+`SECRET_KEY`, `CLIENT_ID` and `CLIENT_SECRET`. Use the two recommendation settings
+above if overriding defaults. A suitable start command for Free's limited memory
+uses one Gunicorn process and four request threads:
+
+```shell
+python manage.py migrate --noinput && gunicorn config.wsgi:application --workers 1 --threads 4 --bind 0.0.0.0:$PORT
+```
+
+As described in [Render's Free plan](https://render.com/docs/free), the service
+sleeps after inactivity. Background work stops while it is asleep. Existing
+lists remain in the database, and the first request after wake-up starts pending
+refreshes again. Periodic regeneration runs while the API is awake; it does not
+keep the service awake with self-requests.
+
+To verify, change a library rating and observe `/api/recommendations/` move from
+`refreshing` to `ready`, with a newer `generated_at`. First-time accounts move
+from `pending` to `ready`. Repeated reads of a fresh list do not change the
+generation time. `--enqueue` records pending changes and wakes an existing API
+thread; if no API is running, they wait for its next request. For manual-only
+development set `RECOMMENDATIONS_QUEUE_ENABLED=false` and use the synchronous
+prewarm command.
+
+Celery remains an optional execution backend: set `RECOMMENDATIONS_BACKEND=celery`
+in both API and Celery services, set a shared `CELERY_BROKER_URL`, and run a worker
+and one Beat instance. This disables the API's embedded thread. The existing
+daily IGDB task still requires Celery/Beat; the embedded thread handles
+recommendations only. Without those services, import catalog changes manually
+with `seed_igdb` or `backfill_game_metadata`.
 
 `GET /api/games/`, `GET /api/games/<id>/`, and recommendations expose:
 

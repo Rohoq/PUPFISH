@@ -1,3 +1,4 @@
+from django.db import transaction
 from rest_framework import viewsets
 from rest_framework.permissions import IsAuthenticated
 
@@ -18,5 +19,10 @@ class UserPlatformViewSet(viewsets.ModelViewSet):
             "platform"
         )
 
+    @transaction.atomic
     def perform_create(self, serializer):
         serializer.save(user=self.request.user)
+
+    @transaction.atomic
+    def perform_update(self, serializer):
+        serializer.save()
