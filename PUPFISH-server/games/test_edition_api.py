@@ -33,6 +33,8 @@ class EditionApiTests(APITestCase):
         standalone = Game.objects.create(
             name="Super Smash Bros. Ultimate", release_date="2018-12-07", rating=95, rating_count=100,
         )
+        GamesLibrary.objects.create(user=self.user, game=self.base, rating=9)
+        GamesLibrary.objects.create(user=self.user, game=standalone, rating=8)
         for params in ({}, {"search": "Red Dead"}, {"top": "10"}):
             response = self.client.get("/api/games/", params)
             self.assertEqual(response.status_code, 200)

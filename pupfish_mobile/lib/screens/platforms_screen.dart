@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
-import '../widgets/space_widgets.dart';
+import '../widgets/scrolling_page.dart';
 import '../services/platform_service.dart';
 
 class PlatformsScreen extends StatefulWidget {
@@ -130,167 +130,164 @@ class _PlatformsScreenState extends State<PlatformsScreen> {
         .toList();
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Moje platformy'),
-        actions: const [ThemeToggleButton(), SizedBox(width: 12)],
-      ),
-      body: _loading
-          ? const Center(child: CircularProgressIndicator())
-          : RefreshIndicator(
-              onRefresh: _loadData,
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
-                children: [
-                  Text(
-                    'Twoje platformy',
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      color: context.colors.text,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    'Platformy, na których grasz',
-                    style: TextStyle(color: context.colors.muted, fontSize: 13),
-                  ),
-                  const SizedBox(height: 12),
-                  if (_userPlatforms.isEmpty)
-                    Card(
-                      child: Padding(
-                        padding: const EdgeInsets.all(20),
-                        child: Center(
-                          child: Text(
-                            'Nie dodałeś jeszcze żadnej platformy.\nWybierz z listy poniżej!',
-                            textAlign: TextAlign.center,
-                            style: TextStyle(color: context.colors.muted),
-                          ),
-                        ),
-                      ),
-                    )
-                  else
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: _userPlatforms.map<Widget>((up) {
-                        final entryId = up['id'] as int;
-                        final name =
-                            up['platform_name'] as String? ?? 'Platforma';
-                        final isProcessing = _processingIds.contains(entryId);
-
-                        return InputChip(
-                          label: Text(
-                            name,
-                            style: TextStyle(
-                              fontWeight: FontWeight.w600,
-                              color: context.colors.text,
-                            ),
-                          ),
-                          deleteIcon: isProcessing
-                              ? const SizedBox(
-                                  width: 14,
-                                  height: 14,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                  ),
-                                )
-                              : const Icon(Icons.close, size: 18),
-                          onDeleted: isProcessing
-                              ? null
-                              : () => _removePlatform(entryId, name),
-                          backgroundColor: context.colors.primarySoft,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                            side: BorderSide.none,
-                          ),
-                        );
-                      }).toList(),
-                    ),
-                  const SizedBox(height: 28),
-                  Text(
-                    'Dostępne platformy',
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      color: context.colors.text,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    'Dotknij platformy, aby dodać ją do swojego profilu',
-                    style: TextStyle(color: context.colors.muted, fontSize: 13),
-                  ),
-                  const SizedBox(height: 12),
-                  if (availablePlatforms.isEmpty)
-                    Card(
-                      child: Padding(
-                        padding: const EdgeInsets.all(20),
-                        child: Center(
-                          child: Text(
-                            'Masz już dodane wszystkie dostępne platformy!',
-                            style: TextStyle(color: context.colors.muted),
-                          ),
-                        ),
-                      ),
-                    )
-                  else
-                    ListView.separated(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      itemCount: availablePlatforms.length,
-                      separatorBuilder: (_, _) => const SizedBox(height: 8),
-                      itemBuilder: (context, index) {
-                        final platform =
-                            availablePlatforms[index] as Map<String, dynamic>;
-                        final pId = platform['id'] as int;
-                        final name = platform['name'] as String? ?? '';
-                        final isProcessing = _processingIds.contains(pId);
-
-                        return Card(
-                          child: ListTile(
-                            leading: Container(
-                              width: 40,
-                              height: 40,
-                              decoration: BoxDecoration(
-                                color: context.colors.primarySoft,
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: Icon(
-                                Icons.sports_esports_rounded,
-                                color: context.colors.accent,
-                                size: 22,
-                              ),
-                            ),
-                            title: Text(
-                              name,
-                              style: TextStyle(
-                                fontWeight: FontWeight.w600,
-                                color: context.colors.text,
-                              ),
-                            ),
-                            trailing: isProcessing
-                                ? const SizedBox(
-                                    width: 20,
-                                    height: 20,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                    ),
-                                  )
-                                : IconButton(
-                                    icon: Icon(
-                                      Icons.add_circle_outline_rounded,
-                                      color: context.colors.accent,
-                                    ),
-                                    onPressed: () => _addPlatform(pId),
-                                  ),
-                            onTap: isProcessing
-                                ? null
-                                : () => _addPlatform(pId),
-                          ),
-                        );
-                      },
-                    ),
-                ],
+      body: RefreshIndicator(
+        onRefresh: _loadData,
+        child: ScrollingPage(
+          title: 'Moje platformy',
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
+          children: [
+            if (_loading)
+              const Padding(
+                padding: EdgeInsets.all(24),
+                child: Center(child: CircularProgressIndicator()),
+              )
+            else ...[
+              Text(
+                'Twoje platformy',
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  color: context.colors.text,
+                  fontWeight: FontWeight.w800,
+                ),
               ),
-            ),
+              const SizedBox(height: 6),
+              Text(
+                'Platformy, na których grasz',
+                style: TextStyle(color: context.colors.muted, fontSize: 13),
+              ),
+              const SizedBox(height: 12),
+              if (_userPlatforms.isEmpty)
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(20),
+                    child: Center(
+                      child: Text(
+                        'Nie dodałeś jeszcze żadnej platformy.\nWybierz z listy poniżej!',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(color: context.colors.muted),
+                      ),
+                    ),
+                  ),
+                )
+              else
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: _userPlatforms.map<Widget>((up) {
+                    final entryId = up['id'] as int;
+                    final name = up['platform_name'] as String? ?? 'Platforma';
+                    final isProcessing = _processingIds.contains(entryId);
+
+                    return InputChip(
+                      label: Text(
+                        name,
+                        style: TextStyle(
+                          fontWeight: FontWeight.w600,
+                          color: context.colors.text,
+                        ),
+                      ),
+                      deleteIcon: isProcessing
+                          ? const SizedBox(
+                              width: 14,
+                              height: 14,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(Icons.close, size: 18),
+                      onDeleted: isProcessing
+                          ? null
+                          : () => _removePlatform(entryId, name),
+                      backgroundColor: context.colors.primarySoft,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        side: BorderSide.none,
+                      ),
+                    );
+                  }).toList(),
+                ),
+              const SizedBox(height: 28),
+              Text(
+                'Dostępne platformy',
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  color: context.colors.text,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                'Dotknij platformy, aby dodać ją do swojego profilu',
+                style: TextStyle(color: context.colors.muted, fontSize: 13),
+              ),
+              const SizedBox(height: 12),
+              if (availablePlatforms.isEmpty)
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(20),
+                    child: Center(
+                      child: Text(
+                        'Masz już dodane wszystkie dostępne platformy!',
+                        style: TextStyle(color: context.colors.muted),
+                      ),
+                    ),
+                  ),
+                )
+              else
+                ListView.separated(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: availablePlatforms.length,
+                  separatorBuilder: (_, _) => const SizedBox(height: 8),
+                  itemBuilder: (context, index) {
+                    final platform =
+                        availablePlatforms[index] as Map<String, dynamic>;
+                    final pId = platform['id'] as int;
+                    final name = platform['name'] as String? ?? '';
+                    final isProcessing = _processingIds.contains(pId);
+
+                    return Card(
+                      child: ListTile(
+                        leading: Container(
+                          width: 40,
+                          height: 40,
+                          decoration: BoxDecoration(
+                            color: context.colors.primarySoft,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Icon(
+                            Icons.sports_esports_rounded,
+                            color: context.colors.accent,
+                            size: 22,
+                          ),
+                        ),
+                        title: Text(
+                          name,
+                          style: TextStyle(
+                            fontWeight: FontWeight.w600,
+                            color: context.colors.text,
+                          ),
+                        ),
+                        trailing: isProcessing
+                            ? const SizedBox(
+                                width: 20,
+                                height: 20,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              )
+                            : IconButton(
+                                icon: Icon(
+                                  Icons.add_circle_outline_rounded,
+                                  color: context.colors.accent,
+                                ),
+                                onPressed: () => _addPlatform(pId),
+                              ),
+                        onTap: isProcessing ? null : () => _addPlatform(pId),
+                      ),
+                    );
+                  },
+                ),
+            ],
+          ],
+        ),
+      ),
     );
   }
 }

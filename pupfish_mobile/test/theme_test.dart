@@ -157,10 +157,17 @@ void main() {
     await tester.tap(find.text('Ciemny'));
     await tester.pumpAndSettle();
     expect(controller.mode, ThemeMode.dark);
-    expect(find.byTooltip('Włącz jasny motyw'), findsOneWidget);
+    expect(find.byTooltip('Włącz jasny motyw').hitTestable(), findsNothing);
     await tester.tap(find.text('Jasny'));
     await tester.pumpAndSettle();
     expect(controller.mode, ThemeMode.light);
+    await tester.scrollUntilVisible(
+      find.byTooltip('Włącz ciemny motyw'),
+      -250,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Włącz ciemny motyw').hitTestable(), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

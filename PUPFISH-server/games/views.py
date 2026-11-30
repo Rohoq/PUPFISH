@@ -28,9 +28,9 @@ class GameListView(generics.ListAPIView):
     def filter_queryset(self, queryset):
         queryset = super().filter_queryset(queryset)
         if self.request.query_params.get("top") == "10":
-            # Search first, then rank and limit the matching rated games.
-            return queryset.filter(rating__isnull=False).order_by(
-                "-rating", "-rating_count", "id"
+            # Only Pupfish votes determine the community ranking.
+            return queryset.filter(community_rating__isnull=False, community_rating_count__gt=0).order_by(
+                "-community_rating", "-community_rating_count", "id"
             )[:10]
         return queryset
 

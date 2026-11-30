@@ -4,9 +4,15 @@ import 'game_cover.dart';
 import 'game_ratings.dart';
 
 class GameTile extends StatelessWidget {
-  const GameTile({super.key, required this.game, required this.onTap});
+  const GameTile({
+    super.key,
+    required this.game,
+    required this.onTap,
+    this.playersFirst = false,
+  });
   final Map<String, dynamic> game;
   final VoidCallback onTap;
+  final bool playersFirst;
 
   @override
   Widget build(BuildContext context) {
@@ -51,7 +57,7 @@ class GameTile extends StatelessWidget {
               style: TextStyle(color: context.colors.muted, fontSize: 12),
             ),
             const SizedBox(height: 10),
-            GameRatings(game: game, compact: true),
+            GameRatings(game: game, compact: true, playersFirst: playersFirst),
           ],
         ),
       ),

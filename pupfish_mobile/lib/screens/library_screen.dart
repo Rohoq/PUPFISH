@@ -3,6 +3,7 @@ import '../services/game_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/game_cover.dart';
 import '../widgets/space_widgets.dart';
+import '../widgets/scrolling_page.dart';
 import 'game_details_screen.dart';
 import 'games_screen.dart';
 
@@ -422,11 +423,9 @@ class LibraryScreenState extends State<LibraryScreen> {
   Widget build(BuildContext context) {
     final visible = _visibleGames;
     return Scaffold(
-      appBar: SpaceAppBar(onProfile: widget.onProfile),
       body: RefreshIndicator(
         onRefresh: refresh,
-        child: ListView(
-          physics: const AlwaysScrollableScrollPhysics(),
+        child: ScrollingPage(
           padding: const EdgeInsets.fromLTRB(20, 28, 20, 28),
           children: [
             ScreenHeading(
