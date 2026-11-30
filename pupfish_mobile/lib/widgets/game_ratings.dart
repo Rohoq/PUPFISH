@@ -3,9 +3,15 @@ import '../theme/app_theme.dart';
 
 /// Scores from independent audiences. Both are displayed on a 0–10 scale.
 class GameRatings extends StatelessWidget {
-  const GameRatings({super.key, required this.game, this.compact = false});
+  const GameRatings({
+    super.key,
+    required this.game,
+    this.compact = false,
+    this.playersFirst = false,
+  });
   final Map<String, dynamic> game;
   final bool compact;
+  final bool playersFirst;
 
   static String scoreLabel(num score) =>
       '${score.toStringAsFixed(1).replaceAll('.', ',')}/10';
@@ -35,24 +41,26 @@ class GameRatings extends StatelessWidget {
         : null;
     final playerCount = (game['community_rating_count'] as num?)?.toInt() ?? 0;
     final player = game['community_rating'];
+    final critics = _rating(
+      context,
+      'Krytycy IGDB',
+      critic,
+      criticCount,
+      Icons.rate_review_outlined,
+    );
+    final players = _rating(
+      context,
+      'Gracze Pupfish',
+      player is num ? player : null,
+      playerCount,
+      Icons.people_outline_rounded,
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _rating(
-          context,
-          'Krytycy IGDB',
-          critic,
-          criticCount,
-          Icons.rate_review_outlined,
-        ),
+        playersFirst ? players : critics,
         SizedBox(height: compact ? 7 : 14),
-        _rating(
-          context,
-          'Gracze Pupfish',
-          player is num ? player : null,
-          playerCount,
-          Icons.people_outline_rounded,
-        ),
+        playersFirst ? critics : players,
       ],
     );
   }

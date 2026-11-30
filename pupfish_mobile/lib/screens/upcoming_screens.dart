@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 import '../widgets/space_widgets.dart';
+import '../widgets/scrolling_page.dart';
 
 class StatisticsScreen extends StatelessWidget {
   const StatisticsScreen({super.key, this.onProfile});
@@ -8,8 +9,7 @@ class StatisticsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: SpaceAppBar(onProfile: onProfile),
-    body: ListView(
+    body: ScrollingPage(
       padding: const EdgeInsets.fromLTRB(20, 28, 20, 28),
       children: [
         const ScreenHeading(

@@ -23,7 +23,7 @@ void main() {
 
     expect(find.text('Dobrze trafiłeś.'), findsOneWidget);
     expect(find.text('Pora na nową przygodę'), findsOneWidget);
-    expect(find.text('Najlepsze gry według społeczności IGDB'), findsOneWidget);
+    expect(find.text('Najlepsze gry według graczy Pupfish'), findsOneWidget);
     expect(find.text('Odkrywaj gry'), findsOneWidget);
     expect(find.text('Katalog gier'), findsNothing);
     expect(find.text('Dyskusje i posty'), findsNothing);

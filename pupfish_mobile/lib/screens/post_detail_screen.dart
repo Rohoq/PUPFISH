@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/scrolling_page.dart';
 import '../widgets/author_link.dart';
 import '../theme/app_theme.dart';
 import '../services/post_service.dart';
@@ -129,13 +130,11 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
     final createdAt = _formatDate(post['created_at'] as String?);
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
-      ),
       body: Column(
         children: [
           Expanded(
-            child: ListView(
+            child: ScrollingPage(
+              title: title,
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
               children: [
                 // Karta posta

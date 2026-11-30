@@ -138,26 +138,28 @@ class SpaceAppBar extends StatelessWidget implements PreferredSizeWidget {
     backgroundColor: context.colors.navigation,
     title: const BrandMark(),
     shape: Border(bottom: BorderSide(color: context.colors.border)),
-    actions: [
-      const ThemeToggleButton(),
-      IconButton.outlined(
-        tooltip: 'Powiadomienia',
-        onPressed: () => showComingSoon(
-          context,
-          'Na bieżąco z ławicą',
-          'Powiadomienia i zaproszenia pojawią się tutaj po uruchomieniu obsługi znajomych.',
-        ),
-        style: IconButton.styleFrom(
-          minimumSize: const Size(48, 48),
-          side: BorderSide(color: context.colors.border),
-          shape: const CircleBorder(),
-          foregroundColor: context.colors.text,
-        ),
-        icon: const Icon(Icons.notifications_none_rounded, size: 21),
-      ),
-      const SizedBox(width: 16),
-    ],
+    actions: actionsFor(context),
   );
+
+  static List<Widget> actionsFor(BuildContext context) => [
+    const ThemeToggleButton(),
+    IconButton.outlined(
+      tooltip: 'Powiadomienia',
+      onPressed: () => showComingSoon(
+        context,
+        'Na bieżąco z ławicą',
+        'Powiadomienia i zaproszenia pojawią się tutaj po uruchomieniu obsługi znajomych.',
+      ),
+      style: IconButton.styleFrom(
+        minimumSize: const Size(48, 48),
+        side: BorderSide(color: context.colors.border),
+        shape: const CircleBorder(),
+        foregroundColor: context.colors.text,
+      ),
+      icon: const Icon(Icons.notifications_none_rounded, size: 21),
+    ),
+    const SizedBox(width: 16),
+  ];
 }
 
 class ScreenHeading extends StatelessWidget {

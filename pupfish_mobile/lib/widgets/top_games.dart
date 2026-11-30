@@ -9,7 +9,7 @@ class TopGames extends StatefulWidget {
   const TopGames({
     super.key,
     this.loadGames,
-    this.title = 'TOP 10 społeczności IGDB',
+    this.title = 'TOP 10 gier według graczy Pupfish',
   });
   final Future<List<Map<String, dynamic>>> Function()? loadGames;
   final String title;
@@ -28,6 +28,12 @@ class _TopGamesState extends State<TopGames> {
 
   void _load() {
     _games = (widget.loadGames ?? GameService().getTopGames)();
+  }
+
+  @override
+  void didUpdateWidget(covariant TopGames oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.loadGames != widget.loadGames) _load();
   }
 
   @override
@@ -66,7 +72,11 @@ class _TopGamesState extends State<TopGames> {
             );
           }
           final games = snapshot.data ?? [];
-          if (games.isEmpty) return const Text('Brak ocenionych gier.');
+          if (games.isEmpty) {
+            return const Text(
+              'Brak ocen graczy Pupfisha. Oceń pierwszą grę w bibliotece.',
+            );
+          }
           return Column(
             children: [
               for (var index = 0; index < games.length; index++)
@@ -79,13 +89,6 @@ class _TopGamesState extends State<TopGames> {
   );
 
   Widget _gameCard(BuildContext context, Map<String, dynamic> game, int index) {
-    final explicitIgdb = game['igdb_user_rating'];
-    final rawIgdb = game['rating'];
-    final igdb = explicitIgdb is num
-        ? explicitIgdb
-        : rawIgdb is num
-        ? rawIgdb / 10
-        : null;
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Card(
@@ -149,19 +152,12 @@ class _TopGamesState extends State<TopGames> {
                           fontWeight: FontWeight.w700,
                         ),
                       ),
-                      if (igdb != null) ...[
-                        const SizedBox(height: 7),
-                        Text(
-                          'Społeczność IGDB: ${GameRatings.scoreLabel(igdb)}',
-                          style: TextStyle(
-                            color: context.colors.accent,
-                            fontSize: 11,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ],
                       const SizedBox(height: 12),
-                      GameRatings(game: game, compact: true),
+                      GameRatings(
+                        game: game,
+                        compact: true,
+                        playersFirst: true,
+                      ),
                     ],
                   ),
                 ),

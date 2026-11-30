@@ -56,8 +56,12 @@ than an explicit favorite. Negative ratings also count as personalization.
 - `igdb_user_rating`, `igdb_user_rating_count`: IGDB's own audience, normalized to 0–10.
 
 No votes are represented as `null` and count `0`. Legacy raw `rating` and
-`aggregated_rating` fields remain on IGDB's 0–100 scale. The existing top-ten
-ranking continues to use the IGDB audience, with that source labelled in the UI.
+`aggregated_rating` fields remain on IGDB's 0–100 scale. The top-ten ranking
+(`GET /api/games/?top=10`) uses only active Pupfish users' non-null library
+ratings: average descending, vote count descending, then local ID for stable
+ties. Games without Pupfish votes are excluded; there is no IGDB fallback.
+Search filters are applied before the top-ten limit. Each new request reflects
+current ratings, including changed or removed votes.
 The source meanings follow the [IGDB game schema](https://api-docs.igdb.com/#game).
 
 Apply migrations, then synchronize metadata to populate genres, themes and

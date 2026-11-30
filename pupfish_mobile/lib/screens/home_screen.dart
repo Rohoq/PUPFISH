@@ -6,6 +6,7 @@ import '../widgets/game_cover.dart';
 import '../widgets/game_tile.dart';
 import '../widgets/space_widgets.dart';
 import '../widgets/top_games.dart';
+import '../widgets/scrolling_page.dart';
 import '../widgets/recommendations_section.dart';
 import 'game_details_screen.dart';
 import 'games_screen.dart';
@@ -100,7 +101,6 @@ class HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: const SpaceAppBar(),
     body: FutureBuilder<List<Map<String, dynamic>>>(
       future: _topGames,
       builder: (context, snapshot) {
@@ -116,8 +116,7 @@ class HomeScreenState extends State<HomeScreen> {
             games.firstOrNull;
         return RefreshIndicator(
           onRefresh: refresh,
-          child: ListView(
-            physics: const AlwaysScrollableScrollPhysics(),
+          child: ScrollingPage(
             padding: const EdgeInsets.fromLTRB(20, 28, 20, 28),
             children: [
               Text(
@@ -155,7 +154,7 @@ class HomeScreenState extends State<HomeScreen> {
               ),
               const SizedBox(height: 30),
               Text(
-                'Najlepsze gry według społeczności IGDB',
+                'Najlepsze gry według graczy Pupfish',
                 style: TextStyle(
                   color: context.colors.text,
                   fontSize: 21,
@@ -205,6 +204,7 @@ class HomeScreenState extends State<HomeScreen> {
                                   Expanded(
                                     child: row + col < firstGames.length
                                         ? GameTile(
+                                            playersFirst: true,
                                             game: firstGames[row + col],
                                             onTap: () => _openGame(
                                               firstGames[row + col],
@@ -289,7 +289,7 @@ class HomeScreenState extends State<HomeScreen> {
                 SurfaceCard(
                   child: TopGames(
                     loadGames: () => _topGames,
-                    title: 'Na szczycie fali · społeczność IGDB',
+                    title: 'Na szczycie fali · gracze Pupfish',
                   ),
                 ),
               if (games.isNotEmpty) const SizedBox(height: 26),

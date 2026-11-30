@@ -6,6 +6,7 @@ import '../widgets/game_cover.dart';
 import '../widgets/game_ratings.dart';
 import '../widgets/steam_news_card.dart';
 import '../widgets/space_widgets.dart';
+import '../widgets/scrolling_page.dart';
 import 'posts_screen.dart';
 import 'steam_news_detail_screen.dart';
 
@@ -229,156 +230,151 @@ class _GameDetailsScreenState extends State<GameDetailsScreen> {
     final gameTitle = game['name'] as String? ?? 'Gra';
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(gameTitle),
-        actions: const [ThemeToggleButton(), SizedBox(width: 12)],
-      ),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-          children: [
-            AspectRatio(
-              aspectRatio: 2.15,
-              child: GameCover(
-                url: game['cover_url'] as String?,
-                gameId: _gameId,
-                width: double.infinity,
-                height: double.infinity,
-                borderRadius: 16,
-              ),
+      body: ScrollingPage(
+        title: gameTitle,
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+        children: [
+          AspectRatio(
+            aspectRatio: 2.15,
+            child: GameCover(
+              url: game['cover_url'] as String?,
+              gameId: _gameId,
+              width: double.infinity,
+              height: double.infinity,
+              borderRadius: 16,
             ),
-            const SizedBox(height: 24),
-            Text(
-              gameTitle,
-              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                color: context.colors.text,
-                fontWeight: FontWeight.w800,
-              ),
+          ),
+          const SizedBox(height: 24),
+          Text(
+            gameTitle,
+            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+              color: context.colors.text,
+              fontWeight: FontWeight.w800,
             ),
-            const SizedBox(height: 18),
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  children: [
-                    _GameInfoRow(
-                      icon: Icons.calendar_month_outlined,
-                      label: 'Data premiery',
-                      value: game['release_date']?.toString() ?? 'Brak danych',
-                    ),
-                    const Divider(height: 24),
-                    GameRatings(game: game),
-                    if (_refreshingRatings)
-                      const Padding(
-                        padding: EdgeInsets.only(top: 14),
-                        child: LinearProgressIndicator(),
-                      ),
-                    if (_ratingsFailed)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 12),
-                        child: Column(
-                          children: [
-                            Text(
-                              'Nie udało się odświeżyć ocen.',
-                              style: TextStyle(
-                                color: context.colors.muted,
-                                fontSize: 12,
-                              ),
-                            ),
-                            TextButton(
-                              onPressed: _loadGame,
-                              child: const Text('Spróbuj ponownie'),
-                            ),
-                          ],
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-            ),
-
-            // Platformy
-            const SizedBox(height: 16),
-            _buildPlatformsSection(),
-
-            const SizedBox(height: 20),
-            ElevatedButton.icon(
-              onPressed: _adding || _added ? null : _addToLibrary,
-              icon: _adding
-                  ? const SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: Colors.white,
-                      ),
-                    )
-                  : Icon(_added ? Icons.check_rounded : Icons.add_rounded),
-              label: Text(
-                _adding
-                    ? 'Dodawanie...'
-                    : _added
-                    ? 'W Twojej bibliotece'
-                    : 'Dodaj do biblioteki',
-              ),
-            ),
-
-            const SizedBox(height: 12),
-            OutlinedButton.icon(
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) =>
-                        PostsScreen(gameId: _gameId, gameTitle: gameTitle),
+          ),
+          const SizedBox(height: 18),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                children: [
+                  _GameInfoRow(
+                    icon: Icons.calendar_month_outlined,
+                    label: 'Data premiery',
+                    value: game['release_date']?.toString() ?? 'Brak danych',
                   ),
-                );
-              },
-              icon: const Icon(Icons.forum_outlined),
-              label: const Text('Dyskusje i posty o tej grze'),
-              style: OutlinedButton.styleFrom(
-                minimumSize: const Size(0, 50),
-                foregroundColor: context.colors.accent,
-                side: BorderSide(color: context.colors.accent),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
+                  const Divider(height: 24),
+                  GameRatings(game: game),
+                  if (_refreshingRatings)
+                    const Padding(
+                      padding: EdgeInsets.only(top: 14),
+                      child: LinearProgressIndicator(),
+                    ),
+                  if (_ratingsFailed)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 12),
+                      child: Column(
+                        children: [
+                          Text(
+                            'Nie udało się odświeżyć ocen.',
+                            style: TextStyle(
+                              color: context.colors.muted,
+                              fontSize: 12,
+                            ),
+                          ),
+                          TextButton(
+                            onPressed: _loadGame,
+                            child: const Text('Spróbuj ponownie'),
+                          ),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+
+          // Platformy
+          const SizedBox(height: 16),
+          _buildPlatformsSection(),
+
+          const SizedBox(height: 20),
+          ElevatedButton.icon(
+            onPressed: _adding || _added ? null : _addToLibrary,
+            icon: _adding
+                ? const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: Colors.white,
+                    ),
+                  )
+                : Icon(_added ? Icons.check_rounded : Icons.add_rounded),
+            label: Text(
+              _adding
+                  ? 'Dodawanie...'
+                  : _added
+                  ? 'W Twojej bibliotece'
+                  : 'Dodaj do biblioteki',
+            ),
+          ),
+
+          const SizedBox(height: 12),
+          OutlinedButton.icon(
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) =>
+                      PostsScreen(gameId: _gameId, gameTitle: gameTitle),
                 ),
+              );
+            },
+            icon: const Icon(Icons.forum_outlined),
+            label: const Text('Dyskusje i posty o tej grze'),
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size(0, 50),
+              foregroundColor: context.colors.accent,
+              side: BorderSide(color: context.colors.accent),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
               ),
             ),
+          ),
 
-            const SizedBox(height: 20),
-            const FeaturePlaceholder(
-              title: 'Prywatne notatki',
-              description:
-                  'Miejsce na Twoje wrażenia, cele i niezapomniane momenty z gry.',
-              icon: Icons.edit_note_rounded,
-            ),
+          const SizedBox(height: 20),
+          const FeaturePlaceholder(
+            title: 'Prywatne notatki',
+            description:
+                'Miejsce na Twoje wrażenia, cele i niezapomniane momenty z gry.',
+            icon: Icons.edit_note_rounded,
+          ),
 
-            // Komentarze do gry
-            const SizedBox(height: 28),
-            Text(
-              'Komentarze społeczności (${_comments.length})',
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                color: context.colors.text,
-                fontWeight: FontWeight.w800,
-              ),
+          // Komentarze do gry
+          const SizedBox(height: 28),
+          Text(
+            'Komentarze społeczności (${_comments.length})',
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+              color: context.colors.text,
+              fontWeight: FontWeight.w800,
             ),
-            const SizedBox(height: 12),
-            _buildCommentsSection(),
+          ),
+          const SizedBox(height: 12),
+          _buildCommentsSection(),
 
-            // Newsy
-            const SizedBox(height: 28),
-            Text(
-              'Aktualności ze Steam',
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                color: context.colors.text,
-                fontWeight: FontWeight.w800,
-              ),
+          // Newsy
+          const SizedBox(height: 28),
+          Text(
+            'Aktualności ze Steam',
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+              color: context.colors.text,
+              fontWeight: FontWeight.w800,
             ),
-            const SizedBox(height: 12),
-            _buildNewsSection(),
-          ],
-        ),
+          ),
+          const SizedBox(height: 12),
+          _buildNewsSection(),
+        ],
       ),
     );
   }

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../services/user_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/space_widgets.dart';
+import '../widgets/scrolling_page.dart';
 import 'profile_screen.dart';
 
 class FriendsScreen extends StatefulWidget {
@@ -111,14 +112,10 @@ class _FriendsScreenState extends State<FriendsScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      title: const Text('Znajomi'),
-      actions: const [ThemeToggleButton(), SizedBox(width: 12)],
-    ),
     body: RefreshIndicator(
       onRefresh: _load,
-      child: ListView(
-        physics: const AlwaysScrollableScrollPhysics(),
+      child: ScrollingPage(
+        title: 'Znajomi',
         padding: const EdgeInsets.fromLTRB(20, 28, 20, 28),
         children: [
           const ScreenHeading(

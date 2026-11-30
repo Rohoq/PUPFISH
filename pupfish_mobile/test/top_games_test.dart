@@ -22,6 +22,8 @@ void main() {
                   'id': 42,
                   'name': 'Game without cover',
                   'rating': 90.0,
+                  'community_rating': 8.0,
+                  'community_rating_count': 5,
                   'cover_url': null,
                 },
               ],
@@ -63,7 +65,13 @@ void main() {
             child: TopGames(
               loadGames: () async => [
                 for (var i = 0; i < 10; i++)
-                  {'id': i + 1, 'name': 'Gra ${i + 1}', 'rating': 95.0 - i},
+                  {
+                    'id': i + 1,
+                    'name': 'Gra ${i + 1}',
+                    'rating': 10.0 + i,
+                    'community_rating': 9.5 - i / 10,
+                    'community_rating_count': 5 + i,
+                  },
               ],
             ),
           ),
@@ -71,12 +79,14 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('TOP 10 społeczności IGDB'), findsOneWidget);
+    expect(find.text('TOP 10 gier według graczy Pupfish'), findsOneWidget);
     expect(find.text('Gra 1'), findsOneWidget);
     expect(find.text('Gra 10'), findsOneWidget);
     expect(find.text('Krytycy IGDB'), findsNWidgets(10));
     expect(find.text('Gracze Pupfish'), findsNWidgets(10));
-    expect(find.text('Społeczność IGDB: 9,5/10'), findsOneWidget);
+    expect(find.text('9,5/10'), findsOneWidget);
+    expect(find.text('(5)'), findsOneWidget);
+    expect(find.textContaining('Społeczność IGDB:'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
@@ -97,7 +107,39 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Spróbuj ponownie'));
     await tester.pumpAndSettle();
-    expect(find.text('Brak ocenionych gier.'), findsOneWidget);
+    expect(
+      find.text('Brak ocen graczy Pupfisha. Oceń pierwszą grę w bibliotece.'),
+      findsOneWidget,
+    );
     expect(calls, 2);
+  });
+
+  testWidgets('a refreshed ranking replaces old community scores', (
+    tester,
+  ) async {
+    Widget ranking(String name, double score) => MaterialApp(
+      home: Scaffold(
+        body: TopGames(
+          loadGames: () async => [
+            {
+              'id': 1,
+              'name': name,
+              'community_rating': score,
+              'community_rating_count': 2,
+              'rating': 100.0,
+            },
+          ],
+        ),
+      ),
+    );
+    await tester.pumpWidget(ranking('Pierwszy lider', 8.0));
+    await tester.pumpAndSettle();
+    expect(find.text('8,0/10'), findsOneWidget);
+    await tester.pumpWidget(ranking('Nowy lider', 9.5));
+    await tester.pumpAndSettle();
+    expect(find.text('Pierwszy lider'), findsNothing);
+    expect(find.text('Nowy lider'), findsOneWidget);
+    expect(find.text('9,5/10'), findsOneWidget);
+    expect(find.text('10,0/10'), findsNothing);
   });
 }

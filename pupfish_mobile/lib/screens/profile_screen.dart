@@ -4,6 +4,7 @@ import '../services/user_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/game_cover.dart';
 import '../widgets/space_widgets.dart';
+import '../widgets/scrolling_page.dart';
 import 'friends_screen.dart';
 import 'game_details_screen.dart';
 import 'login_screen.dart';
@@ -197,13 +198,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: widget.userId == null
-        ? const SpaceAppBar()
-        : AppBar(title: const Text('Profil gracza')),
     body: RefreshIndicator(
       onRefresh: _load,
-      child: ListView(
-        physics: const AlwaysScrollableScrollPhysics(),
+      child: ScrollingPage(
+        title: widget.userId == null ? null : 'Profil gracza',
         padding: const EdgeInsets.fromLTRB(20, 28, 20, 28),
         children: [
           ScreenHeading(
