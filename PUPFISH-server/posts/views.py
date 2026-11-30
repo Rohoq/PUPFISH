@@ -2,6 +2,7 @@ from rest_framework import viewsets
 from api.permissions import IsOwnerOrReadOnly
 from .models import Post
 from .serializers import PostSerializer
+from games.catalog import canonical_game_id
 
 
 class PostViewSet(viewsets.ModelViewSet):
@@ -12,6 +13,10 @@ class PostViewSet(viewsets.ModelViewSet):
         qs = Post.objects.select_related("user", "game").all()
         game_id = self.request.query_params.get("game")
         if game_id:
+            try:
+                game_id = canonical_game_id(int(game_id))
+            except (ValueError, TypeError):
+                return qs.none()
             qs = qs.filter(game_id=game_id)
         return qs
 

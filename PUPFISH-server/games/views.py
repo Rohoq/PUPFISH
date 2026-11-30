@@ -8,6 +8,7 @@ from rest_framework.views import APIView
 
 from .models import Game
 from .serializers import GameSerializer
+from .catalog import canonical_game
 from .ratings import with_game_ratings
 from .services.recommendations import recommend_games
 from .services.igdb import fetch_game_cover_from_igdb, fetch_game_metadata_from_igdb
@@ -19,10 +20,10 @@ class GameListView(generics.ListAPIView):
     permission_classes = [AllowAny]
 
     filter_backends = [filters.SearchFilter]
-    search_fields = ["name"]
+    search_fields = ["name", "edition_aliases__name"]
 
     def get_queryset(self):
-        return with_game_ratings().order_by("id")
+        return with_game_ratings(Game.objects.filter(canonical_game__isnull=True)).order_by("id")
 
     def filter_queryset(self, queryset):
         queryset = super().filter_queryset(queryset)
@@ -40,6 +41,12 @@ class GameDetailView(generics.RetrieveAPIView):
 
     def get_queryset(self):
         return with_game_ratings()
+
+    def get_object(self):
+        game = super().get_object()
+        if game.canonical_game_id is None:
+            return game
+        return get_object_or_404(self.get_queryset(), pk=canonical_game(game).pk)
 
 
 class RecommendationsView(APIView):
@@ -64,7 +71,7 @@ class GameNewsView(APIView):
     permission_classes = [AllowAny]
 
     def get(self, request, pk):
-        game = get_object_or_404(Game, pk=pk)
+        game = canonical_game(get_object_or_404(Game, pk=pk))
         if not game.steam_app_id:
             return Response(
                 {"detail": "Ta gra nie ma przypisanego Steam App ID."},
@@ -125,6 +132,10 @@ class GameThumbnailView(APIView):
                         status=status.HTTP_400_BAD_REQUEST,
                     )
                 game = Game.objects.filter(name__iexact=game_name).first()
+
+        if game is not None:
+            game = canonical_game(game)
+            game_name = game.name
 
         # 1. Sprawdź, czy miniatura jest już zapisana w bazie dla domyślnego rozmiaru
         cover_url = None

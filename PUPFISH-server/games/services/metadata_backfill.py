@@ -119,7 +119,7 @@ def backfill_game_metadata(pages=100, limit=100, delay=0.25, progress_callback=N
 
     fields = ["igdb_id", "name", "rating", "rating_count", "aggregated_rating", "aggregated_rating_count"]
     with transaction.atomic():
-        catalog = list(Game.objects.select_for_update().only("pk", *fields).order_by("pk"))
+        catalog = list(Game.objects.select_for_update().only("pk", "canonical_game", *fields).order_by("pk"))
         known_ids = {game.igdb_id: game for game in catalog if game.igdb_id is not None}
         local_names = defaultdict(list)
         for game in catalog:
@@ -128,12 +128,14 @@ def backfill_game_metadata(pages=100, limit=100, delay=0.25, progress_callback=N
         matches, claimed = [], set()
         for item_id, item in payloads.items():
             game = known_ids.get(item_id)
+            if game is not None and game.canonical_game_id is not None:
+                continue
             if game is None:
                 named_games = local_names[item["name"]]
                 if len(named_games) != 1 or len(upstream_names[item["name"]]) != 1:
                     continue
                 candidate = named_games[0]
-                if candidate.igdb_id is not None:
+                if candidate.igdb_id is not None or candidate.canonical_game_id is not None:
                     continue
                 game = candidate
             if game.pk in claimed:

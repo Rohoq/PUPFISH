@@ -18,6 +18,10 @@ class Theme(models.Model):
 
 
 class Game(models.Model):
+    canonical_game = models.ForeignKey(
+        "self", null=True, blank=True, on_delete=models.PROTECT,
+        related_name="edition_aliases",
+    )
     igdb_id = models.PositiveIntegerField(null=True, blank=True, unique=True)
     name = models.CharField(max_length=255)
     release_date = models.DateField()
@@ -32,3 +36,22 @@ class Game(models.Model):
 
     def __str__(self):
         return self.name
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                condition=~models.Q(canonical_game=models.F("pk")),
+                name="game_cannot_alias_itself",
+            ),
+        ]
+
+
+class GameEditionMerge(models.Model):
+    edition = models.OneToOneField(Game, on_delete=models.PROTECT, related_name="merge_audit")
+    canonical_game = models.ForeignKey(Game, on_delete=models.PROTECT, related_name="edition_merge_audits")
+    snapshot = models.JSONField(default=dict)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"{self.edition_id} → {self.canonical_game_id}"

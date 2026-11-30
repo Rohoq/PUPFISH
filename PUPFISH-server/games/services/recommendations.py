@@ -123,7 +123,9 @@ def recommend_games(user, limit=10):
     friend_ratings = _friends_ratings(user)
     personalized = any(any(vector.values()) for vector in preferences) or bool(friend_ratings)
     confidence = min(evidence, 1.0)
-    candidate_query = Game.objects.exclude(pk__in=[entry.game_id for entry in entries])
+    candidate_query = Game.objects.filter(canonical_game__isnull=True).exclude(
+        pk__in=[entry.game_id for entry in entries]
+    )
     platforms = list(UserPlatform.objects.filter(user=user).values_list("platform_id", flat=True))
     if platforms:
         candidate_query = candidate_query.filter(gameplatform__platform_id__in=platforms).distinct()
