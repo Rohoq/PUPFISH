@@ -1,83 +1,53 @@
 import 'package:flutter/material.dart';
 import 'screens/login_screen.dart';
+import 'theme/app_theme.dart';
+import 'theme/theme_controller.dart';
 
-const _navy = Color(0xFF073B50);
-const _teal = Color(0xFF087E98);
-const _canvas = Color(0xFFEFFAFF);
-
-void main() {
-  runApp(const MyApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final controller = ThemeController();
+  await controller.restore();
+  runApp(MyApp(themeController: controller));
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+class MyApp extends StatefulWidget {
+  const MyApp({super.key, this.themeController, this.home});
+  final ThemeController? themeController;
+  final Widget? home;
 
   @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Pupfish',
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        useMaterial3: true,
-        scaffoldBackgroundColor: _canvas,
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: _teal,
-          primary: _teal,
-          secondary: _navy,
-          surface: Colors.white,
-        ),
-        appBarTheme: const AppBarTheme(
-          backgroundColor: _canvas,
-          foregroundColor: _navy,
-          centerTitle: false,
-          elevation: 0,
-          titleTextStyle: TextStyle(
-            color: _navy,
-            fontSize: 20,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-        cardTheme: CardThemeData(
-          color: Colors.white,
-          elevation: 0,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
-            side: const BorderSide(color: Color(0xFFD6EBF2)),
-          ),
-        ),
-        inputDecorationTheme: InputDecorationTheme(
-          filled: true,
-          fillColor: const Color(0xFFEFFAFF),
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(14),
-            borderSide: BorderSide.none,
-          ),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(14),
-            borderSide: const BorderSide(color: Color(0xFFD6EBF2)),
-          ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(14),
-            borderSide: const BorderSide(color: _teal, width: 1.5),
-          ),
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: 16,
-            vertical: 16,
-          ),
-        ),
-        elevatedButtonTheme: ElevatedButtonThemeData(
-          style: ElevatedButton.styleFrom(
-            backgroundColor: _teal,
-            foregroundColor: Colors.white,
-            minimumSize: const Size(0, 52),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(14),
-            ),
-            textStyle: const TextStyle(fontWeight: FontWeight.w700),
-          ),
-        ),
-      ),
-      home: const LoginScreen(),
-    );
+  State<MyApp> createState() => _MyAppState();
+}
+
+class _MyAppState extends State<MyApp> {
+  late final ThemeController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = widget.themeController ?? ThemeController();
+    if (widget.themeController == null) _controller.restore();
   }
+
+  @override
+  void dispose() {
+    if (widget.themeController == null) _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => ThemeScope(
+    controller: _controller,
+    child: ListenableBuilder(
+      listenable: _controller,
+      builder: (context, _) => MaterialApp(
+        title: 'PUPFISH',
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.light,
+        darkTheme: AppTheme.dark,
+        themeMode: _controller.mode,
+        home: widget.home ?? const LoginScreen(),
+      ),
+    ),
+  );
 }

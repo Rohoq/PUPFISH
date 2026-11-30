@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import '../widgets/author_link.dart';
+import '../theme/app_theme.dart';
 import '../services/post_service.dart';
 import '../services/game_service.dart';
+import '../widgets/space_widgets.dart';
 import 'post_detail_screen.dart';
 
 class PostsScreen extends StatefulWidget {
@@ -59,7 +62,6 @@ class _PostsScreenState extends State<PostsScreen> {
     final titleController = TextEditingController();
     final contentController = TextEditingController();
     int? selectedGameId = widget.gameId;
-    String? selectedGameName = widget.gameTitle;
     List<dynamic> availableGames = [];
     bool loadingGames = false;
 
@@ -70,7 +72,6 @@ class _PostsScreenState extends State<PostsScreen> {
         availableGames = data['results'] ?? [];
         if (availableGames.isNotEmpty) {
           selectedGameId = availableGames[0]['id'];
-          selectedGameName = availableGames[0]['name'];
         }
       } catch (_) {}
       loadingGames = false;
@@ -113,7 +114,7 @@ class _PostsScreenState extends State<PostsScreen> {
                       const Text('Brak dostępnych gier do wyboru.')
                     else
                       DropdownButtonFormField<int>(
-                        value: selectedGameId,
+                        initialValue: selectedGameId,
                         isExpanded: true,
                         decoration: InputDecoration(
                           contentPadding: const EdgeInsets.symmetric(
@@ -283,232 +284,278 @@ class _PostsScreenState extends State<PostsScreen> {
         : 'Posty i dyskusje';
 
     return Scaffold(
-      appBar: AppBar(title: Text(titleText)),
+      appBar: widget.gameId == null
+          ? const SpaceAppBar()
+          : AppBar(
+              title: Text(titleText),
+              actions: const [ThemeToggleButton(), SizedBox(width: 12)],
+            ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _showCreatePostDialog,
-        backgroundColor: const Color(0xFF087E98),
+        backgroundColor: context.colors.primary,
         foregroundColor: Colors.white,
         icon: const Icon(Icons.add_comment_rounded),
         label: const Text('Nowy post'),
       ),
-      body: _loading
-          ? const Center(child: CircularProgressIndicator())
-          : RefreshIndicator(
-              onRefresh: _loadPosts,
-              child: _posts.isEmpty
-                  ? ListView(
-                      physics: const AlwaysScrollableScrollPhysics(),
-                      children: [
-                        const SizedBox(height: 120),
-                        const Icon(
-                          Icons.forum_outlined,
-                          color: Color(0xFF087E98),
-                          size: 52,
-                        ),
-                        const SizedBox(height: 16),
-                        const Center(
-                          child: Text(
-                            'Brak postów',
-                            style: TextStyle(
-                              color: Color(0xFF073B50),
-                              fontWeight: FontWeight.w700,
-                              fontSize: 17,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        const Center(
-                          child: Text(
-                            'Bądź pierwszą osobą, która rozpocznie dyskusję!',
-                            style: TextStyle(color: Color(0xFF456B7B)),
-                          ),
-                        ),
-                      ],
-                    )
-                  : Column(
-                      children: [
-                        Expanded(
-                          child: ListView.separated(
-                            padding: const EdgeInsets.fromLTRB(20, 12, 20, 80),
-                            itemCount: _posts.length,
-                            separatorBuilder: (_, _) =>
-                                const SizedBox(height: 12),
-                            itemBuilder: (context, index) {
-                              final post =
-                                  _posts[index] as Map<String, dynamic>;
-                              final postId = post['id'] as int;
-                              final title =
-                                  post['title'] as String? ?? 'Bez tytułu';
-                              final content = post['content'] as String? ?? '';
-                              final username =
-                                  post['username'] as String? ?? 'Użytkownik';
-                              final dateStr = _formatDate(
-                                post['created_at'] as String?,
-                              );
+      body: Column(
+        children: [
+          if (widget.gameId == null)
+            const Padding(
+              padding: EdgeInsets.fromLTRB(20, 28, 20, 18),
+              child: ScreenHeading(
+                eyebrow: 'Najlepiej gra się razem',
+                title: 'Dyskusje',
+                subtitle:
+                    'Wymieniaj się historiami, pytaj i poznawaj swoją ławicę.',
+              ),
+            ),
+          Expanded(
+            child: _loading
+                ? const Center(child: CircularProgressIndicator())
+                : RefreshIndicator(
+                    onRefresh: _loadPosts,
+                    child: _posts.isEmpty
+                        ? ListView(
+                            physics: const AlwaysScrollableScrollPhysics(),
+                            children: [
+                              const SizedBox(height: 120),
+                              Icon(
+                                Icons.forum_outlined,
+                                color: context.colors.accent,
+                                size: 52,
+                              ),
+                              const SizedBox(height: 16),
+                              Center(
+                                child: Text(
+                                  'Brak postów',
+                                  style: TextStyle(
+                                    color: context.colors.text,
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 17,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              Center(
+                                child: Text(
+                                  'Bądź pierwszą osobą, która rozpocznie dyskusję!',
+                                  style: TextStyle(color: context.colors.muted),
+                                ),
+                              ),
+                            ],
+                          )
+                        : Column(
+                            children: [
+                              Expanded(
+                                child: ListView.separated(
+                                  padding: const EdgeInsets.fromLTRB(
+                                    20,
+                                    12,
+                                    20,
+                                    80,
+                                  ),
+                                  itemCount: _posts.length,
+                                  separatorBuilder: (_, _) =>
+                                      const SizedBox(height: 12),
+                                  itemBuilder: (context, index) {
+                                    final post =
+                                        _posts[index] as Map<String, dynamic>;
+                                    final postId = post['id'] as int;
+                                    final title =
+                                        post['title'] as String? ??
+                                        'Bez tytułu';
+                                    final content =
+                                        post['content'] as String? ?? '';
+                                    final username =
+                                        post['username'] as String? ??
+                                        'Użytkownik';
+                                    final dateStr = _formatDate(
+                                      post['created_at'] as String?,
+                                    );
 
-                              return Card(
-                                clipBehavior: Clip.antiAlias,
-                                child: InkWell(
-                                  onTap: () async {
-                                    await Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder: (_) =>
-                                            PostDetailScreen(post: post),
+                                    return Card(
+                                      clipBehavior: Clip.antiAlias,
+                                      child: InkWell(
+                                        onTap: () async {
+                                          await Navigator.push(
+                                            context,
+                                            MaterialPageRoute(
+                                              builder: (_) =>
+                                                  PostDetailScreen(post: post),
+                                            ),
+                                          );
+                                          _loadPosts();
+                                        },
+                                        child: Padding(
+                                          padding: const EdgeInsets.all(16),
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              Row(
+                                                children: [
+                                                  Flexible(
+                                                    child: Container(
+                                                      padding:
+                                                          const EdgeInsets.symmetric(
+                                                            horizontal: 8,
+                                                            vertical: 4,
+                                                          ),
+                                                      decoration: BoxDecoration(
+                                                        color: context
+                                                            .colors
+                                                            .primarySoft,
+                                                        borderRadius:
+                                                            BorderRadius.circular(
+                                                              8,
+                                                            ),
+                                                      ),
+                                                      child: AuthorLink(
+                                                        userId:
+                                                            post['user']
+                                                                as int?,
+                                                        username: username,
+                                                        fontSize: 12,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                  const SizedBox(width: 8),
+                                                  Text(
+                                                    dateStr,
+                                                    style: TextStyle(
+                                                      color:
+                                                          context.colors.muted,
+                                                      fontSize: 12,
+                                                    ),
+                                                  ),
+                                                  const Spacer(),
+                                                  if (post['can_delete'] ==
+                                                      true)
+                                                    IconButton(
+                                                      icon: const Icon(
+                                                        Icons
+                                                            .delete_outline_rounded,
+                                                        size: 18,
+                                                        color: Colors.grey,
+                                                      ),
+                                                      padding: EdgeInsets.zero,
+                                                      constraints:
+                                                          const BoxConstraints(),
+                                                      tooltip: 'Usuń post',
+                                                      onPressed: () =>
+                                                          _deletePost(postId),
+                                                    ),
+                                                ],
+                                              ),
+                                              const SizedBox(height: 10),
+                                              Text(
+                                                title,
+                                                style: TextStyle(
+                                                  color: context.colors.text,
+                                                  fontWeight: FontWeight.w700,
+                                                  fontSize: 16,
+                                                ),
+                                              ),
+                                              const SizedBox(height: 6),
+                                              Text(
+                                                content,
+                                                maxLines: 3,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: TextStyle(
+                                                  color: context.colors.muted,
+                                                  fontSize: 14,
+                                                  height: 1.4,
+                                                ),
+                                              ),
+                                              const SizedBox(height: 12),
+                                              Row(
+                                                children: [
+                                                  Icon(
+                                                    Icons.mode_comment_outlined,
+                                                    size: 16,
+                                                    color:
+                                                        context.colors.accent,
+                                                  ),
+                                                  SizedBox(width: 6),
+                                                  Text(
+                                                    'Zobacz dyskusję i komentarze',
+                                                    style: TextStyle(
+                                                      color:
+                                                          context.colors.accent,
+                                                      fontWeight:
+                                                          FontWeight.w600,
+                                                      fontSize: 13,
+                                                    ),
+                                                  ),
+                                                  Spacer(),
+                                                  Icon(
+                                                    Icons
+                                                        .arrow_forward_ios_rounded,
+                                                    size: 14,
+                                                    color: context.colors.muted,
+                                                  ),
+                                                ],
+                                              ),
+                                            ],
+                                          ),
+                                        ),
                                       ),
                                     );
-                                    _loadPosts();
                                   },
-                                  child: Padding(
-                                    padding: const EdgeInsets.all(16),
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Row(
-                                          children: [
-                                            Container(
-                                              padding:
-                                                  const EdgeInsets.symmetric(
-                                                    horizontal: 8,
-                                                    vertical: 4,
-                                                  ),
-                                              decoration: BoxDecoration(
-                                                color: const Color(0xFFBDEFF6),
-                                                borderRadius:
-                                                    BorderRadius.circular(8),
-                                              ),
-                                              child: Text(
-                                                username,
-                                                style: const TextStyle(
-                                                  color: Color(0xFF087E98),
-                                                  fontWeight: FontWeight.w700,
-                                                  fontSize: 12,
-                                                ),
-                                              ),
-                                            ),
-                                            const SizedBox(width: 8),
-                                            Text(
-                                              dateStr,
-                                              style: const TextStyle(
-                                                color: Color(0xFF456B7B),
-                                                fontSize: 12,
-                                              ),
-                                            ),
-                                            const Spacer(),
-                                            if (post['can_delete'] == true)
-                                              IconButton(
-                                                icon: const Icon(
-                                                  Icons.delete_outline_rounded,
-                                                  size: 18,
-                                                  color: Colors.grey,
-                                                ),
-                                                padding: EdgeInsets.zero,
-                                                constraints:
-                                                    const BoxConstraints(),
-                                                tooltip: 'Usuń post',
-                                                onPressed: () =>
-                                                    _deletePost(postId),
-                                              ),
-                                          ],
-                                        ),
-                                        const SizedBox(height: 10),
-                                        Text(
-                                          title,
-                                          style: const TextStyle(
-                                            color: Color(0xFF073B50),
-                                            fontWeight: FontWeight.w700,
-                                            fontSize: 16,
-                                          ),
-                                        ),
-                                        const SizedBox(height: 6),
-                                        Text(
-                                          content,
-                                          maxLines: 3,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: const TextStyle(
-                                            color: Color(0xFF456B7B),
-                                            fontSize: 14,
-                                            height: 1.4,
-                                          ),
-                                        ),
-                                        const SizedBox(height: 12),
-                                        const Row(
-                                          children: [
-                                            Icon(
-                                              Icons.mode_comment_outlined,
-                                              size: 16,
-                                              color: Color(0xFF087E98),
-                                            ),
-                                            SizedBox(width: 6),
-                                            Text(
-                                              'Zobacz dyskusję i komentarze',
-                                              style: TextStyle(
-                                                color: Color(0xFF087E98),
-                                                fontWeight: FontWeight.w600,
-                                                fontSize: 13,
-                                              ),
-                                            ),
-                                            Spacer(),
-                                            Icon(
-                                              Icons.arrow_forward_ios_rounded,
-                                              size: 14,
-                                              color: Color(0xFF456B7B),
-                                            ),
-                                          ],
-                                        ),
-                                      ],
-                                    ),
-                                  ),
                                 ),
-                              );
-                            },
-                          ),
-                        ),
-                        if (_totalPages > 1)
-                          Padding(
-                            padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                IconButton.filledTonal(
-                                  tooltip: 'Poprzednia strona',
-                                  onPressed: _currentPage > 1
-                                      ? () {
-                                          setState(() => _currentPage--);
-                                          _loadPosts();
-                                        }
-                                      : null,
-                                  icon: const Icon(Icons.chevron_left),
-                                ),
+                              ),
+                              if (_totalPages > 1)
                                 Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 18,
+                                  padding: const EdgeInsets.fromLTRB(
+                                    20,
+                                    8,
+                                    20,
+                                    16,
                                   ),
-                                  child: Text(
-                                    '$_currentPage / $_totalPages',
-                                    style: const TextStyle(
-                                      color: Color(0xFF073B50),
-                                      fontWeight: FontWeight.w700,
-                                    ),
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      IconButton.filledTonal(
+                                        tooltip: 'Poprzednia strona',
+                                        onPressed: _currentPage > 1
+                                            ? () {
+                                                setState(() => _currentPage--);
+                                                _loadPosts();
+                                              }
+                                            : null,
+                                        icon: const Icon(Icons.chevron_left),
+                                      ),
+                                      Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 18,
+                                        ),
+                                        child: Text(
+                                          '$_currentPage / $_totalPages',
+                                          style: TextStyle(
+                                            color: context.colors.text,
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                        ),
+                                      ),
+                                      IconButton.filledTonal(
+                                        tooltip: 'Następna strona',
+                                        onPressed: _currentPage < _totalPages
+                                            ? () {
+                                                setState(() => _currentPage++);
+                                                _loadPosts();
+                                              }
+                                            : null,
+                                        icon: const Icon(Icons.chevron_right),
+                                      ),
+                                    ],
                                   ),
                                 ),
-                                IconButton.filledTonal(
-                                  tooltip: 'Następna strona',
-                                  onPressed: _currentPage < _totalPages
-                                      ? () {
-                                          setState(() => _currentPage++);
-                                          _loadPosts();
-                                        }
-                                      : null,
-                                  icon: const Icon(Icons.chevron_right),
-                                ),
-                              ],
-                            ),
+                            ],
                           ),
-                      ],
-                    ),
-            ),
+                  ),
+          ),
+        ],
+      ),
     );
   }
 }

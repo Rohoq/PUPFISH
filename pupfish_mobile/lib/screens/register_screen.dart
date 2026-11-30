@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import '../theme/app_theme.dart';
 import '../services/auth_service.dart';
+import '../widgets/space_widgets.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -13,23 +15,36 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _password = TextEditingController();
   final _auth = AuthService();
   bool _loading = false;
+  bool _passwordVisible = false;
 
   Future<void> _register() async {
+    if (_loading) return;
     setState(() => _loading = true);
     try {
-      final ok = await _auth.register(
-        _username.text,
-        _email.text,
+      final username = await _auth.register(
+        _username.text.trim(),
+        _email.text.trim(),
         _password.text,
       );
       if (!mounted) return;
 
-      if (ok) {
-        final messenger = ScaffoldMessenger.of(context);
-        Navigator.pop(context);
-        messenger.showSnackBar(
-          const SnackBar(content: Text('Konto zostało utworzone.')),
+      if (username != null) {
+        await showDialog<void>(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: const Text('Konto zostało utworzone'),
+            content: SelectableText(
+              'Twoja nazwa użytkownika: $username\nUżyj jej do logowania. Możesz ją później zmienić w profilu.',
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text('Przejdź do logowania'),
+              ),
+            ],
+          ),
         );
+        if (mounted) Navigator.pop(context, username);
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Nie udało się utworzyć konta.')),
@@ -56,7 +71,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Utwórz konto')),
+      appBar: AppBar(
+        title: const Text('Utwórz konto'),
+        actions: const [ThemeToggleButton(), SizedBox(width: 12)],
+      ),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -66,10 +84,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  const BrandMark(),
+                  const SizedBox(height: 28),
                   Text(
                     'Dołącz do Pupfish',
                     style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                      color: const Color(0xFF073B50),
+                      color: context.colors.text,
                       fontWeight: FontWeight.w800,
                     ),
                   ),
@@ -77,7 +97,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   Text(
                     'Stwórz konto i zacznij budować swoją kolekcję.',
                     style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                      color: const Color(0xFF456B7B),
+                      color: context.colors.muted,
                     ),
                   ),
                   const SizedBox(height: 28),
@@ -85,7 +105,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     controller: _username,
                     textInputAction: TextInputAction.next,
                     decoration: const InputDecoration(
-                      labelText: 'Nazwa użytkownika',
+                      labelText: 'Nazwa użytkownika (opcjonalnie)',
+                      helperText: 'Pozostaw puste, aby nadać losową nazwę.',
                       prefixIcon: Icon(Icons.person_outline),
                     ),
                   ),
@@ -102,10 +123,23 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   const SizedBox(height: 14),
                   TextField(
                     controller: _password,
-                    obscureText: true,
-                    decoration: const InputDecoration(
+                    obscureText: !_passwordVisible,
+                    decoration: InputDecoration(
                       labelText: 'Hasło',
-                      prefixIcon: Icon(Icons.lock_outline),
+                      prefixIcon: const Icon(Icons.lock_outline),
+                      suffixIcon: IconButton(
+                        tooltip: _passwordVisible
+                            ? 'Ukryj hasło'
+                            : 'Pokaż hasło',
+                        onPressed: () => setState(
+                          () => _passwordVisible = !_passwordVisible,
+                        ),
+                        icon: Icon(
+                          _passwordVisible
+                              ? Icons.visibility_off_outlined
+                              : Icons.visibility_outlined,
+                        ),
+                      ),
                     ),
                   ),
                   const SizedBox(height: 22),

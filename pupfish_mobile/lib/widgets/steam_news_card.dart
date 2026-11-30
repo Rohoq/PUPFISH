@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../theme/app_theme.dart';
 
 import '../services/steam_news_content.dart';
 
@@ -31,20 +32,20 @@ class SteamNewsCard extends StatelessWidget {
                   Expanded(
                     child: Text(
                       title,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontWeight: FontWeight.w700,
                         fontSize: 14,
-                        color: Color(0xFF073B50),
+                        color: context.colors.text,
                       ),
                     ),
                   ),
                   if (onTap != null)
-                    const Tooltip(
+                    Tooltip(
                       message: 'Czytaj w aplikacji',
                       child: Icon(
                         Icons.article_outlined,
                         size: 18,
-                        color: Color(0xFF087E98),
+                        color: context.colors.accent,
                       ),
                     ),
                 ],
@@ -53,7 +54,7 @@ class SteamNewsCard extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   author,
-                  style: TextStyle(fontSize: 12, color: Colors.grey[500]),
+                  style: TextStyle(fontSize: 12, color: context.colors.muted),
                 ),
               ],
               if (contents.isNotEmpty) ...[
@@ -62,7 +63,7 @@ class SteamNewsCard extends StatelessWidget {
                   contents,
                   maxLines: 3,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 13, color: Colors.grey[700]),
+                  style: TextStyle(fontSize: 13, color: context.colors.muted),
                 ),
               ],
             ],

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import '../theme/app_theme.dart';
 import '../services/auth_service.dart';
+import '../widgets/space_widgets.dart';
 import 'main_navigation_screen.dart';
 import 'register_screen.dart';
 
@@ -14,11 +16,19 @@ class _LoginScreenState extends State<LoginScreen> {
   final _password = TextEditingController();
   final _auth = AuthService();
   bool _loading = false;
+  bool _passwordVisible = false;
 
   Future<void> _login() async {
+    if (_loading) return;
+    if (_username.text.trim().isEmpty || _password.text.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Uzupełnij nazwę użytkownika i hasło.')),
+      );
+      return;
+    }
     setState(() => _loading = true);
     try {
-      final ok = await _auth.login(_username.text, _password.text);
+      final ok = await _auth.login(_username.text.trim(), _password.text);
       if (!mounted) return;
 
       if (ok) {
@@ -60,12 +70,17 @@ class _LoginScreenState extends State<LoginScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const _BrandMark(),
+                  const Row(
+                    children: [
+                      Expanded(child: BrandMark()),
+                      ThemeToggleButton(),
+                    ],
+                  ),
                   const SizedBox(height: 32),
                   Text(
-                    'Miło Cię widzieć!',
+                    'Dobrze Cię widzieć!',
                     style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                      color: const Color(0xFF073B50),
+                      color: context.colors.text,
                       fontWeight: FontWeight.w800,
                     ),
                   ),
@@ -73,12 +88,15 @@ class _LoginScreenState extends State<LoginScreen> {
                   Text(
                     'Zaloguj się i wróć do swojej kolekcji.',
                     style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                      color: const Color(0xFF456B7B),
+                      color: context.colors.muted,
                     ),
                   ),
                   const SizedBox(height: 28),
                   TextField(
                     controller: _username,
+                    enabled: !_loading,
+                    autofillHints: const [AutofillHints.username],
+                    autocorrect: false,
                     textInputAction: TextInputAction.next,
                     decoration: const InputDecoration(
                       labelText: 'Nazwa użytkownika',
@@ -88,11 +106,26 @@ class _LoginScreenState extends State<LoginScreen> {
                   const SizedBox(height: 14),
                   TextField(
                     controller: _password,
-                    obscureText: true,
+                    enabled: !_loading,
+                    autofillHints: const [AutofillHints.password],
+                    obscureText: !_passwordVisible,
                     onSubmitted: (_) => _loading ? null : _login(),
-                    decoration: const InputDecoration(
+                    decoration: InputDecoration(
                       labelText: 'Hasło',
-                      prefixIcon: Icon(Icons.lock_outline),
+                      prefixIcon: const Icon(Icons.lock_outline),
+                      suffixIcon: IconButton(
+                        tooltip: _passwordVisible
+                            ? 'Ukryj hasło'
+                            : 'Pokaż hasło',
+                        onPressed: () => setState(
+                          () => _passwordVisible = !_passwordVisible,
+                        ),
+                        icon: Icon(
+                          _passwordVisible
+                              ? Icons.visibility_off_outlined
+                              : Icons.visibility_outlined,
+                        ),
+                      ),
                     ),
                   ),
                   const SizedBox(height: 22),
@@ -111,10 +144,27 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                   const SizedBox(height: 12),
                   TextButton(
-                    onPressed: () => Navigator.push(
+                    onPressed: () => showComingSoon(
                       context,
-                      MaterialPageRoute(builder: (_) => const RegisterScreen()),
+                      'Odzyskiwanie dostępu',
+                      'Resetowanie hasła będzie dostępne w kolejnej wersji.',
                     ),
+                    child: const Text('Nie pamiętasz hasła? · Wkrótce'),
+                  ),
+                  TextButton(
+                    onPressed: _loading
+                        ? null
+                        : () async {
+                            final username = await Navigator.push<String>(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => const RegisterScreen(),
+                              ),
+                            );
+                            if (mounted && username != null) {
+                              _username.text = username;
+                            }
+                          },
                     child: const Text('Nie masz konta?  Załóż je'),
                   ),
                 ],
@@ -123,28 +173,6 @@ class _LoginScreenState extends State<LoginScreen> {
           ),
         ),
       ),
-    );
-  }
-}
-
-class _BrandMark extends StatelessWidget {
-  const _BrandMark();
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Image.asset('assets/Devils_Hole_Pupfish.webp', width: 54, height: 54),
-        const SizedBox(width: 12),
-        Text(
-          'pupfish',
-          style: Theme.of(context).textTheme.titleLarge?.copyWith(
-            color: const Color(0xFF073B50),
-            fontWeight: FontWeight.w800,
-            letterSpacing: -0.5,
-          ),
-        ),
-      ],
     );
   }
 }

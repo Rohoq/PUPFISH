@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../theme/app_theme.dart';
+import '../widgets/space_widgets.dart';
 import '../services/platform_service.dart';
 
 class PlatformsScreen extends StatefulWidget {
@@ -128,7 +130,10 @@ class _PlatformsScreenState extends State<PlatformsScreen> {
         .toList();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Moje platformy')),
+      appBar: AppBar(
+        title: const Text('Moje platformy'),
+        actions: const [ThemeToggleButton(), SizedBox(width: 12)],
+      ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : RefreshIndicator(
@@ -139,14 +144,14 @@ class _PlatformsScreenState extends State<PlatformsScreen> {
                   Text(
                     'Twoje platformy',
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      color: const Color(0xFF073B50),
+                      color: context.colors.text,
                       fontWeight: FontWeight.w800,
                     ),
                   ),
                   const SizedBox(height: 6),
                   Text(
                     'Platformy, na których grasz',
-                    style: TextStyle(color: Colors.grey[600], fontSize: 13),
+                    style: TextStyle(color: context.colors.muted, fontSize: 13),
                   ),
                   const SizedBox(height: 12),
                   if (_userPlatforms.isEmpty)
@@ -157,7 +162,7 @@ class _PlatformsScreenState extends State<PlatformsScreen> {
                           child: Text(
                             'Nie dodałeś jeszcze żadnej platformy.\nWybierz z listy poniżej!',
                             textAlign: TextAlign.center,
-                            style: TextStyle(color: Colors.grey[600]),
+                            style: TextStyle(color: context.colors.muted),
                           ),
                         ),
                       ),
@@ -175,9 +180,9 @@ class _PlatformsScreenState extends State<PlatformsScreen> {
                         return InputChip(
                           label: Text(
                             name,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontWeight: FontWeight.w600,
-                              color: Color(0xFF073B50),
+                              color: context.colors.text,
                             ),
                           ),
                           deleteIcon: isProcessing
@@ -192,7 +197,7 @@ class _PlatformsScreenState extends State<PlatformsScreen> {
                           onDeleted: isProcessing
                               ? null
                               : () => _removePlatform(entryId, name),
-                          backgroundColor: const Color(0xFFBDEFF6),
+                          backgroundColor: context.colors.primarySoft,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
                             side: BorderSide.none,
@@ -204,14 +209,14 @@ class _PlatformsScreenState extends State<PlatformsScreen> {
                   Text(
                     'Dostępne platformy',
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      color: const Color(0xFF073B50),
+                      color: context.colors.text,
                       fontWeight: FontWeight.w800,
                     ),
                   ),
                   const SizedBox(height: 6),
                   Text(
                     'Dotknij platformy, aby dodać ją do swojego profilu',
-                    style: TextStyle(color: Colors.grey[600], fontSize: 13),
+                    style: TextStyle(color: context.colors.muted, fontSize: 13),
                   ),
                   const SizedBox(height: 12),
                   if (availablePlatforms.isEmpty)
@@ -221,7 +226,7 @@ class _PlatformsScreenState extends State<PlatformsScreen> {
                         child: Center(
                           child: Text(
                             'Masz już dodane wszystkie dostępne platformy!',
-                            style: TextStyle(color: Colors.grey[600]),
+                            style: TextStyle(color: context.colors.muted),
                           ),
                         ),
                       ),
@@ -245,20 +250,20 @@ class _PlatformsScreenState extends State<PlatformsScreen> {
                               width: 40,
                               height: 40,
                               decoration: BoxDecoration(
-                                color: const Color(0xFFBDEFF6),
+                                color: context.colors.primarySoft,
                                 borderRadius: BorderRadius.circular(12),
                               ),
-                              child: const Icon(
+                              child: Icon(
                                 Icons.sports_esports_rounded,
-                                color: Color(0xFF087E98),
+                                color: context.colors.accent,
                                 size: 22,
                               ),
                             ),
                             title: Text(
                               name,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontWeight: FontWeight.w600,
-                                color: Color(0xFF073B50),
+                                color: context.colors.text,
                               ),
                             ),
                             trailing: isProcessing
@@ -270,9 +275,9 @@ class _PlatformsScreenState extends State<PlatformsScreen> {
                                     ),
                                   )
                                 : IconButton(
-                                    icon: const Icon(
+                                    icon: Icon(
                                       Icons.add_circle_outline_rounded,
-                                      color: Color(0xFF087E98),
+                                      color: context.colors.accent,
                                     ),
                                     onPressed: () => _addPlatform(pId),
                                   ),

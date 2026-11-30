@@ -9,15 +9,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:pupfish_mobile/main.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
+  setUp(() => SharedPreferences.setMockInitialValues({}));
   testWidgets('login screen shows the Pupfish sign-in form', (
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(const MyApp());
 
-    expect(find.text('pupfish'), findsOneWidget);
-    expect(find.text('Miło Cię widzieć!'), findsOneWidget);
+    expect(find.text('PUPFISH'), findsOneWidget);
+    expect(find.text('Dobrze Cię widzieć!'), findsOneWidget);
     expect(find.text('Zaloguj się'), findsOneWidget);
     expect(find.byType(TextField), findsNWidgets(2));
   });

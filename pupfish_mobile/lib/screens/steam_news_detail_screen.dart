@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import '../theme/app_theme.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../services/steam_news_content.dart';
+import '../widgets/space_widgets.dart';
 
 class SteamNewsDetailScreen extends StatelessWidget {
   const SteamNewsDetailScreen({
@@ -32,7 +34,10 @@ class SteamNewsDetailScreen extends StatelessWidget {
     final showSteamLink = _isSteamArticle(articleUri);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Aktualność')),
+      appBar: AppBar(
+        title: const Text('Aktualność'),
+        actions: const [ThemeToggleButton(), SizedBox(width: 12)],
+      ),
       body: SelectionArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(20),
@@ -42,7 +47,7 @@ class SteamNewsDetailScreen extends StatelessWidget {
               Text(
                 gameName,
                 style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                  color: const Color(0xFF087E98),
+                  color: context.colors.accent,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -50,7 +55,7 @@ class SteamNewsDetailScreen extends StatelessWidget {
               Text(
                 title,
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                  color: const Color(0xFF073B50),
+                  color: context.colors.text,
                   fontWeight: FontWeight.w800,
                 ),
               ),
@@ -60,7 +65,7 @@ class SteamNewsDetailScreen extends StatelessWidget {
                   _metadataText(author, publishedAt),
                   style: Theme.of(
                     context,
-                  ).textTheme.bodySmall?.copyWith(color: Colors.grey[600]),
+                  ).textTheme.bodySmall?.copyWith(color: context.colors.muted),
                 ),
               ],
               const Divider(height: 32),
@@ -74,7 +79,7 @@ class SteamNewsDetailScreen extends StatelessWidget {
                   contents,
                   style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                     height: 1.55,
-                    color: const Color(0xFF26364A),
+                    color: context.colors.text,
                   ),
                 ),
               if (showSteamLink) ...[

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../widgets/author_link.dart';
+import '../theme/app_theme.dart';
 import '../services/post_service.dart';
 
 class PostDetailScreen extends StatefulWidget {
@@ -147,38 +149,36 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
                           title,
                           style: Theme.of(context).textTheme.titleLarge
                               ?.copyWith(
-                                color: const Color(0xFF073B50),
+                                color: context.colors.text,
                                 fontWeight: FontWeight.w800,
                               ),
                         ),
                         const SizedBox(height: 8),
                         Row(
                           children: [
-                            const Icon(
+                            Icon(
                               Icons.person_outline_rounded,
                               size: 16,
-                              color: Color(0xFF087E98),
+                              color: context.colors.accent,
                             ),
                             const SizedBox(width: 4),
-                            Text(
-                              username,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w600,
-                                color: Color(0xFF087E98),
-                                fontSize: 13,
+                            Flexible(
+                              child: AuthorLink(
+                                userId: post['user'] as int?,
+                                username: username,
                               ),
                             ),
                             const SizedBox(width: 12),
-                            const Icon(
+                            Icon(
                               Icons.access_time_rounded,
                               size: 15,
-                              color: Color(0xFF456B7B),
+                              color: context.colors.muted,
                             ),
                             const SizedBox(width: 4),
                             Text(
                               createdAt,
-                              style: const TextStyle(
-                                color: Color(0xFF456B7B),
+                              style: TextStyle(
+                                color: context.colors.muted,
                                 fontSize: 13,
                               ),
                             ),
@@ -187,8 +187,8 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
                         const Divider(height: 24),
                         Text(
                           content,
-                          style: const TextStyle(
-                            color: Color(0xFF073B50),
+                          style: TextStyle(
+                            color: context.colors.text,
                             fontSize: 15,
                             height: 1.5,
                           ),
@@ -202,7 +202,7 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
                 Text(
                   'Komentarze (${_comments.length})',
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    color: const Color(0xFF073B50),
+                    color: context.colors.text,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
@@ -221,7 +221,7 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
                       child: Center(
                         child: Text(
                           'Brak komentarzy. Bądź pierwszy!',
-                          style: TextStyle(color: Colors.grey[600]),
+                          style: TextStyle(color: context.colors.muted),
                         ),
                       ),
                     ),
@@ -243,30 +243,30 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Row(
-                                  children: [
-                                    const Icon(
-                                      Icons.chat_bubble_outline_rounded,
-                                      size: 14,
-                                      color: Color(0xFF087E98),
-                                    ),
-                                    const SizedBox(width: 6),
-                                    Text(
-                                      cUser,
-                                      style: const TextStyle(
-                                        fontWeight: FontWeight.w700,
-                                        color: Color(0xFF073B50),
-                                        fontSize: 13,
+                                Expanded(
+                                  child: Row(
+                                    children: [
+                                      Icon(
+                                        Icons.chat_bubble_outline_rounded,
+                                        size: 14,
+                                        color: context.colors.accent,
                                       ),
-                                    ),
-                                  ],
+                                      const SizedBox(width: 6),
+                                      Expanded(
+                                        child: AuthorLink(
+                                          userId: c['user'] as int?,
+                                          username: cUser,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                                 ),
                                 Row(
                                   children: [
                                     Text(
                                       cDate,
                                       style: TextStyle(
-                                        color: Colors.grey[500],
+                                        color: context.colors.muted,
                                         fontSize: 11,
                                       ),
                                     ),
@@ -277,7 +277,7 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
                                         visualDensity: VisualDensity.compact,
                                         padding: EdgeInsets.zero,
                                         constraints: const BoxConstraints(),
-                                        color: Colors.grey[400],
+                                        color: context.colors.muted,
                                         tooltip: 'Usuń',
                                         onPressed: () => _deleteComment(cId),
                                       ),
@@ -289,8 +289,8 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
                             const SizedBox(height: 8),
                             Text(
                               cText,
-                              style: const TextStyle(
-                                color: Color(0xFF073B50),
+                              style: TextStyle(
+                                color: context.colors.text,
                                 fontSize: 14,
                               ),
                             ),
@@ -310,9 +310,9 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
               8,
               MediaQuery.of(context).padding.bottom + 8,
             ),
-            decoration: const BoxDecoration(
-              color: Colors.white,
-              border: Border(top: BorderSide(color: Color(0xFFD6EBF2))),
+            decoration: BoxDecoration(
+              color: context.colors.navigation,
+              border: Border(top: BorderSide(color: context.colors.border)),
             ),
             child: Row(
               children: [
@@ -330,7 +330,7 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
                         borderRadius: BorderRadius.circular(20),
                         borderSide: BorderSide.none,
                       ),
-                      fillColor: const Color(0xFFEFFAFF),
+                      fillColor: context.colors.background,
                     ),
                     maxLines: null,
                     textInputAction: TextInputAction.send,

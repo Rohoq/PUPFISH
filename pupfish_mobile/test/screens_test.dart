@@ -8,7 +8,7 @@ import 'package:pupfish_mobile/services/steam_news_content.dart';
 import 'package:pupfish_mobile/widgets/steam_news_card.dart';
 
 void main() {
-  testWidgets('HomeScreen shows ranking without destination shortcuts', (
+  testWidgets('HomeScreen shows the new welcome, hero and community section', (
     WidgetTester tester,
   ) async {
     tester.view.physicalSize = const Size(1080, 2400);
@@ -21,10 +21,11 @@ void main() {
     await tester.pumpWidget(const MaterialApp(home: HomeScreen()));
     await tester.pump(const Duration(milliseconds: 400));
 
-    expect(find.text('TOP 10 gier'), findsOneWidget);
+    expect(find.text('Dobrze trafiłeś.'), findsOneWidget);
+    expect(find.text('Pora na nową przygodę'), findsOneWidget);
+    expect(find.text('Najlepsze gry według społeczności'), findsOneWidget);
     expect(find.text('Odkrywaj gry'), findsOneWidget);
     expect(find.text('Katalog gier'), findsNothing);
-    expect(find.text('Moja biblioteka'), findsNothing);
     expect(find.text('Dyskusje i posty'), findsNothing);
     expect(find.text('Moje platformy'), findsNothing);
   });

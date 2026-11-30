@@ -1,14 +1,22 @@
 import 'package:flutter/material.dart';
+import '../widgets/author_link.dart';
+import '../theme/app_theme.dart';
 import '../services/game_service.dart';
 import '../widgets/game_cover.dart';
 import '../widgets/steam_news_card.dart';
+import '../widgets/space_widgets.dart';
 import 'posts_screen.dart';
 import 'steam_news_detail_screen.dart';
 
 class GameDetailsScreen extends StatefulWidget {
   final Map<String, dynamic> game;
+  final bool inLibrary;
 
-  const GameDetailsScreen({super.key, required this.game});
+  const GameDetailsScreen({
+    super.key,
+    required this.game,
+    this.inLibrary = false,
+  });
 
   @override
   State<GameDetailsScreen> createState() => _GameDetailsScreenState();
@@ -19,6 +27,7 @@ class _GameDetailsScreenState extends State<GameDetailsScreen> {
   final _commentController = TextEditingController();
 
   bool _adding = false;
+  bool _added = false;
   bool _submittingComment = false;
 
   // News
@@ -39,6 +48,7 @@ class _GameDetailsScreenState extends State<GameDetailsScreen> {
   @override
   void initState() {
     super.initState();
+    _added = widget.inLibrary;
     _loadAllData();
   }
 
@@ -105,6 +115,7 @@ class _GameDetailsScreenState extends State<GameDetailsScreen> {
     try {
       await _gameService.addToLibrary(_gameId);
       if (!mounted) return;
+      setState(() => _added = true);
 
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Gra została dodana do biblioteki')),
@@ -194,25 +205,29 @@ class _GameDetailsScreenState extends State<GameDetailsScreen> {
     final gameTitle = game['name'] as String? ?? 'Gra';
 
     return Scaffold(
-      appBar: AppBar(title: Text(gameTitle)),
+      appBar: AppBar(
+        title: Text(gameTitle),
+        actions: const [ThemeToggleButton(), SizedBox(width: 12)],
+      ),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
           children: [
-            Center(
+            AspectRatio(
+              aspectRatio: 2.15,
               child: GameCover(
                 url: game['cover_url'] as String?,
                 gameId: _gameId,
-                width: 190,
-                height: 250,
-                borderRadius: 22,
+                width: double.infinity,
+                height: double.infinity,
+                borderRadius: 16,
               ),
             ),
             const SizedBox(height: 24),
             Text(
               gameTitle,
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                color: const Color(0xFF073B50),
+                color: context.colors.text,
                 fontWeight: FontWeight.w800,
               ),
             ),
@@ -230,7 +245,7 @@ class _GameDetailsScreenState extends State<GameDetailsScreen> {
                     const Divider(height: 24),
                     _GameInfoRow(
                       icon: Icons.star_outline_rounded,
-                      label: 'Ocena',
+                      label: 'Ocena społeczności',
                       value: game['rating']?.toString() ?? 'Brak danych',
                     ),
                   ],
@@ -244,7 +259,7 @@ class _GameDetailsScreenState extends State<GameDetailsScreen> {
 
             const SizedBox(height: 20),
             ElevatedButton.icon(
-              onPressed: _adding ? null : _addToLibrary,
+              onPressed: _adding || _added ? null : _addToLibrary,
               icon: _adding
                   ? const SizedBox(
                       width: 18,
@@ -254,8 +269,14 @@ class _GameDetailsScreenState extends State<GameDetailsScreen> {
                         color: Colors.white,
                       ),
                     )
-                  : const Icon(Icons.add_rounded),
-              label: Text(_adding ? 'Dodawanie...' : 'Dodaj do biblioteki'),
+                  : Icon(_added ? Icons.check_rounded : Icons.add_rounded),
+              label: Text(
+                _adding
+                    ? 'Dodawanie...'
+                    : _added
+                    ? 'W Twojej bibliotece'
+                    : 'Dodaj do biblioteki',
+              ),
             ),
 
             const SizedBox(height: 12),
@@ -273,12 +294,20 @@ class _GameDetailsScreenState extends State<GameDetailsScreen> {
               label: const Text('Dyskusje i posty o tej grze'),
               style: OutlinedButton.styleFrom(
                 minimumSize: const Size(0, 50),
-                foregroundColor: const Color(0xFF087E98),
-                side: const BorderSide(color: Color(0xFF087E98)),
+                foregroundColor: context.colors.accent,
+                side: BorderSide(color: context.colors.accent),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14),
                 ),
               ),
+            ),
+
+            const SizedBox(height: 20),
+            const FeaturePlaceholder(
+              title: 'Prywatne notatki',
+              description:
+                  'Miejsce na Twoje wrażenia, cele i niezapomniane momenty z gry.',
+              icon: Icons.edit_note_rounded,
             ),
 
             // Komentarze do gry
@@ -286,7 +315,7 @@ class _GameDetailsScreenState extends State<GameDetailsScreen> {
             Text(
               'Komentarze społeczności (${_comments.length})',
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                color: const Color(0xFF073B50),
+                color: context.colors.text,
                 fontWeight: FontWeight.w800,
               ),
             ),
@@ -298,7 +327,7 @@ class _GameDetailsScreenState extends State<GameDetailsScreen> {
             Text(
               'Aktualności ze Steam',
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                color: const Color(0xFF073B50),
+                color: context.colors.text,
                 fontWeight: FontWeight.w800,
               ),
             ),
@@ -325,12 +354,12 @@ class _GameDetailsScreenState extends State<GameDetailsScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
+        Text(
           'Dostępne platformy:',
           style: TextStyle(
             fontWeight: FontWeight.w700,
             fontSize: 13,
-            color: Color(0xFF456B7B),
+            color: context.colors.muted,
           ),
         ),
         const SizedBox(height: 8),
@@ -342,22 +371,22 @@ class _GameDetailsScreenState extends State<GameDetailsScreen> {
             return Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
               decoration: BoxDecoration(
-                color: const Color(0xFFBDEFF6),
+                color: context.colors.primarySoft,
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.sports_esports_rounded,
                     size: 14,
-                    color: Color(0xFF087E98),
+                    color: context.colors.accent,
                   ),
                   const SizedBox(width: 5),
                   Text(
                     name,
-                    style: const TextStyle(
-                      color: Color(0xFF087E98),
+                    style: TextStyle(
+                      color: context.colors.accent,
                       fontWeight: FontWeight.w600,
                       fontSize: 12,
                     ),
@@ -429,7 +458,7 @@ class _GameDetailsScreenState extends State<GameDetailsScreen> {
               child: Center(
                 child: Text(
                   'Brak komentarzy. Bądź pierwszą osobą, która skomentuje tę grę!',
-                  style: TextStyle(color: Colors.grey[600]),
+                  style: TextStyle(color: context.colors.muted),
                 ),
               ),
             ),
@@ -451,12 +480,10 @@ class _GameDetailsScreenState extends State<GameDetailsScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
-                          user,
-                          style: const TextStyle(
-                            fontWeight: FontWeight.w700,
-                            color: Color(0xFF073B50),
-                            fontSize: 13,
+                        Expanded(
+                          child: AuthorLink(
+                            userId: c['user'] as int?,
+                            username: user,
                           ),
                         ),
                         Row(
@@ -464,7 +491,7 @@ class _GameDetailsScreenState extends State<GameDetailsScreen> {
                             Text(
                               date,
                               style: TextStyle(
-                                color: Colors.grey[500],
+                                color: context.colors.muted,
                                 fontSize: 11,
                               ),
                             ),
@@ -475,7 +502,7 @@ class _GameDetailsScreenState extends State<GameDetailsScreen> {
                                 visualDensity: VisualDensity.compact,
                                 padding: EdgeInsets.zero,
                                 constraints: const BoxConstraints(),
-                                color: Colors.grey[400],
+                                color: context.colors.muted,
                                 tooltip: 'Usuń',
                                 onPressed: () => _deleteComment(commentId),
                               ),
@@ -487,8 +514,8 @@ class _GameDetailsScreenState extends State<GameDetailsScreen> {
                     const SizedBox(height: 6),
                     Text(
                       text,
-                      style: const TextStyle(
-                        color: Color(0xFF073B50),
+                      style: TextStyle(
+                        color: context.colors.text,
                         fontSize: 14,
                       ),
                     ),
@@ -517,7 +544,7 @@ class _GameDetailsScreenState extends State<GameDetailsScreen> {
           padding: const EdgeInsets.all(16),
           child: Text(
             'Nie udało się załadować newsów.',
-            style: TextStyle(color: Colors.grey[600]),
+            style: TextStyle(color: context.colors.muted),
           ),
         ),
       );
@@ -529,7 +556,7 @@ class _GameDetailsScreenState extends State<GameDetailsScreen> {
           padding: const EdgeInsets.all(16),
           child: Text(
             'Brak newsów dla tej gry (brak powiązanego Steam ID).',
-            style: TextStyle(color: Colors.grey[600]),
+            style: TextStyle(color: context.colors.muted),
           ),
         ),
       );
@@ -572,15 +599,15 @@ class _GameInfoRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Icon(icon, color: const Color(0xFF087E98)),
+        Icon(icon, color: context.colors.accent),
         const SizedBox(width: 12),
         Expanded(
-          child: Text(label, style: const TextStyle(color: Color(0xFF456B7B))),
+          child: Text(label, style: TextStyle(color: context.colors.muted)),
         ),
         Text(
           value,
-          style: const TextStyle(
-            color: Color(0xFF073B50),
+          style: TextStyle(
+            color: context.colors.text,
             fontWeight: FontWeight.w700,
           ),
         ),
