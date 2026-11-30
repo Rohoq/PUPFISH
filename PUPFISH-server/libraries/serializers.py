@@ -1,8 +1,28 @@
 from rest_framework import serializers
 from .models import GamesLibrary
+from games.catalog import canonical_game
+from django.db.models import Q
 
 
 class LibrariesSerializer(serializers.ModelSerializer):
+    def validate_game(self, value):
+        return canonical_game(value)
+
+    def validate(self, attrs):
+        request = self.context.get("request")
+        user = getattr(request, "user", None)
+        game = attrs.get("game", getattr(self.instance, "game", None))
+        if user and user.is_authenticated and game is not None:
+            game = canonical_game(game)
+            existing = GamesLibrary.objects.filter(user=user).filter(
+                Q(game=game) | Q(game__canonical_game=game)
+            )
+            if self.instance is not None:
+                existing = existing.exclude(pk=self.instance.pk)
+            if existing.exists():
+                raise serializers.ValidationError({"game": "Ta gra jest już w Twojej bibliotece."})
+        return attrs
+
     game_name = serializers.CharField(source="game.name", read_only=True)
 
     game_release_date = serializers.DateField(

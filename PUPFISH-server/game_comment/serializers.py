@@ -1,8 +1,12 @@
 from rest_framework import serializers
 from .models import GameComment
+from games.catalog import canonical_game
 
 
 class GameCommentSerializer(serializers.ModelSerializer):
+    def validate_game(self, value):
+        return canonical_game(value)
+
     username = serializers.CharField(source="user.username", read_only=True)
     can_delete = serializers.SerializerMethodField()
 

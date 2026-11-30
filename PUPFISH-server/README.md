@@ -1,5 +1,39 @@
 # Backend
 
+## Main games and special editions
+
+The catalog, search, top-ten ranking and recommendations contain main game
+entries. Imports exclude IGDB editions using `version_parent = null` as
+[documented by IGDB](https://api-docs.igdb.com/#search-games-but-exclude-versions-editions).
+Words such as Ultimate or Deluxe alone never decide whether a title is hidden.
+
+Existing source-confirmed editions are retained as aliases with
+`Game.canonical_game`. Old game IDs resolve to the main game across detail,
+library writes, comments, posts, news, thumbnails and platforms. Searching an
+edition's name returns its main game once. New library writes through an edition
+ID cannot create another entry for the same main game.
+
+Review the consolidation plan, then apply it:
+
+```shell
+python manage.py deduplicate_game_editions
+python manage.py deduplicate_game_editions --apply
+```
+
+The command identifies existing IGDB IDs and safely resolves unique legacy
+names, follows source parent relationships, and creates a missing main entry
+from its own source metadata. Unresolvable or cyclic relationships abort before
+changes. Edition aliases retain their original metadata. Posts and comments
+keep their IDs; library entries move to the main game with their status and
+rating. If an account owns both versions, its existing main-game rating and
+status win; an empty main-game rating may inherit the edition's rating.
+
+`GameEditionMerge.snapshot` preserves the original edition and every moved or
+conflicting library entry before a duplicate row is removed. These records can
+be inspected in Django admin as read-only history. IGDB scores are not combined
+across editions. Applying the command again preserves prior history and can
+collect any references created by a legacy client after the earlier cleanup.
+
 ## Recommendations and rating sources
 
 `GET /api/recommendations/?limit=10` requires authentication and returns

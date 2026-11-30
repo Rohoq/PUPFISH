@@ -1,3 +1,4 @@
+import json
 import os
 import re
 import time
@@ -148,7 +149,7 @@ def fetch_game_metadata_from_igdb(
         return items[0]
 
     # 1. Search with game_type = 0 (primary base games)
-    body_main = f'search "{safe_name}"; where game_type = 0; fields {fields}; limit 5;'
+    body_main = f'search "{safe_name}"; where game_type = 0 & version_parent = null; fields {fields}; limit 5;'
     try:
         response = requests.post(url, headers=headers, data=body_main, timeout=10)
         data = response.json()
@@ -165,7 +166,7 @@ def fetch_game_metadata_from_igdb(
         pass
 
     # 2. Search without game_type constraint
-    body = f'search "{safe_name}"; fields {fields}; limit 5;'
+    body = f'search "{safe_name}"; where version_parent = null; fields {fields}; limit 5;'
     try:
         response = requests.post(url, headers=headers, data=body, timeout=10)
         data = response.json()
@@ -182,7 +183,7 @@ def fetch_game_metadata_from_igdb(
         pass
 
     # 3. Fallback: exact match in where clause
-    body_fallback = f'where name = "{safe_name}"; fields {fields}; limit 1;'
+    body_fallback = f'where name = "{safe_name}" & version_parent = null; fields {fields}; limit 1;'
     try:
         response = requests.post(url, headers=headers, data=body_fallback, timeout=10)
         data = response.json()
@@ -216,6 +217,8 @@ def fetch_games_page(
     fields
         id,
         name,
+        version_parent,
+        version_title,
         first_release_date,
         rating,
         rating_count,
@@ -232,7 +235,7 @@ def fetch_games_page(
         external_games.external_game_source,
         external_games.uid,
         external_games.url;
-    where game_type = 0;
+    where game_type = 0 & version_parent = null;
     sort rating_count desc;
     limit {limit};
     offset {offset};
@@ -248,6 +251,74 @@ def fetch_games_page(
     if not isinstance(data, list):
         raise RuntimeError("Unexpected response from IGDB games API")
     return data
+
+
+def fetch_games_by_ids(token: str, client_id: str, ids) -> list[dict]:
+    """Read edition relationships too, without the catalog import filters."""
+    requested_ids = list(ids)
+    normalized = [_positive_igdb_id(value) for value in requested_ids]
+    if any(value is None for value in normalized):
+        raise ValueError("IGDB game IDs must be positive integers")
+    unique_ids = sorted(set(normalized))
+    if len(unique_ids) > 500:
+        raise ValueError("At most 500 IGDB game IDs may be fetched at once")
+    if not unique_ids:
+        return []
+    id_list = ",".join(str(value) for value in unique_ids)
+    body = f"""
+    fields
+        id, name, version_parent, version_title, game_type,
+        first_release_date, rating, rating_count,
+        aggregated_rating, aggregated_rating_count,
+        genres.id, genres.name, themes.id, themes.name,
+        platforms, cover.image_id, cover.url,
+        external_games.category, external_games.external_game_source,
+        external_games.uid, external_games.url;
+    where id = ({id_list});
+    limit {len(unique_ids)};
+    """
+    response = requests.post(
+        "https://api.igdb.com/v4/games",
+        headers={"Client-ID": client_id, "Authorization": f"Bearer {token}"},
+        data=body,
+        timeout=20,
+    )
+    response.raise_for_status()
+    data = response.json()
+    if not isinstance(data, list):
+        raise RuntimeError("Unexpected response from IGDB games API")
+    return data
+
+
+def fetch_games_by_names(token: str, client_id: str, names) -> list[dict]:
+    """Identify legacy rows without guessing which edition a title describes."""
+    requested = list(names)
+    if any(not isinstance(name, str) or not name.strip() for name in requested):
+        raise ValueError("Game names must be non-empty strings")
+    requested = sorted({name.strip() for name in requested})
+    if len(requested) > 100:
+        raise ValueError("At most 100 game names may be fetched at once")
+    if not requested:
+        return []
+    conditions = " | ".join(f"name ~ {json.dumps(name, ensure_ascii=False)}" for name in requested)
+    result = []
+    for page in range(20):
+        if page:
+            time.sleep(0.25)
+        response = requests.post(
+            "https://api.igdb.com/v4/games",
+            headers={"Client-ID": client_id, "Authorization": f"Bearer {token}"},
+            data=f"fields id, name; where ({conditions}); sort id asc; limit 500; offset {page * 500};",
+            timeout=20,
+        )
+        response.raise_for_status()
+        data = response.json()
+        if not isinstance(data, list):
+            raise RuntimeError("Unexpected response from IGDB game name lookup")
+        result.extend(data)
+        if len(data) < 500:
+            return result
+    raise RuntimeError("IGDB name lookup is too ambiguous; no identities were assigned")
 
 
 def fetch_platforms_page(
@@ -331,6 +402,8 @@ def _link_game_platforms(
 
 
 def _positive_igdb_id(value):
+    if isinstance(value, bool) or isinstance(value, float) and not value.is_integer():
+        return None
     try:
         number = int(value)
     except (TypeError, ValueError, OverflowError):
@@ -338,8 +411,17 @@ def _positive_igdb_id(value):
     return number if number > 0 else None
 
 
+def _is_igdb_edition(item):
+    parent = item.get("version_parent")
+    if isinstance(parent, dict):
+        parent = parent.get("id")
+    return _positive_igdb_id(parent) is not None
+
+
 def _save_igdb_game(item, name, defaults):
     """Adopt a single legacy row once, then identify imports by their IGDB ID."""
+    if _is_igdb_edition(item):
+        return None, False
     igdb_id = _positive_igdb_id(item.get("id"))
     try:
         with transaction.atomic():
@@ -355,6 +437,10 @@ def _save_igdb_game(item, name, defaults):
                     return None, False
             if game is None:
                 return Game.objects.create(igdb_id=igdb_id, name=name, **defaults), True
+            if getattr(game, "canonical_game_id", None) is not None:
+                # An already merged edition remains an alias even if an upstream
+                # payload omits its relationship or an older response is cached.
+                return None, False
             for field, value in defaults.items():
                 setattr(game, field, value)
             game.name = name
@@ -366,6 +452,9 @@ def _save_igdb_game(item, name, defaults):
         # Another sync may have inserted this exact external ID concurrently.
         if igdb_id is None or not Game.objects.filter(igdb_id=igdb_id).exists():
             raise
+        game = Game.objects.get(igdb_id=igdb_id)
+        if getattr(game, "canonical_game_id", None) is not None:
+            return None, False
         return Game.objects.update_or_create(igdb_id=igdb_id, defaults={"name": name, **defaults})
 
 
@@ -436,6 +525,8 @@ def sync_games(
             break
 
         for item in games_batch:
+            if not isinstance(item, dict) or _is_igdb_edition(item):
+                continue
             name = item.get("name")
             if not isinstance(name, str) or not name.strip():
                 continue

@@ -1,5 +1,5 @@
 from django.contrib import admin
-from games.models import Game, Genre, Theme
+from games.models import Game, GameEditionMerge, Genre, Theme
 from platforms.models import Platform
 from game_platform.models import GamePlatform
 from game_comment.models import GameComment
@@ -21,6 +21,21 @@ admin.site.register(GamePlatform)
 admin.site.register(GamesLibrary)
 admin.site.register(Post)
 admin.site.register(PostComment)
+
+
+@admin.register(GameEditionMerge)
+class GameEditionMergeAdmin(admin.ModelAdmin):
+    list_display = ("edition", "canonical_game", "created_at")
+    readonly_fields = ("edition", "canonical_game", "snapshot", "created_at", "updated_at")
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
 
 
 # Register your models here.
