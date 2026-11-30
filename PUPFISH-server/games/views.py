@@ -2,23 +2,27 @@ import requests
 from django.http import HttpResponse, HttpResponseRedirect
 from django.shortcuts import get_object_or_404
 from rest_framework import filters, generics, status
-from rest_framework.permissions import AllowAny
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from .models import Game
 from .serializers import GameSerializer
+from .ratings import with_game_ratings
+from .services.recommendations import recommend_games
 from .services.igdb import fetch_game_cover_from_igdb, fetch_game_metadata_from_igdb
 from .services.steam import fetch_game_news
 
 
 class GameListView(generics.ListAPIView):
-    queryset = Game.objects.all()
     serializer_class = GameSerializer
     permission_classes = [AllowAny]
 
     filter_backends = [filters.SearchFilter]
     search_fields = ["name"]
+
+    def get_queryset(self):
+        return with_game_ratings().order_by("id")
 
     def filter_queryset(self, queryset):
         queryset = super().filter_queryset(queryset)
@@ -28,6 +32,32 @@ class GameListView(generics.ListAPIView):
                 "-rating", "-rating_count", "id"
             )[:10]
         return queryset
+
+
+class GameDetailView(generics.RetrieveAPIView):
+    serializer_class = GameSerializer
+    permission_classes = [AllowAny]
+
+    def get_queryset(self):
+        return with_game_ratings()
+
+
+class RecommendationsView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        try:
+            limit = int(request.query_params.get("limit", "10"))
+        except (ValueError, TypeError):
+            limit = 0
+        if not 1 <= limit <= 50:
+            return Response({"detail": "Parametr limit musi być liczbą od 1 do 50."}, status=status.HTTP_400_BAD_REQUEST)
+        recommendations, personalized = recommend_games(request.user, limit=limit)
+        games = [game for game, _ in recommendations]
+        results = GameSerializer(games, many=True, context={"request": request}).data
+        for result, (_, reason) in zip(results, recommendations):
+            result["recommendation_reason"] = reason
+        return Response({"count": len(results), "personalized": personalized, "results": results})
 
 
 class GameNewsView(APIView):

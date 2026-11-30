@@ -71,11 +71,12 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('TOP 10 gier'), findsOneWidget);
+    expect(find.text('TOP 10 społeczności IGDB'), findsOneWidget);
     expect(find.text('Gra 1'), findsOneWidget);
     expect(find.text('Gra 10'), findsOneWidget);
-    expect(find.byIcon(Icons.star_rounded), findsNWidgets(10));
-    expect(find.text('95.0'), findsOneWidget);
+    expect(find.text('Krytycy IGDB'), findsNWidgets(10));
+    expect(find.text('Gracze Pupfish'), findsNWidgets(10));
+    expect(find.text('Społeczność IGDB: 9,5/10'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

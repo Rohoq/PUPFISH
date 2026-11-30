@@ -3,6 +3,7 @@ import '../widgets/author_link.dart';
 import '../theme/app_theme.dart';
 import '../services/game_service.dart';
 import '../widgets/game_cover.dart';
+import '../widgets/game_ratings.dart';
 import '../widgets/steam_news_card.dart';
 import '../widgets/space_widgets.dart';
 import 'posts_screen.dart';
@@ -11,11 +12,13 @@ import 'steam_news_detail_screen.dart';
 class GameDetailsScreen extends StatefulWidget {
   final Map<String, dynamic> game;
   final bool inLibrary;
+  final GameService? gameService;
 
   const GameDetailsScreen({
     super.key,
     required this.game,
     this.inLibrary = false,
+    this.gameService,
   });
 
   @override
@@ -23,7 +26,10 @@ class GameDetailsScreen extends StatefulWidget {
 }
 
 class _GameDetailsScreenState extends State<GameDetailsScreen> {
-  final _gameService = GameService();
+  late final _gameService = widget.gameService ?? GameService();
+  late Map<String, dynamic> _game;
+  bool _refreshingRatings = true;
+  bool _ratingsFailed = false;
   final _commentController = TextEditingController();
 
   bool _adding = false;
@@ -49,6 +55,7 @@ class _GameDetailsScreenState extends State<GameDetailsScreen> {
   void initState() {
     super.initState();
     _added = widget.inLibrary;
+    _game = Map<String, dynamic>.from(widget.game);
     _loadAllData();
   }
 
@@ -59,9 +66,26 @@ class _GameDetailsScreenState extends State<GameDetailsScreen> {
   }
 
   Future<void> _loadAllData() async {
+    _loadGame();
     _loadNews();
     _loadPlatforms();
     _loadComments();
+  }
+
+  Future<void> _loadGame() async {
+    setState(() {
+      _refreshingRatings = true;
+      _ratingsFailed = false;
+    });
+    try {
+      final game = await _gameService.getGameDetails(_gameId);
+      if (!mounted) return;
+      setState(() => _game = {..._game, ...game});
+    } catch (_) {
+      if (mounted) setState(() => _ratingsFailed = true);
+    } finally {
+      if (mounted) setState(() => _refreshingRatings = false);
+    }
   }
 
   Future<void> _loadNews() async {
@@ -201,7 +225,7 @@ class _GameDetailsScreenState extends State<GameDetailsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final game = widget.game;
+    final game = _game;
     final gameTitle = game['name'] as String? ?? 'Gra';
 
     return Scaffold(
@@ -243,11 +267,31 @@ class _GameDetailsScreenState extends State<GameDetailsScreen> {
                       value: game['release_date']?.toString() ?? 'Brak danych',
                     ),
                     const Divider(height: 24),
-                    _GameInfoRow(
-                      icon: Icons.star_outline_rounded,
-                      label: 'Ocena społeczności',
-                      value: game['rating']?.toString() ?? 'Brak danych',
-                    ),
+                    GameRatings(game: game),
+                    if (_refreshingRatings)
+                      const Padding(
+                        padding: EdgeInsets.only(top: 14),
+                        child: LinearProgressIndicator(),
+                      ),
+                    if (_ratingsFailed)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 12),
+                        child: Column(
+                          children: [
+                            Text(
+                              'Nie udało się odświeżyć ocen.',
+                              style: TextStyle(
+                                color: context.colors.muted,
+                                fontSize: 12,
+                              ),
+                            ),
+                            TextButton(
+                              onPressed: _loadGame,
+                              child: const Text('Spróbuj ponownie'),
+                            ),
+                          ],
+                        ),
+                      ),
                   ],
                 ),
               ),
@@ -573,7 +617,7 @@ class _GameDetailsScreenState extends State<GameDetailsScreen> {
               MaterialPageRoute<void>(
                 builder: (context) => SteamNewsDetailScreen(
                   news: newsItem,
-                  gameName: widget.game['name'] as String? ?? '',
+                  gameName: _game['name'] as String? ?? '',
                 ),
               ),
             );

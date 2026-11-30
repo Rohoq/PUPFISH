@@ -24,6 +24,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   late final Set<int> _visitedTabs;
   final _navigatorKeys = List.generate(5, (_) => GlobalKey<NavigatorState>());
   final _libraryKey = GlobalKey<LibraryScreenState>();
+  final _homeKey = GlobalKey<HomeScreenState>();
 
   @override
   void initState() {
@@ -42,10 +43,12 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
       _visitedTabs.add(index);
     });
     if (index == 3) _libraryKey.currentState?.refresh();
+    if (index == 0) _homeKey.currentState?.refresh();
   }
 
   Widget _page(int index) => switch (index) {
     0 => HomeScreen(
+      key: _homeKey,
       gameService: widget.gameService,
       onDiscover: () => _selectTab(1),
       onLibrary: () => _selectTab(3),

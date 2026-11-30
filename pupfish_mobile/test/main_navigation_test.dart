@@ -8,6 +8,18 @@ import 'package:pupfish_mobile/services/game_service.dart';
 import 'package:pupfish_mobile/theme/app_theme.dart';
 
 class EmptyLibraryService extends GameService {
+  int recommendationLoads = 0;
+
+  @override
+  Future<Map<String, dynamic>> getRecommendations() async {
+    recommendationLoads++;
+    return {
+      'results': <Map<String, dynamic>>[],
+      'count': 0,
+      'personalized': false,
+    };
+  }
+
   @override
   Future<Map<String, dynamic>> getMyLibrary({int page = 1}) async => {
     'results': <Map<String, dynamic>>[],
@@ -25,6 +37,27 @@ class EmptyLibraryService extends GameService {
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
+
+  testWidgets(
+    'returning to Start refreshes recommendations after library visits',
+    (tester) async {
+      final service = EmptyLibraryService();
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light,
+          home: MainNavigationScreen(gameService: service),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(service.recommendationLoads, 1);
+      await tester.tap(find.text('Biblioteka'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Start'));
+      await tester.pumpAndSettle();
+      expect(service.recommendationLoads, 2);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets(
     'navigation starts at Start and exposes appearance and friends from profile',

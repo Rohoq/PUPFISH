@@ -192,7 +192,13 @@ class _GamesScreenState extends State<GamesScreen> {
                                     crossAxisCount: columns,
                                     crossAxisSpacing: 16,
                                     mainAxisSpacing: 20,
-                                    mainAxisExtent: width / .75 + 66,
+                                    mainAxisExtent:
+                                        width / .75 +
+                                        188 *
+                                            MediaQuery.textScalerOf(
+                                              context,
+                                            ).scale(14) /
+                                            14,
                                   ),
                               itemBuilder: (context, index) => GameTile(
                                 game: _games[index],
