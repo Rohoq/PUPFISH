@@ -11,6 +11,7 @@ from platforms.models import Platform
 from posts.models import Post
 from .models import Game
 from .services.metadata_backfill import backfill_game_metadata
+from .services.recommendation_cache import invalidate_recommendations, refresh_user_recommendations
 
 
 class EditionApiTests(APITestCase):
@@ -43,6 +44,8 @@ class EditionApiTests(APITestCase):
             self.assertNotIn(self.edition.pk, ids)
         response = self.client.get("/api/games/", {"search": "Ultimate"})
         self.assertEqual(set(item["id"] for item in response.data["results"]), {standalone.pk, self.base.pk})
+        invalidate_recommendations({self.user.pk}, immediate=True, enqueue=False)
+        refresh_user_recommendations(self.user.pk)
         response = self.client.get("/api/recommendations/")
         self.assertNotIn(self.edition.pk, [item["id"] for item in response.data["results"]])
 

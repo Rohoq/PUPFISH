@@ -9,6 +9,7 @@ from platforms.models import Platform
 from user.models import Friendship
 from user_platform.models import UserPlatform
 from .models import Game, Genre, Theme
+from .services.recommendation_cache import invalidate_recommendations, refresh_user_recommendations
 
 User = get_user_model()
 
@@ -29,7 +30,12 @@ class RecommendationTests(APITestCase):
             game.themes.add(theme)
         return game
 
+    def prime(self):
+        invalidate_recommendations({self.user.pk}, immediate=True, enqueue=False)
+        refresh_user_recommendations(self.user.pk)
+
     def results(self, **params):
+        self.prime()
         response = self.client.get("/api/recommendations/", params)
         self.assertEqual(response.status_code, 200)
         return response.data
@@ -132,6 +138,7 @@ class RecommendationTests(APITestCase):
         game = self.game("Rated", aggregated_rating=88, aggregated_rating_count=12, rating=76, rating_count=100)
         reviewer = User.objects.create_user(username="reviewer")
         entry = GamesLibrary.objects.create(user=reviewer, game=game, rating=9)
+        self.prime()
         for url, unpack in (
             ("/api/games/", lambda data: data["results"][0]),
             (f"/api/games/{game.pk}/", lambda data: data),
@@ -169,6 +176,7 @@ class RecommendationTests(APITestCase):
     def test_query_count_stays_bounded_with_many_candidates(self):
         for index in range(30):
             self.game(f"Candidate {index}", self.rpg, self.fantasy, rating=80, rating_count=10)
+        self.prime()
         with CaptureQueriesContext(connection) as queries:
             response = self.client.get("/api/recommendations/")
         self.assertEqual(response.status_code, 200)

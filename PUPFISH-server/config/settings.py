@@ -85,6 +85,7 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "games.middleware.RecommendationWorkerMiddleware",
 ]
 
 ROOT_URLCONF = "config.urls"
@@ -157,13 +158,30 @@ USE_TZ = True
 
 CELERY_BROKER_URL = os.environ.get("CELERY_BROKER_URL", "redis://localhost:6379/0")
 CELERY_TASK_IGNORE_RESULT = True
+CELERY_TASK_PUBLISH_RETRY = False
+CELERY_BROKER_CONNECTION_TIMEOUT = 1
+CELERY_BROKER_TRANSPORT_OPTIONS = {
+    "socket_connect_timeout": 1, "socket_timeout": 1,
+    "retry_policy": {"max_retries": 0}, "visibility_timeout": 600,
+}
+CELERY_WORKER_PREFETCH_MULTIPLIER = 1
 CELERY_TIMEZONE = TIME_ZONE
+RECOMMENDATIONS_QUEUE_ENABLED = os.environ.get("RECOMMENDATIONS_QUEUE_ENABLED", "true").lower() in ("true", "1", "yes")
+RECOMMENDATIONS_BACKEND = os.environ.get("RECOMMENDATIONS_BACKEND", "thread").lower()
+if RECOMMENDATIONS_BACKEND not in ("thread", "celery"):
+    raise ValueError("RECOMMENDATIONS_BACKEND must be thread or celery")
+RECOMMENDATIONS_DEBOUNCE_SECONDS = 3
+RECOMMENDATIONS_MAX_AGE_SECONDS = 6 * 60 * 60
 CELERY_BEAT_SCHEDULE = {
     "sync-games-from-igdb-daily": {
         "task": "games.tasks.sync_games_from_igdb",
         "schedule": crontab(hour=2, minute=0),
     },
 }
+if RECOMMENDATIONS_BACKEND == "celery":
+    CELERY_BEAT_SCHEDULE["refresh-due-recommendations"] = {
+        "task": "games.tasks.schedule_due_recommendations", "schedule": 60.0,
+    }
 
 CORS_ALLOWED_ORIGINS = [
     "http://localhost:5173",

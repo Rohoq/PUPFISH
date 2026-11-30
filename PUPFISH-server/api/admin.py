@@ -1,5 +1,5 @@
 from django.contrib import admin
-from games.models import Game, GameEditionMerge, Genre, Theme
+from games.models import Game, GameEditionMerge, Genre, Theme, UserRecommendations
 from platforms.models import Platform
 from game_platform.models import GamePlatform
 from game_comment.models import GameComment
@@ -39,3 +39,15 @@ class GameEditionMergeAdmin(admin.ModelAdmin):
 
 
 # Register your models here.
+
+
+@admin.register(UserRecommendations)
+class UserRecommendationsAdmin(admin.ModelAdmin):
+    list_display = ("user", "generated_at", "revision", "generated_revision", "refresh_after")
+    readonly_fields = (
+        "user", "items", "personalized", "generated_at", "revision", "generated_revision",
+        "refresh_after", "queued_until", "lease_token", "lease_expires_at",
+    )
+
+    def has_add_permission(self, request):
+        return False

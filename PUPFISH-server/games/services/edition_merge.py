@@ -336,4 +336,6 @@ def deduplicate_game_editions(apply=False, batch_size=500, progress_callback=Non
                 "library_moved", "library_conflicts", "posts_moved", "comments_moved",
             )}
             summary.update(aliases=len(plan), canonical_created=created)
+            from .recommendation_cache import invalidate_all_recommendations
+            invalidate_all_recommendations()
     return {"apply": apply, "plan": plan, "summary": summary}

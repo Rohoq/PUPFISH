@@ -117,6 +117,175 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('pending generation is polled until the saved list is ready', (
+    tester,
+  ) async {
+    var calls = 0;
+    await showSection(tester, () async {
+      calls++;
+      if (calls == 1) {
+        return {
+          'status': 'pending',
+          'retry_after': 3,
+          'results': [],
+          'personalized': false,
+        };
+      }
+      return {
+        'status': 'ready',
+        'results': [recommendationGame()],
+        'personalized': true,
+      };
+    });
+    await tester.pump();
+    expect(find.text('Przygotowujemy Twoje propozycje'), findsOneWidget);
+    expect(find.text('Kolejne odkrycia przed Tobą'), findsNothing);
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle();
+    expect(find.text('Polecana przygoda'), findsOneWidget);
+    expect(find.text('Przygotowujemy Twoje propozycje'), findsNothing);
+    expect(calls, 2);
+  });
+
+  testWidgets(
+    'previous recommendations remain visible while the worker refreshes',
+    (tester) async {
+      var calls = 0;
+      final fresh = Completer<Map<String, dynamic>>();
+      await showSection(tester, () {
+        if (++calls == 1) {
+          return Future.value({
+            'status': 'refreshing',
+            'retry_after': 3,
+            'results': [recommendationGame()],
+            'personalized': true,
+          });
+        }
+        return fresh.future;
+      });
+      await tester.pump();
+      expect(find.text('Polecana przygoda'), findsOneWidget);
+      expect(find.textContaining('Odświeżamy propozycje.'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 3));
+      await tester.pump();
+      expect(find.text('Polecana przygoda'), findsOneWidget);
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+      fresh.complete({
+        'status': 'ready',
+        'results': [
+          {...recommendationGame(), 'name': 'Nowa propozycja'},
+        ],
+        'personalized': true,
+      });
+      await tester.pumpAndSettle();
+      expect(find.text('Nowa propozycja'), findsOneWidget);
+      expect(find.text('Polecana przygoda'), findsNothing);
+      expect(find.textContaining('Odświeżamy propozycje.'), findsNothing);
+    },
+  );
+
+  testWidgets('refresh errors retain the saved list and allow retry', (
+    tester,
+  ) async {
+    var calls = 0;
+    await showSection(tester, () async {
+      calls++;
+      if (calls == 2) throw Exception('offline');
+      return {
+        'status': calls == 1 ? 'refreshing' : 'ready',
+        'retry_after': 3,
+        'results': [recommendationGame()],
+        'personalized': true,
+      };
+    });
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle();
+    expect(find.text('Polecana przygoda'), findsOneWidget);
+    expect(find.text('Nie udało się odświeżyć propozycji.'), findsOneWidget);
+    await tester.tap(find.text('Spróbuj ponownie'));
+    await tester.pumpAndSettle();
+    expect(calls, 3);
+    expect(find.text('Nie udało się odświeżyć propozycji.'), findsNothing);
+  });
+
+  testWidgets('disposing pending recommendations cancels polling', (
+    tester,
+  ) async {
+    var calls = 0;
+    await showSection(tester, () async {
+      calls++;
+      return {'status': 'pending', 'retry_after': 3, 'results': []};
+    });
+    await tester.pump();
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 10));
+    expect(calls, 1);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a missing worker does not cause endless automatic requests', (
+    tester,
+  ) async {
+    var calls = 0;
+    await showSection(tester, () async {
+      calls++;
+      return {'status': 'pending', 'retry_after': 3, 'results': []};
+    });
+    for (var i = 0; i < 20; i++) {
+      await tester.pump(const Duration(seconds: 3));
+      await tester.pump();
+    }
+    await tester.pumpAndSettle();
+    expect(calls, 21);
+    expect(find.text('Sprawdź ponownie'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 30));
+    expect(calls, 21);
+  });
+
+  testWidgets('scrolling away and back retains the loaded recommendations', (
+    tester,
+  ) async {
+    var calls = 0;
+    final controller = ScrollController();
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: Scaffold(
+          body: CustomScrollView(
+            controller: controller,
+            slivers: [
+              SliverList.list(
+                children: [
+                  RecommendationsSection(
+                    loadRecommendations: () async {
+                      calls++;
+                      return {
+                        'status': 'ready',
+                        'results': [recommendationGame()],
+                        'personalized': true,
+                      };
+                    },
+                    onOpenGame: (_) {},
+                  ),
+                  const SizedBox(height: 5000),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    controller.jumpTo(3000);
+    await tester.pumpAndSettle();
+    controller.jumpTo(0);
+    await tester.pumpAndSettle();
+    expect(find.text('Polecana przygoda'), findsOneWidget);
+    expect(calls, 1);
+  });
+
   testWidgets(
     'recommendations expand in batches and collapse without refetching',
     (tester) async {

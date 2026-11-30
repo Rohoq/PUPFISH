@@ -37,6 +37,10 @@ class RegisterView(generics.CreateAPIView):
     permission_classes = [AllowAny]
     serializer_class = RegisterSerializer
 
+    @transaction.atomic
+    def perform_create(self, serializer):
+        serializer.save()
+
 
 class UserSearchView(generics.ListAPIView):
     permission_classes = [IsAuthenticated]
