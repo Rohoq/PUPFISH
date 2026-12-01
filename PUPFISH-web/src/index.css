@@ -58,6 +58,14 @@ a.btn-small { display: inline-block; text-decoration: none; }
 .rec-score { background: #d1fae5; color: #047857; padding: 2px 10px; border-radius: 999px; font-weight: 700; }
 .rec-score.none { background: #f3f4f6; color: #6b7280; font-weight: 600; }
 
+/* katalog gier i biblioteka (karty) */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 20px; }
+.card { background: #fff; border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 4px; }
+.card img, .cover-placeholder { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 8px; background: #e5e7eb; }
+.card select { padding: 6px 8px; border-radius: 8px; border: 1px solid #d1d5db; margin-top: 6px; }
+.card .btn-small { margin-top: 6px; }
+.card > :has(+ .btn-small) { margin-top: auto; }
+
 /* profil */
 .profile-card { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; background: #fff; border-radius: 16px; padding: 20px; margin: 16px 0 32px; }
 .avatar { font-size: 32px; width: 56px; height: 56px; display: grid; place-items: center; background: #ecfeff; border-radius: 50%; }
