@@ -32,11 +32,31 @@ a.btn-small { display: inline-block; text-decoration: none; }
 .list { display: flex; flex-direction: column; gap: 8px; }
 .row { display: flex; justify-content: space-between; align-items: center; background: #fff; padding: 16px; border-radius: 12px; }
 
-/* katalog gier i biblioteka (karty) */
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 20px; }
-.card { background: #fff; border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 4px; }
-.card img, .cover-placeholder { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 8px; background: #e5e7eb; }
-.card select { padding: 6px 8px; border-radius: 8px; border: 1px solid #d1d5db; margin-top: 6px; }
+.home-title { font-size: 40px; margin: 4px 0 8px; color: #0e7490; line-height: 1.1; }
+
+.hero { padding: 40px 32px; background-size: cover; background-position: center; position: relative; overflow: hidden; }
+.hero h2 { font-size: 34px; line-height: 1.15; margin: 16px 0 10px; max-width: 460px; }
+.hero p { margin: 0 0 12px; opacity: .9; }
+.hero .btn { margin-top: 12px; font-weight: 600; transition: transform .15s; }
+.hero .btn:hover { transform: translateY(-1px); }
+.hero-pill { display: inline-block; border: 1px solid rgba(255, 255, 255, .5); border-radius: 999px; padding: 4px 14px; font-size: 13px; }
+
+.section-title { margin: 32px 0 4px; }
+
+.rec-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; margin: 16px 0 24px; }
+
+.rec-card { display: flex; gap: 16px; align-items: stretch; background: #fff; border: 1px solid #e5e7eb; border-radius: 16px; padding: 14px; transition: border-color .15s, box-shadow .15s, transform .15s; }
+.rec-card:hover { border-color: #6ee7b7; box-shadow: 0 6px 18px rgba(14, 116, 144, .08); transform: translateY(-2px); }
+
+.rec-card img { width: 84px; height: 112px; object-fit: cover; border-radius: 10px; background: #e5e7eb; flex-shrink: 0; }
+
+.rec-body { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 0; }
+.rec-body strong { font-size: 17px; color: #0b3b4a; }
+.rec-body p { margin: 0; line-height: 1.4; }
+
+.rec-rating { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #e5e7eb; margin-top: auto; padding-top: 8px; font-size: 14px; }
+.rec-score { background: #d1fae5; color: #047857; padding: 2px 10px; border-radius: 999px; font-weight: 700; }
+.rec-score.none { background: #f3f4f6; color: #6b7280; font-weight: 600; }
 
 /* profil */
 .profile-card { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; background: #fff; border-radius: 16px; padding: 20px; margin: 16px 0 32px; }

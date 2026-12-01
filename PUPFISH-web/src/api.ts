@@ -286,3 +286,17 @@ export async function deleteComment(id: number) {
   if (res.status === 401) throw new Error('UNAUTHORIZED')
   if (!res.ok) throw new Error(await readError(res))
 }
+
+// rekomendacje gier
+export type Recommendation = Game & {
+  recommendation_reason: string
+  critic_rating: number | null
+}
+
+export async function fetchRecommendations(): Promise<Recommendation[]> {
+  const res = await authFetch('/api/recommendations/')
+  if (res.status === 401) throw new Error('UNAUTHORIZED')
+  if (!res.ok) throw new Error(await readError(res))
+  const data = await res.json()
+  return Array.isArray(data) ? data : data.results ?? []
+}
