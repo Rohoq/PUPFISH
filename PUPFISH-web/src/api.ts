@@ -222,3 +222,67 @@ export type Game = {
     const res = await authFetch(`/api/users/${id}/friendship/`, { method: 'DELETE' })
     if (!res.ok) throw new Error(await readError(res))
   }
+
+  // forum dyskusyjne
+export type ForumPost = {
+  id: number
+  title: string
+  content: string
+  game: number
+  game_name: string
+  username: string
+  created_at: string
+  can_delete: boolean
+  comments_count: number
+}
+
+export type PostComment = {
+  id: number
+  post: number
+  content: string
+  username: string
+  created_at: string
+  can_delete: boolean
+}
+
+export const fetchPosts = () => fetchAllAuth<ForumPost>('/api/posts/')
+
+export async function fetchPost(id: number): Promise<ForumPost> {
+  const res = await authFetch(`/api/posts/${id}/`)
+  if (res.status === 401) throw new Error('UNAUTHORIZED')
+  if (!res.ok) throw new Error(await readError(res))
+  return res.json()
+}
+
+export async function createPost(body: { title: string; content: string; game: number }): Promise<ForumPost> {
+  const res = await authFetch('/api/posts/', { method: 'POST', body: JSON.stringify(body) })
+  if (res.status === 401) throw new Error('UNAUTHORIZED')
+  if (!res.ok) throw new Error(await readError(res))
+  return res.json()
+}
+
+export async function deletePost(id: number) {
+  const res = await authFetch(`/api/posts/${id}/`, { method: 'DELETE' })
+  if (res.status === 401) throw new Error('UNAUTHORIZED')
+  if (!res.ok) throw new Error(await readError(res))
+}
+
+export const fetchComments = async (postId: number) =>
+  (await fetchAllAuth<PostComment>(`/api/post-comments/?post=${postId}`))
+    .filter((c) => c.post === postId)   // zabezpieczenie, gdyby widok nie filtrował
+
+export async function addComment(postId: number, content: string): Promise<PostComment> {
+  const res = await authFetch('/api/post-comments/', {
+    method: 'POST',
+    body: JSON.stringify({ post: postId, content }),
+  })
+  if (res.status === 401) throw new Error('UNAUTHORIZED')
+  if (!res.ok) throw new Error(await readError(res))
+  return res.json()
+}
+
+export async function deleteComment(id: number) {
+  const res = await authFetch(`/api/post-comments/${id}/`, { method: 'DELETE' })
+  if (res.status === 401) throw new Error('UNAUTHORIZED')
+  if (!res.ok) throw new Error(await readError(res))
+}

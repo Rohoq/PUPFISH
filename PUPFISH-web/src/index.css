@@ -44,3 +44,27 @@ a.btn-small { display: inline-block; text-decoration: none; }
 .profile-actions { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
 .profile-game { gap: 16px; }
 .profile-game img { width: 56px; height: 76px; object-fit: cover; border-radius: 8px; }
+
+/* forum */
+.forum-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 8px; }
+.forum-head h1 { margin: 4px 0; }
+
+.post-card { display: block; background: #fff; border: 1px solid #e5e7eb; border-radius: 16px; padding: 20px; transition: border-color .15s, box-shadow .15s; }
+.post-card:hover { border-color: #6ee7b7; box-shadow: 0 2px 10px rgba(0, 0, 0, .05); }
+.post-card h2 { font-size: 18px; margin: 12px 0 6px; }
+
+.post-meta { display: flex; gap: 10px; align-items: center; }
+.post-user { background: #ecfeff; color: #0e7490; font-weight: 600; padding: 4px 12px; border-radius: 10px; font-size: 14px; }
+
+.post-excerpt { color: #6b7280; margin: 0 0 12px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.post-link { color: #0e7490; font-weight: 600; font-size: 14px; }
+.post-content { white-space: pre-wrap; line-height: 1.5; }
+
+.post-form { display: grid; gap: 12px; margin-top: 16px; }
+.post-form .btn-small { justify-self: start; }
+.field { width: 100%; box-sizing: border-box; padding: 12px 16px; border: 1px solid #d1d5db; border-radius: 12px; font: inherit; font-size: 16px; background: #fff; }
+.field:focus { outline: 2px solid #6ee7b7; border-color: transparent; }
+textarea.field { resize: vertical; }
+
+.comment { align-items: flex-start; gap: 12px; }
+.comment p { margin: 4px 0 0; }

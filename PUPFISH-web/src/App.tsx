@@ -5,6 +5,9 @@ import Discover from './pages/Discover'
 import Library from './pages/Library'
 import Profile from './pages/Profile'
 import Friends from './pages/Friends'
+import Forum from './pages/Forum'
+import PostDetail from './pages/PostDetail'
+import NewPost from './pages/NewPost'
 import Login from './pages/Login'
 import Register from './pages/Register'
 
@@ -14,6 +17,9 @@ export default function App() {
       <Route element={<Layout />}>
         <Route path="/" element={<Home />} />
         <Route path="/odkrywaj" element={<Discover />} />
+        <Route path="/dyskusje" element={<Forum />} />
+        <Route path="/dyskusje/nowy" element={<NewPost />} />
+        <Route path="/dyskusje/:id" element={<PostDetail />} />
         <Route path="/biblioteka" element={<Library />} />
         <Route path="/profil" element={<Profile />} />
         <Route path="/znajomi" element={<Friends />} />
