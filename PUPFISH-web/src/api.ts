@@ -143,3 +143,82 @@ export type Game = {
     const res = await authFetch(`/api/library/${id}/`, { method: 'DELETE' })
     if (!res.ok) throw new Error(await readError(res))
   }
+
+  export type Profile = {
+    id: number
+    username: string
+    date_joined: string
+    library_count: number
+    friends_count: number
+    is_self: boolean
+    friendship: null | { status: 'pending' | 'accepted'; direction: 'incoming' | 'outgoing' }
+  }
+  
+  export type UserSummary = { id: number; username: string }
+  
+  export type Friendship = {
+    user: UserSummary
+    status: 'pending' | 'accepted'
+    direction: 'incoming' | 'outgoing'
+    created_at: string
+  }
+  
+  async function fetchAllAuth<T>(url: string): Promise<T[]> {
+    const all: T[] = []
+    const sep = url.includes('?') ? '&' : '?'
+    for (let page = 1; ; page++) {
+      const res = await authFetch(`${url}${sep}page=${page}`)
+      if (res.status === 401) throw new Error('UNAUTHORIZED')
+      if (!res.ok) throw new Error(await readError(res))
+      const data: Paged<T> = await res.json()
+      all.push(...data.results)
+      if (!data.next) return all
+    }
+  }
+  
+  export async function fetchMe(): Promise<Profile> {
+    const res = await authFetch('/api/users/me/')
+    if (res.status === 401) throw new Error('UNAUTHORIZED')
+    if (!res.ok) throw new Error(await readError(res))
+    return res.json()
+  }
+  
+  export async function renameMe(username: string): Promise<Profile> {
+    const res = await authFetch('/api/users/me/', {
+      method: 'PATCH',
+      body: JSON.stringify({ username }),
+    })
+    if (!res.ok) throw new Error(await readError(res))
+    return res.json()
+  }
+  
+  export const fetchFriends = (status: 'accepted' | 'pending', direction?: 'incoming' | 'outgoing') =>
+    fetchAllAuth<Friendship>(
+      `/api/users/friends/?status=${status}${direction ? `&direction=${direction}` : ''}`,
+    )
+  
+  export async function searchUsers(q: string): Promise<UserSummary[]> {
+    const res = await authFetch(`/api/users/?search=${encodeURIComponent(q)}`)
+    if (res.status === 401) throw new Error('UNAUTHORIZED')
+    if (!res.ok) throw new Error(await readError(res))
+    const data: Paged<UserSummary> = await res.json()
+    return data.results
+  }
+  
+  export async function sendFriendRequest(id: number) {
+    const res = await authFetch(`/api/users/${id}/friendship/`, { method: 'POST' })
+    if (!res.ok) throw new Error(await readError(res))
+  }
+  
+  export async function acceptFriend(id: number) {
+    const res = await authFetch(`/api/users/${id}/friendship/`, {
+      method: 'PATCH',
+      body: JSON.stringify({ action: 'accept' }),
+    })
+    if (!res.ok) throw new Error(await readError(res))
+  }
+  
+  export async function removeFriend(id: number) {
+    const res = await authFetch(`/api/users/${id}/friendship/`, { method: 'DELETE' })
+    if (!res.ok) throw new Error(await readError(res))
+  }

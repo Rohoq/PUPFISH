@@ -11,7 +11,7 @@ export default function Home() {
 
   return (
     <main className="container">
-      <h1 className="logo">🐟 pupfish</h1>
+      <h1 className="topnav-logo"><img src="/logo.png" className="logo-img" alt="" />PUPFISH</h1>
       <h2>Twoja kolekcja, twoje zasady.</h2>
       <p className="muted">Odkrywaj gry i miej wszystkie ulubione tytuły w jednym miejscu.</p>
 
