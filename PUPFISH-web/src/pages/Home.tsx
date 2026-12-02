@@ -1,38 +1,88 @@
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { isLoggedIn, logout } from '../api'
-
-const items = [
-  { to: '/odkrywaj', title: 'Katalog gier', desc: 'Wyszukaj kolejny ulubiony tytuł' },
-  { to: '/biblioteka', title: 'Moja biblioteka', desc: 'Wszystkie dodane przez Ciebie gry' },
-]
+import { fetchRecommendations, isLoggedIn, logout, thumb, type Recommendation } from '../api'
 
 export default function Home() {
   const logged = isLoggedIn()
+  const [recs, setRecs] = useState<Recommendation[]>([])
+  const [loading, setLoading] = useState(logged)
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    if (!logged) return
+    fetchRecommendations()
+      .then(setRecs)
+      .catch((e) => {
+        if (e.message !== 'UNAUTHORIZED') setError(e.message)
+      })
+      .finally(() => setLoading(false))
+  }, [logged])
+
+  const hero = recs[0]
 
   return (
     <main className="container">
-      <h1 className="logo">🐟 pupfish</h1>
-      <h2>Twoja kolekcja, twoje zasady.</h2>
-      <p className="muted">Odkrywaj gry i miej wszystkie ulubione tytuły w jednym miejscu.</p>
+      <p className="muted">Cześć! Dobrze Cię widzieć.</p>
+      <h1 className="home-title">Dobrze trafiłeś.</h1>
+      <p className="muted">Małe odkrycia. Wielkie przygody. Twój świat gier.</p>
 
-      <section className="banner">
-        <h3>Czas na nową przygodę?</h3>
-        <p>Znajdź coś dla siebie w katalogu gier.</p>
-        <Link to="/odkrywaj" className="btn">Odkrywaj gry</Link>
+      <section
+        className="banner hero"
+        style={
+          hero?.cover_url
+            ? {
+                backgroundImage: `linear-gradient(90deg, rgba(5,60,70,.92) 40%, rgba(5,60,70,.55)), url(${hero.cover_url})`,
+              }
+            : undefined
+        }
+      >
+        <span className="hero-pill">Pora na nową przygodę</span>
+        <h2>Daj się porwać nowej przygodzie.</h2>
+        <p>
+          {hero
+            ? `Odkryj świat gry ${hero.name}.`
+            : 'Znajdź coś dla siebie w katalogu gier.'}
+        </p>
+        <Link to="/odkrywaj" className="btn">→ Poznaj grę</Link>
       </section>
 
-      <h3>Twoje miejsce</h3>
-      <div className="list">
-        {items.map((i) => (
-          <Link key={i.to} to={i.to} className="row">
-            <div>
-              <strong>{i.title}</strong>
-              <div className="muted">{i.desc}</div>
-            </div>
-            <span>›</span>
-          </Link>
-        ))}
-      </div>
+      {logged ? (
+        <>
+          <h2>Dla Ciebie</h2>
+          <p className="muted">Propozycje na podstawie Twojej biblioteki i ocen znajomych.</p>
+
+          {error && <p className="error">{error}</p>}
+          {loading && <p className="muted">Ładowanie…</p>}
+          {!loading && recs.length === 0 && !error && (
+            <p className="muted">
+              Dodaj kilka gier do biblioteki, a podpowiemy, w co zagrać dalej.{' '}
+              <Link to="/odkrywaj"><u>Przeglądaj katalog</u></Link>
+            </p>
+          )}
+
+          <div className="rec-grid">
+            {recs.slice(0, 6).map((r) => (
+              <article key={r.id} className="rec-card">
+                <img src={thumb(r.id, r.cover_url)} alt={r.name} loading="lazy" />
+                <div className="rec-body">
+                  <strong>{r.name}</strong>
+                  <p className="muted">{r.recommendation_reason}</p>
+                  <div className="rec-rating">
+                    <span className="muted">Krytycy IGDB</span>
+                    <strong>
+                      {r.critic_rating ? `${Math.round(r.critic_rating)}/100` : 'Brak ocen'}
+                    </strong>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        </>
+      ) : (
+        <p className="muted">
+          Zaloguj się, aby zobaczyć propozycje dopasowane do Twojej biblioteki.
+        </p>
+      )}
 
       <p className="muted" style={{ marginTop: 24 }}>
         {logged ? (
