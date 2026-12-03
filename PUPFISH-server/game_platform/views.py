@@ -18,4 +18,4 @@ class GamePlatformViewSet(viewsets.ReadOnlyModelViewSet):
             except (ValueError, TypeError):
                 return qs.none()
             qs = qs.filter(game_id=game_id)
-        return qs
+        return qs.order_by("id")

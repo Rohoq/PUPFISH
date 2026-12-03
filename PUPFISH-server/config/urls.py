@@ -18,7 +18,8 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path, include
 from rest_framework.routers import DefaultRouter
-from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
+from rest_framework_simplejwt.views import TokenRefreshView
+from user.login import LoginView
 
 from user.views import RegisterView
 from games.views import GameDetailView, GameListView, GameNewsView, GameThumbnailView, RecommendationsView
@@ -43,7 +44,7 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     # Auth & JWT
     path("api/register/", RegisterView.as_view(), name="register"),
-    path("api/login/", TokenObtainPairView.as_view(), name="token_obtain_pair"),
+    path("api/login/", LoginView.as_view(), name="token_obtain_pair"),
     path("api/token/refresh/", TokenRefreshView.as_view(), name="token_refresh"),
     # Games (ListAPIView & Thumbnail)
     path("api/games/", GameListView.as_view(), name="game-list"),

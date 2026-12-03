@@ -5,6 +5,6 @@ from .serializers import PlatformSerializer
 
 
 class PlatformViewSet(viewsets.ReadOnlyModelViewSet):
-    queryset = Platform.objects.all()
+    queryset = Platform.objects.all().order_by("id")
     serializer_class = PlatformSerializer
     permission_classes = [AllowAny]

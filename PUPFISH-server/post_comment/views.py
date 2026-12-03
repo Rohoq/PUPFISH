@@ -13,7 +13,7 @@ class PostCommentViewSet(viewsets.ModelViewSet):
         post_id = self.request.query_params.get("post")
         if post_id:
             qs = qs.filter(post_id=post_id)
-        return qs
+        return qs.order_by("created_at", "id")
 
     def perform_create(self, serializer):
         serializer.save(user=self.request.user)

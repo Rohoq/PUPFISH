@@ -1,4 +1,6 @@
 import requests
+import hashlib
+from django.core.cache import cache
 from django.http import HttpResponse, HttpResponseRedirect
 from django.shortcuts import get_object_or_404
 from rest_framework import filters, generics, status
@@ -96,7 +98,11 @@ class GameNewsView(APIView):
             )
 
         try:
-            news = fetch_game_news(game.steam_app_id, count=count)
+            news = cache.get_or_set(
+                f"steam-news:{game.steam_app_id}:{count}",
+                lambda: fetch_game_news(game.steam_app_id, count=count),
+                timeout=300,
+            )
         except (requests.RequestException, ValueError):
             return Response(
                 {"detail": "Nie udało się pobrać newsów ze Steam."},
@@ -148,7 +154,14 @@ class GameThumbnailView(APIView):
 
         # 2. Jeśli brakuje miniatury lub steam_app_id, pobierz metadane z IGDB API
         if not cover_url or (game and not game.steam_app_id):
-            metadata = fetch_game_metadata_from_igdb(game_name, size=size)
+            metadata_key = "igdb-metadata:" + hashlib.sha256(
+                f"{game_name.casefold()}\0{size}".encode()
+            ).hexdigest()
+            metadata = cache.get(metadata_key)
+            if metadata is None:
+                metadata = fetch_game_metadata_from_igdb(game_name, size=size)
+                found = metadata.get("cover_url") or metadata.get("steam_app_id")
+                cache.set(metadata_key, metadata, timeout=3600 if found else 300)
             if not cover_url and metadata.get("cover_url"):
                 cover_url = metadata["cover_url"]
 
@@ -184,10 +197,20 @@ class GameThumbnailView(APIView):
             return HttpResponseRedirect(cover_url)
 
         # 5. Domyślnie: bezpośrednie serwowanie zawartości pliku obrazka (stream/proxy)
+        image_key = "cover-image:" + hashlib.sha256(cover_url.encode()).hexdigest()
+        cached_image = cache.get(image_key)
+        if cached_image is not None:
+            content, content_type = cached_image
+            response = HttpResponse(content, content_type=content_type)
+            response["Cache-Control"] = "public, max-age=86400"
+            return response
         try:
             img_res = requests.get(cover_url, timeout=10)
             if img_res.status_code == 200:
                 content_type = img_res.headers.get("Content-Type", "image/jpeg")
+                # Bound memory use for unusually large upstream files.
+                if len(img_res.content) <= 512 * 1024:
+                    cache.set(image_key, (img_res.content, content_type), timeout=86400)
                 response = HttpResponse(img_res.content, content_type=content_type)
                 response["Cache-Control"] = "public, max-age=86400"
                 return response

@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import '../config/api_config.dart';
 import 'auth_service.dart';
+import 'paginated_list.dart';
 
 class GameService {
   Future<Map<String, dynamic>> getRecommendations() async {
@@ -251,17 +252,7 @@ class GameService {
       '$baseUrl/game-comments/',
     ).replace(queryParameters: {'game': gameId.toString()});
 
-    final res = await _authenticatedGet(uri);
-
-    if (res.statusCode == 200) {
-      final data = jsonDecode(res.body);
-      if (data is Map<String, dynamic> && data.containsKey('results')) {
-        return data['results'];
-      }
-      return data is List ? data : [];
-    }
-
-    throw Exception('Błąd pobierania komentarzy: ${res.statusCode}');
+    return fetchPaginatedList(uri, _authenticatedGet);
   }
 
   Future<void> addGameComment({
@@ -296,16 +287,6 @@ class GameService {
     final uri = Uri.parse(
       '$baseUrl/game-platforms/',
     ).replace(queryParameters: {if (gameId != null) 'game': gameId.toString()});
-    final res = await http.get(uri);
-
-    if (res.statusCode == 200) {
-      final data = jsonDecode(res.body);
-      if (data is Map<String, dynamic> && data.containsKey('results')) {
-        return data['results'];
-      }
-      return data is List ? data : [];
-    }
-
-    throw Exception('Błąd pobierania platform gry: ${res.statusCode}');
+    return fetchPaginatedList(uri, http.get);
   }
 }

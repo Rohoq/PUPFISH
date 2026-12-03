@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import '../config/api_config.dart';
 import 'auth_service.dart';
+import 'paginated_list.dart';
 
 class PostService {
   final AuthService _authService = AuthService();
@@ -111,14 +112,11 @@ class PostService {
     required String content,
     required int gameId,
   }) async {
-    final res = await _authenticatedPost(
-      Uri.parse('$baseUrl/posts/'),
-      {
-        'title': title,
-        'content': content,
-        'game': gameId,
-      },
-    );
+    final res = await _authenticatedPost(Uri.parse('$baseUrl/posts/'), {
+      'title': title,
+      'content': content,
+      'game': gameId,
+    });
 
     if (res.statusCode != 201) {
       throw Exception('Błąd tworzenia posta: ${res.statusCode} ${res.body}');
@@ -138,34 +136,21 @@ class PostService {
   // --- KOMENTARZE DO POSTÓW ---
 
   Future<List<dynamic>> getPostComments(int postId) async {
-    final uri = Uri.parse('$baseUrl/post-comments/').replace(
-      queryParameters: {'post': postId.toString()},
-    );
+    final uri = Uri.parse(
+      '$baseUrl/post-comments/',
+    ).replace(queryParameters: {'post': postId.toString()});
 
-    final res = await _authenticatedGet(uri);
-
-    if (res.statusCode == 200) {
-      final data = jsonDecode(res.body);
-      if (data is Map<String, dynamic> && data.containsKey('results')) {
-        return data['results'];
-      }
-      return data is List ? data : [];
-    }
-
-    throw Exception('Błąd pobierania komentarzy do posta: ${res.statusCode}');
+    return fetchPaginatedList(uri, _authenticatedGet);
   }
 
   Future<void> addPostComment({
     required int postId,
     required String comment,
   }) async {
-    final res = await _authenticatedPost(
-      Uri.parse('$baseUrl/post-comments/'),
-      {
-        'post': postId,
-        'comment': comment,
-      },
-    );
+    final res = await _authenticatedPost(Uri.parse('$baseUrl/post-comments/'), {
+      'post': postId,
+      'comment': comment,
+    });
 
     if (res.statusCode != 201) {
       throw Exception(

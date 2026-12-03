@@ -18,7 +18,7 @@ class GameCommentViewSet(viewsets.ModelViewSet):
             except (ValueError, TypeError):
                 return qs.none()
             qs = qs.filter(game_id=game_id)
-        return qs
+        return qs.order_by("created_at", "id")
 
     def perform_create(self, serializer):
         serializer.save(user=self.request.user)

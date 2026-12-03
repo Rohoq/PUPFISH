@@ -1,5 +1,44 @@
 # Backend
 
+## Login protection and public-data cache
+
+`SECRET_KEY` is required in the environment (or local `.env`). Startup rejects
+missing keys, keys shorter than 50 characters, repetitive keys and Django's
+`django-insecure-` development prefix. Keep the existing strong production key;
+changing it invalidates existing signed tokens. Generate a new random key when
+setting up a new environment; never commit it.
+
+Apply migrations before starting the API:
+
+```shell
+python manage.py migrate
+```
+
+`POST /api/login/` allows three failed password checks in a five-minute window
+per username and client address observed by Django. The third failure starts a
+five-minute cooldown and returns HTTP 429 with `Retry-After` (seconds). Attempts
+during cooldown do not extend it. Successful login clears the failure count;
+malformed requests do not count as password failures. Unknown accounts have the
+same behavior. Counters live in the database, so API restarts do not reset them.
+The mobile app displays the wait time. This protects the API login endpoint;
+it does not configure Django admin login. Client identity deliberately ignores
+untrusted `X-Forwarded-For`: behind a proxy the bucket uses the address Django
+actually observes, which may be shared by multiple clients.
+
+Public Steam news is cached for five minutes per Steam ID and requested count.
+IGDB thumbnail metadata is cached for one hour per game name and size; empty
+results are retried after five minutes. Successful thumbnail image responses up
+to 512 KiB are cached for one day, keyed by their source URL. Failed news/image
+requests are not cached. JSON and redirect thumbnail variants remain available.
+The default cache holds at most 64 entries in the API process, needs no Redis,
+and is cleared on restart. This matches the single Gunicorn worker in
+`render.yaml`; multiple processes would each have their own cache.
+
+Mobile platform lists and game/post comments automatically fetch successive
+API pages, preserving filters. A failure on any page is reported rather than
+displaying an incomplete list as if it were complete. List querysets use stable
+ordering. The library keeps its separate incremental pagination.
+
 ## Main games and special editions
 
 The catalog, search, top-ten ranking and recommendations contain main game

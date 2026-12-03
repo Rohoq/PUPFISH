@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import '../config/api_config.dart';
 import 'auth_service.dart';
+import 'paginated_list.dart';
 
 class PlatformService {
   final AuthService _authService = AuthService();
@@ -90,33 +91,16 @@ class PlatformService {
   // --- SŁOWNIK PLATFORM (publiczny) ---
 
   Future<List<dynamic>> getPlatforms() async {
-    final res = await http.get(Uri.parse('$baseUrl/platforms/'));
-
-    if (res.statusCode == 200) {
-      final data = jsonDecode(res.body);
-      if (data is Map<String, dynamic> && data.containsKey('results')) {
-        return data['results'];
-      }
-      return data is List ? data : [];
-    }
-
-    throw Exception('Błąd pobierania platform: ${res.statusCode}');
+    return fetchPaginatedList(Uri.parse('$baseUrl/platforms/'), http.get);
   }
 
   // --- PLATFORMY UŻYTKOWNIKA ---
 
   Future<List<dynamic>> getUserPlatforms() async {
-    final res = await _authenticatedGet(Uri.parse('$baseUrl/user-platforms/'));
-
-    if (res.statusCode == 200) {
-      final data = jsonDecode(res.body);
-      if (data is Map<String, dynamic> && data.containsKey('results')) {
-        return data['results'];
-      }
-      return data is List ? data : [];
-    }
-
-    throw Exception('Błąd pobierania platform użytkownika: ${res.statusCode}');
+    return fetchPaginatedList(
+      Uri.parse('$baseUrl/user-platforms/'),
+      _authenticatedGet,
+    );
   }
 
   Future<void> addUserPlatform(int platformId) async {

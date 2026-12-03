@@ -34,6 +34,10 @@ class AuthService {
       headers: {'Content-Type': 'application/json'},
       body: jsonEncode({'username': username, 'password': password}),
     );
+    if (res.statusCode == 429) {
+      final seconds = int.tryParse(res.headers['retry-after'] ?? '') ?? 300;
+      throw LoginCooldownException(seconds);
+    }
     if (res.statusCode == 200) {
       final data = jsonDecode(res.body);
       final prefs = await SharedPreferences.getInstance();
@@ -93,4 +97,13 @@ class AuthService {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('username', username);
   }
+}
+
+class LoginCooldownException implements Exception {
+  const LoginCooldownException(this.seconds);
+  final int seconds;
+
+  @override
+  String toString() =>
+      'Zbyt wiele błędnych prób. Spróbuj ponownie za $seconds s.';
 }

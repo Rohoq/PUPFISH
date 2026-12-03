@@ -17,7 +17,7 @@ class UserPlatformViewSet(viewsets.ModelViewSet):
     def get_queryset(self):
         return UserPlatform.objects.filter(user=self.request.user).select_related(
             "platform"
-        )
+        ).order_by("id")
 
     @transaction.atomic
     def perform_create(self, serializer):
