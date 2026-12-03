@@ -1,3 +1,4 @@
+import '../services/api_error.dart';
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 import '../widgets/scrolling_page.dart';
@@ -44,7 +45,7 @@ class _PlatformsScreenState extends State<PlatformsScreen> {
       setState(() => _loading = false);
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text('Błąd: $e')));
+      ).showSnackBar(SnackBar(content: Text(apiErrorMessage(e))));
     }
   }
 
@@ -71,7 +72,7 @@ class _PlatformsScreenState extends State<PlatformsScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text('Błąd dodawania: $e')));
+      ).showSnackBar(SnackBar(content: Text(apiErrorMessage(e))));
     } finally {
       if (mounted) setState(() => _processingIds.remove(platformId));
     }
@@ -116,7 +117,7 @@ class _PlatformsScreenState extends State<PlatformsScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text('Błąd usuwania: $e')));
+      ).showSnackBar(SnackBar(content: Text(apiErrorMessage(e))));
     } finally {
       if (mounted) setState(() => _processingIds.remove(entryId));
     }

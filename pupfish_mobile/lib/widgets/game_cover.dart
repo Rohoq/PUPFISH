@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import '../theme/app_theme.dart';
 import '../config/api_config.dart';
 
@@ -33,10 +34,11 @@ class GameCover extends StatelessWidget {
         height: height,
         child: imageUrl == null || imageUrl.isEmpty
             ? const _CoverPlaceholder()
-            : Image.network(
-                imageUrl,
+            : CachedNetworkImage(
+                imageUrl: imageUrl,
                 fit: BoxFit.cover,
-                errorBuilder: (_, _, _) => const _CoverPlaceholder(),
+                placeholder: (_, _) => const _CoverPlaceholder(),
+                errorWidget: (_, _, _) => const _CoverPlaceholder(),
               ),
       ),
     );

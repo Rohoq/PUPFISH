@@ -1,14 +1,20 @@
-import 'dart:convert';
-import 'package:http/http.dart' as http;
 import '../config/api_config.dart';
 import 'auth_service.dart';
+import 'api_client.dart';
+import 'api_error.dart' as api;
 
 class UserService {
-  UserService({http.Client? client, AuthService? authService})
-    : _client = client ?? http.Client(),
+  UserService({ApiClient? client, AuthService? authService})
+    : _client =
+          client ??
+          (authService == null
+              ? ApiClient.instance
+              : ApiClient(
+                  accessToken: authService.getToken,
+                  refreshToken: authService.refreshToken,
+                )),
       _auth = authService ?? AuthService();
-
-  final http.Client _client;
+  final ApiClient _client;
   final AuthService _auth;
 
   Future<dynamic> _request(
@@ -17,40 +23,26 @@ class UserService {
     Map<String, String>? query,
     Map<String, dynamic>? body,
   }) async {
-    final uri = Uri.parse(
-      '${ApiConfig.baseUrl}/users/$path',
-    ).replace(queryParameters: query);
-    Future<http.Response> send(String? token) async {
-      final request = http.Request(method, uri)
-        ..headers.addAll({
-          'Content-Type': 'application/json',
-          if (token != null) 'Authorization': 'Bearer $token',
-        });
-      if (body != null) request.body = jsonEncode(body);
-      return http.Response.fromStream(await _client.send(request));
-    }
-
-    var response = await send(await _auth.getToken());
-    if (response.statusCode == 401) {
-      final token = await _auth.refreshToken();
-      if (token != null) response = await send(token);
-    }
-    if (response.statusCode >= 200 && response.statusCode < 300) {
-      return response.body.isEmpty
-          ? null
-          : jsonDecode(utf8.decode(response.bodyBytes));
-    }
-    var message = response.statusCode == 404
-        ? 'Nie znaleziono użytkownika lub zaproszenia.'
-        : 'Nie udało się wykonać operacji. Spróbuj ponownie.';
     try {
-      final data = jsonDecode(utf8.decode(response.bodyBytes));
-      if (data is Map && data.isNotEmpty) {
-        final error = data['detail'] ?? data.values.first;
-        message = error is List ? error.join(' ') : error.toString();
-      }
-    } catch (_) {}
-    throw UserServiceException(message);
+      return await _client.data(
+        method,
+        Uri.parse(
+          '${ApiConfig.baseUrl}/users/$path',
+        ).replace(queryParameters: query),
+        body: body,
+        expectedStatus: method == 'DELETE'
+            ? 204
+            : method == 'POST'
+            ? 201
+            : 200,
+      );
+    } on api.ApiException catch (error) {
+      throw UserServiceException(
+        error.statusCode == 404
+            ? 'Nie znaleziono użytkownika lub zaproszenia.'
+            : error.message,
+      );
+    }
   }
 
   Future<Map<String, dynamic>> getProfile({int? userId}) async =>
@@ -106,9 +98,6 @@ class UserService {
   }
 }
 
-class UserServiceException implements Exception {
-  const UserServiceException(this.message);
-  final String message;
-  @override
-  String toString() => message;
+class UserServiceException extends api.ApiException {
+  const UserServiceException(super.message);
 }

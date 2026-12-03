@@ -14,16 +14,24 @@ Apply migrations before starting the API:
 python manage.py migrate
 ```
 
-`POST /api/login/` allows three failed password checks in a five-minute window
-per username and client address observed by Django. The third failure starts a
+`django-axes` protects both JWT login and Django admin. It allows three failed
+password checks per username and client address observed by Django. The third failure starts a
 five-minute cooldown and returns HTTP 429 with `Retry-After` (seconds). Attempts
 during cooldown do not extend it. Successful login clears the failure count;
 malformed requests do not count as password failures. Unknown accounts have the
 same behavior. Counters live in the database, so API restarts do not reset them.
-The mobile app displays the wait time. This protects the API login endpoint;
-it does not configure Django admin login. Client identity deliberately ignores
+The mobile app displays the wait time. JWT issuance explicitly notifies Axes of
+successful authentication, without creating a Django session. Login names use
+the same whitespace normalization for authentication and lockout tracking;
+password whitespace is preserved. Client identity deliberately ignores
 untrusted `X-Forwarded-For`: behind a proxy the bucket uses the address Django
 actually observes, which may be shared by multiple clients.
+
+Install the updated requirements and apply migrations before deploying. Axes
+uses its own database tables; the old `LoginAttempt` model is retired. Its old
+table is deliberately retained for rolling deployments and rollback; new code
+never reads or writes its counters. Existing legacy cooldowns are not transferred
+because that table contains only irreversible account/address hashes.
 
 Public Steam news is cached for five minutes per Steam ID and requested count.
 IGDB thumbnail metadata is cached for one hour per game name and size; empty
@@ -34,10 +42,23 @@ The default cache holds at most 64 entries in the API process, needs no Redis,
 and is cleared on restart. This matches the single Gunicorn worker in
 `render.yaml`; multiple processes would each have their own cache.
 
-Mobile platform lists and game/post comments automatically fetch successive
-API pages, preserving filters. A failure on any page is reported rather than
-displaying an incomplete list as if it were complete. List querysets use stable
-ordering. The library keeps its separate incremental pagination.
+Mobile platform lookup lists collect successive API pages, preserving filters.
+Game/post comments instead use `infinite_scroll_pagination`: the first page is
+shown immediately, later pages load on scroll, and a failed page can be retried
+without losing earlier comments. Requests are cancelled on refresh/disposal.
+List querysets use stable ordering. The library keeps its incremental pagination.
+
+Mobile API traffic uses one Dio client with timeouts and an authentication
+interceptor. Simultaneous 401 responses share one token refresh; original method,
+filters and mutation body are preserved on the one permitted retry. Login and
+refresh calls do not recursively refresh. Public requests send no token. A logout
+or newer login wins over an older in-flight refresh.
+
+Token pairs are saved as one `flutter_secure_storage` value. Legacy access/refresh
+preferences are removed only after the secure write succeeds. Username and theme
+preferences remain ordinary preferences. Logout clears secure and legacy tokens.
+Android backup is disabled to avoid restoring encrypted data without its key.
+Game covers use `cached_network_image` with the existing placeholder/fallback URL.
 
 ## Main games and special editions
 

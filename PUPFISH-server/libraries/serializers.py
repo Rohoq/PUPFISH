@@ -20,7 +20,10 @@ class LibrariesSerializer(serializers.ModelSerializer):
             if self.instance is not None:
                 existing = existing.exclude(pk=self.instance.pk)
             if existing.exists():
-                raise serializers.ValidationError({"game": "Ta gra jest już w Twojej bibliotece."})
+                raise serializers.ValidationError(
+                    {"game": "Ta gra jest już w Twojej bibliotece."},
+                    code="already_in_library",
+                )
         return attrs
 
     game_name = serializers.CharField(source="game.name", read_only=True)

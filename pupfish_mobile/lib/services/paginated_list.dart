@@ -1,28 +1,23 @@
-import 'dart:convert';
-import 'package:http/http.dart' as http;
+import 'api_client.dart';
 
-/// Follow API pages while keeping requests on the original endpoint and filters.
+/// Small lookup lists (platforms) are collected; comments use lazy UI pagination.
 Future<List<dynamic>> fetchPaginatedList(
   Uri endpoint,
-  Future<http.Response> Function(Uri) get,
-) async {
+  ApiClient client, {
+  bool authenticated = true,
+}) async {
   final results = <dynamic>[];
   for (var page = 1; ; page++) {
-    final response = await get(
+    final data = await client.data(
+      'GET',
       endpoint.replace(
         queryParameters: {...endpoint.queryParameters, 'page': '$page'},
       ),
+      authenticated: authenticated,
     );
-    if (response.statusCode != 200) {
-      throw Exception('Błąd pobierania listy: ${response.statusCode}');
-    }
-    final data = jsonDecode(utf8.decode(response.bodyBytes));
-    if (data is List) {
-      results.addAll(data);
-      return results;
-    }
-    if (data is! Map<String, dynamic> || data['results'] is! List) {
-      throw const FormatException('Nieprawidłowa odpowiedź listy API.');
+    if (data is List) return [...results, ...data];
+    if (data is! Map || data['results'] is! List) {
+      throw const FormatException('Invalid paginated response');
     }
     results.addAll(data['results'] as List);
     if (data['next'] == null) return results;

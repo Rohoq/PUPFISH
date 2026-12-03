@@ -1,7 +1,8 @@
-import 'dart:convert';
-import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import '../config/api_config.dart';
+import 'api_client.dart';
+import 'api_error.dart';
+import 'token_store.dart';
 
 class AuthService {
   String get baseUrl => ApiConfig.baseUrl;
@@ -11,99 +12,65 @@ class AuthService {
     String email,
     String password,
   ) async {
-    final res = await http.post(
-      Uri.parse('$baseUrl/register/'),
-      headers: {'Content-Type': 'application/json'},
-      body: jsonEncode({
-        'username': username,
-        'email': email,
-        'password': password,
-      }),
-    );
-    if (res.statusCode == 201) {
-      return (jsonDecode(utf8.decode(res.bodyBytes))
-              as Map<String, dynamic>)['username']
-          as String;
-    }
-    return null;
+    final data =
+        await ApiClient.instance.data(
+              'POST',
+              Uri.parse('$baseUrl/register/'),
+              body: {
+                'username': username,
+                'email': email,
+                'password': password,
+              },
+              authenticated: false,
+              expectedStatus: 201,
+            )
+            as Map<String, dynamic>;
+    return data['username'] as String;
   }
 
   Future<bool> login(String username, String password) async {
-    final res = await http.post(
+    final response = await ApiClient.instance.request(
+      'POST',
       Uri.parse('$baseUrl/login/'),
-      headers: {'Content-Type': 'application/json'},
-      body: jsonEncode({'username': username, 'password': password}),
+      data: {'username': username, 'password': password},
+      authenticated: false,
     );
-    if (res.statusCode == 429) {
-      final seconds = int.tryParse(res.headers['retry-after'] ?? '') ?? 300;
-      throw LoginCooldownException(seconds);
-    }
-    if (res.statusCode == 200) {
-      final data = jsonDecode(res.body);
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setString('access', data['access']);
-      await prefs.setString('refresh', data['refresh']);
-      await prefs.setString('username', username);
-      return true;
-    }
-    return false;
-  }
-
-  Future<String?> refreshToken() async {
-    final prefs = await SharedPreferences.getInstance();
-    final refresh = prefs.getString('refresh');
-    if (refresh == null) return null;
-
-    try {
-      final res = await http.post(
-        Uri.parse('$baseUrl/token/refresh/'),
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({'refresh': refresh}),
+    if (response.statusCode == 401) return false;
+    if (response.statusCode == 429) {
+      throw LoginCooldownException(
+        int.tryParse(response.headers.value('retry-after') ?? '') ?? 300,
       );
-
-      if (res.statusCode == 200) {
-        final data = jsonDecode(res.body);
-        final newAccess = data['access'] as String?;
-        if (newAccess != null) {
-          await prefs.setString('access', newAccess);
-          if (data['refresh'] != null) {
-            await prefs.setString('refresh', data['refresh']);
-          }
-          return newAccess;
-        }
-      }
-    } catch (_) {}
-    return null;
+    }
+    if (response.statusCode != 200) throw ApiException.fromResponse(response);
+    final data = response.data as Map<String, dynamic>;
+    await TokenStore.instance.save(
+      data['access'] as String,
+      data['refresh'] as String,
+    );
+    await saveUsername(username);
+    return true;
   }
 
+  Future<String?> refreshToken() => ApiClient.instance.refreshSession();
+  Future<String?> getToken() => TokenStore.instance.access();
   Future<void> logout() async {
+    await TokenStore.instance.clear();
     final prefs = await SharedPreferences.getInstance();
-    await prefs.remove('access');
-    await prefs.remove('refresh');
     await prefs.remove('username');
   }
 
-  Future<String?> getToken() async {
-    final prefs = await SharedPreferences.getInstance();
-    return prefs.getString('access');
-  }
-
-  Future<String?> getUsername() async {
-    final prefs = await SharedPreferences.getInstance();
-    return prefs.getString('username');
-  }
-
-  Future<void> saveUsername(String username) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('username', username);
-  }
+  Future<String?> getUsername() async =>
+      (await SharedPreferences.getInstance()).getString('username');
+  Future<void> saveUsername(String username) async =>
+      (await SharedPreferences.getInstance()).setString('username', username);
 }
 
-class LoginCooldownException implements Exception {
-  const LoginCooldownException(this.seconds);
+class LoginCooldownException extends ApiException {
+  LoginCooldownException(this.seconds)
+    : super(
+        'Zbyt wiele błędnych prób. Spróbuj ponownie za $seconds s.',
+        statusCode: 429,
+        code: 'login_cooldown',
+      );
   final int seconds;
-
-  @override
-  String toString() =>
-      'Zbyt wiele błędnych prób. Spróbuj ponownie za $seconds s.';
 }

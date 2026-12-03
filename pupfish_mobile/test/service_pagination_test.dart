@@ -1,3 +1,4 @@
+import 'dio_test_adapter.dart';
 import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -6,7 +7,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:pupfish_mobile/services/auth_service.dart';
 import 'package:pupfish_mobile/services/game_service.dart';
 import 'package:pupfish_mobile/services/platform_service.dart';
-import 'package:pupfish_mobile/services/post_service.dart';
 import 'package:pupfish_mobile/services/paginated_list.dart';
 
 void main() {
@@ -16,8 +16,6 @@ void main() {
     'platforms': () => PlatformService().getPlatforms(),
     'user-platforms': () => PlatformService().getUserPlatforms(),
     'game-platforms': () => GameService().getGamePlatforms(gameId: 7),
-    'game-comments': () => GameService().getGameComments(7),
-    'post-comments': () => PostService().getPostComments(9),
   };
   for (final entry in loaders.entries) {
     test('${entry.key} loads all pages and preserves filters', () async {
@@ -38,7 +36,7 @@ void main() {
           headers: {'content-type': 'application/json; charset=utf-8'},
         );
       });
-      final result = await http.runWithClient(entry.value, () => client);
+      final result = await withHttpMock(entry.value, () => client);
       expect(result, hasLength(21));
       expect(result.last['id'], 20);
       expect(result.last['name'], 'Żółw');
@@ -57,13 +55,14 @@ void main() {
     'failure on a later page is reported rather than silently truncating',
     () async {
       await expectLater(
-        fetchPaginatedList(Uri.parse('https://api.invalid/items/'), (
-          uri,
-        ) async {
-          return uri.queryParameters['page'] == '1'
-              ? http.Response('{"results":[1],"next":"page2"}', 200)
-              : http.Response('offline', 503);
-        }),
+        fetchPaginatedList(
+          Uri.parse('https://api.invalid/items/'),
+          mockApiClient((request) async {
+            return request.url.queryParameters['page'] == '1'
+                ? http.Response('{"results":[1],"next":"page2"}', 200)
+                : http.Response('{}', 503);
+          }),
+        ),
         throwsException,
       );
     },
@@ -73,7 +72,7 @@ void main() {
     final client = MockClient(
       (_) async => http.Response('{}', 429, headers: {'retry-after': '42'}),
     );
-    await http.runWithClient(() async {
+    await withHttpMock(() async {
       await expectLater(
         AuthService().login('player', 'wrong'),
         throwsA(

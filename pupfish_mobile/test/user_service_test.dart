@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
-import 'package:http/testing.dart';
+import 'dio_test_adapter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:pupfish_mobile/services/auth_service.dart';
 import 'package:pupfish_mobile/services/user_service.dart';
@@ -20,7 +20,7 @@ void main() {
 
   test('public library pagination addresses the viewed user', () async {
     final service = UserService(
-      client: MockClient((request) async {
+      client: mockApiClient((request) async {
         expect(request.url.path, '/api/users/7/library/');
         expect(request.url.queryParameters['page'], '2');
         expect(request.headers['Authorization'], 'Bearer access-token');
@@ -44,10 +44,16 @@ void main() {
   test(
     'expired authentication retries the same mutation with refreshed token',
     () async {
+      SharedPreferences.setMockInitialValues({
+        'access': 'expired',
+        'refresh': 'refresh-token',
+      });
       var calls = 0;
       final service = UserService(
-        authService: RefreshingAuth(),
-        client: MockClient((request) async {
+        client: mockApiClient((request) async {
+          if (request.url.path == '/api/token/refresh/') {
+            return http.Response('{"access":"renewed"}', 200);
+          }
           calls++;
           expect(request.method, 'PATCH');
           expect(request.url.path, '/api/users/7/friendship/');
@@ -69,7 +75,7 @@ void main() {
 
   test('username changes persist the server returned login name', () async {
     final service = UserService(
-      client: MockClient((request) async {
+      client: mockApiClient((request) async {
         expect(request.method, 'PATCH');
         expect(request.url.path, '/api/users/me/');
         expect(jsonDecode(request.body), {'username': 'new_name'});
@@ -83,7 +89,7 @@ void main() {
   test('friend tabs and search encode filters and pagination', () async {
     final urls = <Uri>[];
     final service = UserService(
-      client: MockClient((request) async {
+      client: mockApiClient((request) async {
         urls.add(request.url);
         return http.Response('{"results":[],"next":null}', 200);
       }),
@@ -101,7 +107,7 @@ void main() {
   test('invitation creation and removal use POST and DELETE', () async {
     final methods = <String>[];
     final service = UserService(
-      client: MockClient((request) async {
+      client: mockApiClient((request) async {
         methods.add(request.method);
         expect(request.url.path, '/api/users/7/friendship/');
         return http.Response(
@@ -117,7 +123,7 @@ void main() {
 
   test('server validation errors preserve Polish text', () async {
     final service = UserService(
-      client: MockClient(
+      client: mockApiClient(
         (_) async => http.Response(
           jsonEncode({
             'username': ['Ta nazwa jest już zajęta.'],

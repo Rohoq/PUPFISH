@@ -1,30 +1,31 @@
+import '../services/api_error.dart';
 import 'package:flutter/material.dart';
 import '../widgets/scrolling_page.dart';
 import '../widgets/author_link.dart';
+import '../widgets/comments_feed.dart';
 import '../theme/app_theme.dart';
 import '../services/post_service.dart';
 
 class PostDetailScreen extends StatefulWidget {
   final Map<String, dynamic> post;
 
-  const PostDetailScreen({super.key, required this.post});
+  const PostDetailScreen({super.key, required this.post, this.postService});
+  final PostService? postService;
 
   @override
   State<PostDetailScreen> createState() => _PostDetailScreenState();
 }
 
 class _PostDetailScreenState extends State<PostDetailScreen> {
-  final _postService = PostService();
+  late final _postService = widget.postService ?? PostService();
   final _commentController = TextEditingController();
 
-  List<dynamic> _comments = [];
-  bool _loading = true;
+  final _commentsKey = GlobalKey<CommentsFeedState>();
   bool _submitting = false;
 
   @override
   void initState() {
     super.initState();
-    _loadComments();
   }
 
   @override
@@ -35,24 +36,8 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
 
   int get _postId => widget.post['id'] as int;
 
-  Future<void> _loadComments() async {
-    try {
-      final comments = await _postService.getPostComments(_postId);
-      if (!mounted) return;
-      setState(() {
-        _comments = comments;
-        _loading = false;
-      });
-    } catch (e) {
-      if (!mounted) return;
-      setState(() => _loading = false);
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('Błąd pobierania komentarzy: $e')));
-    }
-  }
-
   Future<void> _addComment() async {
+    if (_submitting) return;
     final text = _commentController.text.trim();
     if (text.isEmpty) return;
 
@@ -60,13 +45,14 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
 
     try {
       await _postService.addPostComment(postId: _postId, comment: text);
+      if (!mounted) return;
       _commentController.clear();
-      await _loadComments();
+      _commentsKey.currentState?.refresh();
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text('Błąd dodawania komentarza: $e')));
+      ).showSnackBar(SnackBar(content: Text(apiErrorMessage(e))));
     } finally {
       if (mounted) setState(() => _submitting = false);
     }
@@ -97,17 +83,15 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
     try {
       await _postService.deletePostComment(commentId);
       if (!mounted) return;
-      setState(() {
-        _comments.removeWhere((c) => c['id'] == commentId);
-      });
+      _commentsKey.currentState?.remove(commentId);
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Komentarz został usunięty')),
       );
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Nie udało się usunąć komentarza: $e')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(apiErrorMessage(e))));
     }
   }
 
@@ -136,168 +120,86 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
             child: ScrollingPage(
               title: title,
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
-              children: [
-                // Karta posta
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(18),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          title,
-                          style: Theme.of(context).textTheme.titleLarge
-                              ?.copyWith(
-                                color: context.colors.text,
-                                fontWeight: FontWeight.w800,
+              slivers: [
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+                  sliver: SliverList.list(
+                    children: [
+                      // Karta posta
+                      Card(
+                        child: Padding(
+                          padding: const EdgeInsets.all(18),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                title,
+                                style: Theme.of(context).textTheme.titleLarge
+                                    ?.copyWith(
+                                      color: context.colors.text,
+                                      fontWeight: FontWeight.w800,
+                                    ),
                               ),
-                        ),
-                        const SizedBox(height: 8),
-                        Row(
-                          children: [
-                            Icon(
-                              Icons.person_outline_rounded,
-                              size: 16,
-                              color: context.colors.accent,
-                            ),
-                            const SizedBox(width: 4),
-                            Flexible(
-                              child: AuthorLink(
-                                userId: post['user'] as int?,
-                                username: username,
+                              const SizedBox(height: 8),
+                              Row(
+                                children: [
+                                  Icon(
+                                    Icons.person_outline_rounded,
+                                    size: 16,
+                                    color: context.colors.accent,
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Flexible(
+                                    child: AuthorLink(
+                                      userId: post['user'] as int?,
+                                      username: username,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Icon(
+                                    Icons.access_time_rounded,
+                                    size: 15,
+                                    color: context.colors.muted,
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    createdAt,
+                                    style: TextStyle(
+                                      color: context.colors.muted,
+                                      fontSize: 13,
+                                    ),
+                                  ),
+                                ],
                               ),
-                            ),
-                            const SizedBox(width: 12),
-                            Icon(
-                              Icons.access_time_rounded,
-                              size: 15,
-                              color: context.colors.muted,
-                            ),
-                            const SizedBox(width: 4),
-                            Text(
-                              createdAt,
-                              style: TextStyle(
-                                color: context.colors.muted,
-                                fontSize: 13,
+                              const Divider(height: 24),
+                              Text(
+                                content,
+                                style: TextStyle(
+                                  color: context.colors.text,
+                                  fontSize: 15,
+                                  height: 1.5,
+                                ),
                               ),
-                            ),
-                          ],
-                        ),
-                        const Divider(height: 24),
-                        Text(
-                          content,
-                          style: TextStyle(
-                            color: context.colors.text,
-                            fontSize: 15,
-                            height: 1.5,
+                            ],
                           ),
                         ),
-                      ],
-                    ),
+                      ),
+                      const SizedBox(height: 24),
+                    ],
                   ),
                 ),
-                const SizedBox(height: 24),
-                // Sekcja komentarzy
-                Text(
-                  'Komentarze (${_comments.length})',
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    color: context.colors.text,
-                    fontWeight: FontWeight.w800,
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+                  sliver: CommentsFeed(
+                    key: _commentsKey,
+                    loadPage: (page, token) => _postService.getPostCommentsPage(
+                      _postId,
+                      page: page,
+                      cancelToken: token,
+                    ),
+                    onDelete: _deleteComment,
                   ),
                 ),
-                const SizedBox(height: 12),
-                if (_loading)
-                  const Center(
-                    child: Padding(
-                      padding: EdgeInsets.all(24),
-                      child: CircularProgressIndicator(),
-                    ),
-                  )
-                else if (_comments.isEmpty)
-                  Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(24),
-                      child: Center(
-                        child: Text(
-                          'Brak komentarzy. Bądź pierwszy!',
-                          style: TextStyle(color: context.colors.muted),
-                        ),
-                      ),
-                    ),
-                  )
-                else
-                  ..._comments.map<Widget>((c) {
-                    final cId = c['id'] as int;
-                    final cUser = c['username'] as String? ?? 'Użytkownik';
-                    final cText = c['comment'] as String? ?? '';
-                    final cDate = _formatDate(c['created_at'] as String?);
-
-                    return Card(
-                      margin: const EdgeInsets.only(bottom: 8),
-                      child: Padding(
-                        padding: const EdgeInsets.all(14),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Expanded(
-                                  child: Row(
-                                    children: [
-                                      Icon(
-                                        Icons.chat_bubble_outline_rounded,
-                                        size: 14,
-                                        color: context.colors.accent,
-                                      ),
-                                      const SizedBox(width: 6),
-                                      Expanded(
-                                        child: AuthorLink(
-                                          userId: c['user'] as int?,
-                                          username: cUser,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                Row(
-                                  children: [
-                                    Text(
-                                      cDate,
-                                      style: TextStyle(
-                                        color: context.colors.muted,
-                                        fontSize: 11,
-                                      ),
-                                    ),
-                                    if (c['can_delete'] == true) ...[
-                                      const SizedBox(width: 4),
-                                      IconButton(
-                                        icon: const Icon(Icons.close, size: 16),
-                                        visualDensity: VisualDensity.compact,
-                                        padding: EdgeInsets.zero,
-                                        constraints: const BoxConstraints(),
-                                        color: context.colors.muted,
-                                        tooltip: 'Usuń',
-                                        onPressed: () => _deleteComment(cId),
-                                      ),
-                                    ],
-                                  ],
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 8),
-                            Text(
-                              cText,
-                              style: TextStyle(
-                                color: context.colors.text,
-                                fontSize: 14,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    );
-                  }),
               ],
             ),
           ),

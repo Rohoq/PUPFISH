@@ -48,6 +48,24 @@ class LibraryValidationTests(APITestCase):
             entry.refresh_from_db()
             self.assertEqual(entry.rating, rating)
 
+    def test_duplicate_game_has_machine_readable_error_and_preserves_entry(self):
+        entry = GamesLibrary.objects.create(user=self.user, game=self.game, rating=9, state="completed")
+        response = self.client.post("/api/library/", {"game": self.game.pk})
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(response.data["code"], "already_in_library")
+        entry.refresh_from_db()
+        self.assertEqual((entry.rating, entry.state), (9, "completed"))
+        self.assertEqual(GamesLibrary.objects.count(), 1)
+
+    def test_membership_filter_is_scoped_to_logged_in_user(self):
+        other = get_user_model().objects.create_user(username="other")
+        GamesLibrary.objects.create(user=other, game=self.game)
+        url = f"/api/library/?game={self.game.pk}"
+        self.assertEqual(self.client.get(url).data["count"], 0)
+        GamesLibrary.objects.create(user=self.user, game=self.game)
+        self.assertEqual(self.client.get(url).data["count"], 1)
+        self.assertEqual(self.client.get("/api/library/?game=invalid").status_code, 400)
+
     def test_pagination_contains_every_entry_and_excludes_other_users(self):
         entries = [GamesLibrary.objects.create(user=self.user, game=Game.objects.create(name=f"Game {i}", release_date="2020-01-01"))
                    for i in range(21)]

@@ -6,14 +6,6 @@ class User(AbstractUser):
     pass
 
 
-class LoginAttempt(models.Model):
-    # Hash of account name and client address; no passwords or raw addresses.
-    key = models.CharField(max_length=64, primary_key=True)
-    failures = models.PositiveSmallIntegerField(default=0)
-    window_started_at = models.DateTimeField()
-    locked_until = models.DateTimeField(null=True, blank=True)
-
-
 class Friendship(models.Model):
     class Status(models.TextChoices):
         PENDING = "pending", "Pending"

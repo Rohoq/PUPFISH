@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pupfish_mobile/config/api_config.dart';
 import 'package:pupfish_mobile/widgets/game_cover.dart';
@@ -13,11 +14,10 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    final image = tester.widget<Image>(find.byType(Image));
-    expect(
-      (image.image as NetworkImage).url,
-      'https://example.invalid/cover.jpg',
+    final image = tester.widget<CachedNetworkImage>(
+      find.byType(CachedNetworkImage),
     );
+    expect(image.imageUrl, 'https://example.invalid/cover.jpg');
   });
 
   for (final url in [null, '', '   ']) {
@@ -28,11 +28,10 @@ void main() {
         MaterialApp(home: GameCover(gameId: 42, url: url)),
       );
       await tester.pumpAndSettle();
-      final image = tester.widget<Image>(find.byType(Image));
-      expect(
-        (image.image as NetworkImage).url,
-        '${ApiConfig.baseUrl}/games/42/thumbnail/',
+      final image = tester.widget<CachedNetworkImage>(
+        find.byType(CachedNetworkImage),
       );
+      expect(image.imageUrl, '${ApiConfig.baseUrl}/games/42/thumbnail/');
     });
   }
 

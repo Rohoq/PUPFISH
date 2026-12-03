@@ -1,5 +1,6 @@
+import '../services/api_error.dart';
 import 'package:flutter/material.dart';
-import '../widgets/author_link.dart';
+import '../widgets/comments_feed.dart';
 import '../theme/app_theme.dart';
 import '../services/game_service.dart';
 import '../widgets/game_cover.dart';
@@ -45,10 +46,10 @@ class _GameDetailsScreenState extends State<GameDetailsScreen> {
   // Platforms
   List<dynamic> _platforms = [];
   bool _platformsLoading = true;
+  String? _platformsError;
 
   // Comments
-  List<dynamic> _comments = [];
-  bool _commentsLoading = true;
+  final _commentsKey = GlobalKey<CommentsFeedState>();
 
   int get _gameId => widget.game['id'] as int;
 
@@ -58,6 +59,7 @@ class _GameDetailsScreenState extends State<GameDetailsScreen> {
     _added = widget.inLibrary;
     _game = Map<String, dynamic>.from(widget.game);
     _loadAllData();
+    if (!_added) _checkLibrary();
   }
 
   @override
@@ -70,7 +72,6 @@ class _GameDetailsScreenState extends State<GameDetailsScreen> {
     _loadGame();
     _loadNews();
     _loadPlatforms();
-    _loadComments();
   }
 
   Future<void> _loadGame() async {
@@ -107,6 +108,10 @@ class _GameDetailsScreenState extends State<GameDetailsScreen> {
   }
 
   Future<void> _loadPlatforms() async {
+    setState(() {
+      _platformsLoading = true;
+      _platformsError = null;
+    });
     try {
       final platforms = await _gameService.getGamePlatforms(gameId: _gameId);
       if (!mounted) return;
@@ -114,27 +119,17 @@ class _GameDetailsScreenState extends State<GameDetailsScreen> {
         _platforms = platforms;
         _platformsLoading = false;
       });
-    } catch (_) {
-      if (!mounted) return;
-      setState(() => _platformsLoading = false);
-    }
-  }
-
-  Future<void> _loadComments() async {
-    try {
-      final comments = await _gameService.getGameComments(_gameId);
+    } catch (error) {
       if (!mounted) return;
       setState(() {
-        _comments = comments;
-        _commentsLoading = false;
+        _platformsLoading = false;
+        _platformsError = apiErrorMessage(error);
       });
-    } catch (_) {
-      if (!mounted) return;
-      setState(() => _commentsLoading = false);
     }
   }
 
   Future<void> _addToLibrary() async {
+    if (_adding || _added) return;
     setState(() => _adding = true);
 
     try {
@@ -147,15 +142,28 @@ class _GameDetailsScreenState extends State<GameDetailsScreen> {
       );
     } catch (e) {
       if (!mounted) return;
+      if (e is ApiException && e.code == 'already_in_library') {
+        setState(() => _added = true);
+      }
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text('Błąd: $e')));
+      ).showSnackBar(SnackBar(content: Text(apiErrorMessage(e))));
     } finally {
       if (mounted) setState(() => _adding = false);
     }
   }
 
+  Future<void> _checkLibrary() async {
+    try {
+      final inLibrary = await _gameService.isInLibrary(_gameId);
+      if (mounted && inLibrary) setState(() => _added = true);
+    } catch (_) {
+      // The add action still handles auth/network errors and duplicate entries.
+    }
+  }
+
   Future<void> _addComment() async {
+    if (_submittingComment) return;
     final text = _commentController.text.trim();
     if (text.isEmpty) return;
 
@@ -163,13 +171,14 @@ class _GameDetailsScreenState extends State<GameDetailsScreen> {
 
     try {
       await _gameService.addGameComment(gameId: _gameId, comment: text);
+      if (!mounted) return;
       _commentController.clear();
-      await _loadComments();
+      _commentsKey.currentState?.refresh();
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text('Błąd dodawania komentarza: $e')));
+      ).showSnackBar(SnackBar(content: Text(apiErrorMessage(e))));
     } finally {
       if (mounted) setState(() => _submittingComment = false);
     }
@@ -200,27 +209,15 @@ class _GameDetailsScreenState extends State<GameDetailsScreen> {
     try {
       await _gameService.deleteGameComment(commentId);
       if (!mounted) return;
-      setState(() {
-        _comments.removeWhere((c) => c['id'] == commentId);
-      });
+      _commentsKey.currentState?.remove(commentId);
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Komentarz został usunięty')),
       );
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Nie udało się usunąć komentarza: $e')),
-      );
-    }
-  }
-
-  String _formatDate(String? raw) {
-    if (raw == null || raw.isEmpty) return '';
-    try {
-      final dt = DateTime.parse(raw);
-      return '${dt.day.toString().padLeft(2, '0')}.${dt.month.toString().padLeft(2, '0')}.${dt.year} ${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}';
-    } catch (_) {
-      return raw.length > 10 ? raw.substring(0, 10) : raw;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(apiErrorMessage(e))));
     }
   }
 
@@ -233,151 +230,177 @@ class _GameDetailsScreenState extends State<GameDetailsScreen> {
       body: ScrollingPage(
         title: gameTitle,
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-        children: [
-          AspectRatio(
-            aspectRatio: 2.15,
-            child: GameCover(
-              url: game['cover_url'] as String?,
-              gameId: _gameId,
-              width: double.infinity,
-              height: double.infinity,
-              borderRadius: 16,
-            ),
-          ),
-          const SizedBox(height: 24),
-          Text(
-            gameTitle,
-            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-              color: context.colors.text,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-          const SizedBox(height: 18),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                children: [
-                  _GameInfoRow(
-                    icon: Icons.calendar_month_outlined,
-                    label: 'Data premiery',
-                    value: game['release_date']?.toString() ?? 'Brak danych',
+        slivers: [
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(20, 28, 20, 20),
+            sliver: SliverList.list(
+              children: [
+                AspectRatio(
+                  aspectRatio: 2.15,
+                  child: GameCover(
+                    url: game['cover_url'] as String?,
+                    gameId: _gameId,
+                    width: double.infinity,
+                    height: double.infinity,
+                    borderRadius: 16,
                   ),
-                  const Divider(height: 24),
-                  GameRatings(game: game),
-                  if (_refreshingRatings)
-                    const Padding(
-                      padding: EdgeInsets.only(top: 14),
-                      child: LinearProgressIndicator(),
-                    ),
-                  if (_ratingsFailed)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 12),
-                      child: Column(
-                        children: [
-                          Text(
-                            'Nie udało się odświeżyć ocen.',
-                            style: TextStyle(
-                              color: context.colors.muted,
-                              fontSize: 12,
+                ),
+                const SizedBox(height: 24),
+                Text(
+                  gameTitle,
+                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                    color: context.colors.text,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 18),
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      children: [
+                        _GameInfoRow(
+                          icon: Icons.calendar_month_outlined,
+                          label: 'Data premiery',
+                          value:
+                              game['release_date']?.toString() ?? 'Brak danych',
+                        ),
+                        const Divider(height: 24),
+                        GameRatings(game: game),
+                        if (_refreshingRatings)
+                          const Padding(
+                            padding: EdgeInsets.only(top: 14),
+                            child: LinearProgressIndicator(),
+                          ),
+                        if (_ratingsFailed)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 12),
+                            child: Column(
+                              children: [
+                                Text(
+                                  'Nie udało się odświeżyć ocen.',
+                                  style: TextStyle(
+                                    color: context.colors.muted,
+                                    fontSize: 12,
+                                  ),
+                                ),
+                                TextButton(
+                                  onPressed: _loadGame,
+                                  child: const Text('Spróbuj ponownie'),
+                                ),
+                              ],
                             ),
                           ),
-                          TextButton(
-                            onPressed: _loadGame,
-                            child: const Text('Spróbuj ponownie'),
-                          ),
-                        ],
-                      ),
+                      ],
                     ),
-                ],
-              ),
-            ),
-          ),
-
-          // Platformy
-          const SizedBox(height: 16),
-          _buildPlatformsSection(),
-
-          const SizedBox(height: 20),
-          ElevatedButton.icon(
-            onPressed: _adding || _added ? null : _addToLibrary,
-            icon: _adding
-                ? const SizedBox(
-                    width: 18,
-                    height: 18,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: Colors.white,
-                    ),
-                  )
-                : Icon(_added ? Icons.check_rounded : Icons.add_rounded),
-            label: Text(
-              _adding
-                  ? 'Dodawanie...'
-                  : _added
-                  ? 'W Twojej bibliotece'
-                  : 'Dodaj do biblioteki',
-            ),
-          ),
-
-          const SizedBox(height: 12),
-          OutlinedButton.icon(
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) =>
-                      PostsScreen(gameId: _gameId, gameTitle: gameTitle),
+                  ),
                 ),
-              );
-            },
-            icon: const Icon(Icons.forum_outlined),
-            label: const Text('Dyskusje i posty o tej grze'),
-            style: OutlinedButton.styleFrom(
-              minimumSize: const Size(0, 50),
-              foregroundColor: context.colors.accent,
-              side: BorderSide(color: context.colors.accent),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(14),
+
+                // Platformy
+                const SizedBox(height: 16),
+                _buildPlatformsSection(),
+
+                const SizedBox(height: 20),
+                ElevatedButton.icon(
+                  onPressed: _adding || _added ? null : _addToLibrary,
+                  icon: _adding
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
+                      : Icon(_added ? Icons.check_rounded : Icons.add_rounded),
+                  label: Text(
+                    _adding
+                        ? 'Dodawanie...'
+                        : _added
+                        ? 'W Twojej bibliotece'
+                        : 'Dodaj do biblioteki',
+                  ),
+                ),
+
+                const SizedBox(height: 12),
+                OutlinedButton.icon(
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) =>
+                            PostsScreen(gameId: _gameId, gameTitle: gameTitle),
+                      ),
+                    );
+                  },
+                  icon: const Icon(Icons.forum_outlined),
+                  label: const Text('Dyskusje i posty o tej grze'),
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(0, 50),
+                    foregroundColor: context.colors.accent,
+                    side: BorderSide(color: context.colors.accent),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                  ),
+                ),
+
+                const SizedBox(height: 20),
+                const FeaturePlaceholder(
+                  title: 'Prywatne notatki',
+                  description:
+                      'Miejsce na Twoje wrażenia, cele i niezapomniane momenty z gry.',
+                  icon: Icons.edit_note_rounded,
+                ),
+
+                // Newsy
+                const SizedBox(height: 28),
+                Text(
+                  'Aktualności ze Steam',
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    color: context.colors.text,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                _buildNewsSection(),
+              ],
+            ),
+          ),
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
+            sliver: CommentsFeed(
+              key: _commentsKey,
+              title: 'Komentarze społeczności',
+              loadPage: (page, token) => _gameService.getGameCommentsPage(
+                _gameId,
+                page: page,
+                cancelToken: token,
+              ),
+              onDelete: _deleteComment,
+              header: CommentInput(
+                controller: _commentController,
+                submitting: _submittingComment,
+                onSubmit: _addComment,
               ),
             ),
           ),
-
-          const SizedBox(height: 20),
-          const FeaturePlaceholder(
-            title: 'Prywatne notatki',
-            description:
-                'Miejsce na Twoje wrażenia, cele i niezapomniane momenty z gry.',
-            icon: Icons.edit_note_rounded,
-          ),
-
-          // Komentarze do gry
-          const SizedBox(height: 28),
-          Text(
-            'Komentarze społeczności (${_comments.length})',
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-              color: context.colors.text,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-          const SizedBox(height: 12),
-          _buildCommentsSection(),
-
-          // Newsy
-          const SizedBox(height: 28),
-          Text(
-            'Aktualności ze Steam',
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-              color: context.colors.text,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-          const SizedBox(height: 12),
-          _buildNewsSection(),
         ],
       ),
     );
   }
+
+  Widget _retrySection(String message, VoidCallback retry) => Card(
+    child: Padding(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        children: [
+          Text(message, textAlign: TextAlign.center),
+          TextButton(onPressed: retry, child: const Text('Spróbuj ponownie')),
+        ],
+      ),
+    ),
+  );
 
   Widget _buildPlatformsSection() {
     if (_platformsLoading) {
@@ -387,6 +410,9 @@ class _GameDetailsScreenState extends State<GameDetailsScreen> {
       );
     }
 
+    if (_platformsError != null) {
+      return _retrySection(_platformsError!, _loadPlatforms);
+    }
     if (_platforms.isEmpty) {
       return const SizedBox.shrink();
     }
@@ -436,134 +462,6 @@ class _GameDetailsScreenState extends State<GameDetailsScreen> {
             );
           }).toList(),
         ),
-      ],
-    );
-  }
-
-  Widget _buildCommentsSection() {
-    return Column(
-      children: [
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: _commentController,
-                    decoration: InputDecoration(
-                      hintText: 'Napisz komentarz do gry...',
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 10,
-                      ),
-                      isDense: true,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: BorderSide.none,
-                      ),
-                    ),
-                    textInputAction: TextInputAction.send,
-                    onSubmitted: (_) => _addComment(),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                IconButton.filled(
-                  onPressed: _submittingComment ? null : _addComment,
-                  icon: _submittingComment
-                      ? const SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: Colors.white,
-                          ),
-                        )
-                      : const Icon(Icons.send_rounded, size: 20),
-                ),
-              ],
-            ),
-          ),
-        ),
-        const SizedBox(height: 10),
-        if (_commentsLoading)
-          const Padding(
-            padding: EdgeInsets.all(16),
-            child: Center(child: CircularProgressIndicator()),
-          )
-        else if (_comments.isEmpty)
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Center(
-                child: Text(
-                  'Brak komentarzy. Bądź pierwszą osobą, która skomentuje tę grę!',
-                  style: TextStyle(color: context.colors.muted),
-                ),
-              ),
-            ),
-          )
-        else
-          ..._comments.map<Widget>((c) {
-            final commentId = c['id'] as int;
-            final user = c['username'] as String? ?? 'Użytkownik';
-            final text = c['comment'] as String? ?? '';
-            final date = _formatDate(c['created_at'] as String?);
-
-            return Card(
-              margin: const EdgeInsets.only(bottom: 8),
-              child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Expanded(
-                          child: AuthorLink(
-                            userId: c['user'] as int?,
-                            username: user,
-                          ),
-                        ),
-                        Row(
-                          children: [
-                            Text(
-                              date,
-                              style: TextStyle(
-                                color: context.colors.muted,
-                                fontSize: 11,
-                              ),
-                            ),
-                            if (c['can_delete'] == true) ...[
-                              const SizedBox(width: 4),
-                              IconButton(
-                                icon: const Icon(Icons.close, size: 16),
-                                visualDensity: VisualDensity.compact,
-                                padding: EdgeInsets.zero,
-                                constraints: const BoxConstraints(),
-                                color: context.colors.muted,
-                                tooltip: 'Usuń',
-                                onPressed: () => _deleteComment(commentId),
-                              ),
-                            ],
-                          ],
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      text,
-                      style: TextStyle(
-                        color: context.colors.text,
-                        fontSize: 14,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            );
-          }),
       ],
     );
   }

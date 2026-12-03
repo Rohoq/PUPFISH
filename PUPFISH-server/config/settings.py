@@ -13,6 +13,7 @@ https://docs.djangoproject.com/en/4.2/ref/settings/
 import os
 import dj_database_url
 from pathlib import Path
+from datetime import timedelta
 from dotenv import load_dotenv
 from celery.schedules import crontab
 from .security import require_secret_key
@@ -64,6 +65,7 @@ INSTALLED_APPS = [
     "user_platform",
     "rest_framework",
     "corsheaders",
+    "axes",
 ]
 
 REST_FRAMEWORK = {
@@ -87,6 +89,7 @@ MIDDLEWARE = [
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "games.middleware.RecommendationWorkerMiddleware",
+    "axes.middleware.AxesMiddleware",
 ]
 
 ROOT_URLCONF = "config.urls"
@@ -216,3 +219,17 @@ CACHES = {
         "OPTIONS": {"MAX_ENTRIES": 64},
     }
 }
+
+AUTHENTICATION_BACKENDS = [
+    "axes.backends.AxesStandaloneBackend",
+    "django.contrib.auth.backends.ModelBackend",
+]
+AXES_FAILURE_LIMIT = 3
+AXES_COOLOFF_TIME = timedelta(minutes=5)
+AXES_LOCKOUT_PARAMETERS = [["username", "ip_address"]]
+AXES_RESET_ON_SUCCESS = True
+AXES_RESET_COOL_OFF_ON_FAILURE_DURING_LOCKOUT = False
+AXES_CLIENT_IP_CALLABLE = "user.login.client_ip"
+AXES_USERNAME_CALLABLE = "user.login.axes_username"
+AXES_LOCKOUT_CALLABLE = "user.login.lockout_response"
+AXES_DISABLE_ACCESS_LOG = True

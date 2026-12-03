@@ -1,3 +1,4 @@
+import '../services/api_error.dart';
 import 'package:flutter/material.dart';
 import '../widgets/author_link.dart';
 import '../theme/app_theme.dart';
@@ -65,7 +66,7 @@ class _PostsScreenState extends State<PostsScreen> {
       setState(() => _loading = false);
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text('Błąd ładowania postów: $e')));
+      ).showSnackBar(SnackBar(content: Text(apiErrorMessage(e))));
     }
   }
 
@@ -221,9 +222,9 @@ class _PostsScreenState extends State<PostsScreen> {
                   if (ctx.mounted) Navigator.pop(ctx, true);
                 } catch (e) {
                   if (ctx.mounted) {
-                    ScaffoldMessenger.of(ctx).showSnackBar(
-                      SnackBar(content: Text('Błąd dodawania posta: $e')),
-                    );
+                    ScaffoldMessenger.of(
+                      ctx,
+                    ).showSnackBar(SnackBar(content: Text(apiErrorMessage(e))));
                   }
                 }
               },
@@ -280,7 +281,7 @@ class _PostsScreenState extends State<PostsScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text('Nie udało się usunąć posta: $e')));
+      ).showSnackBar(SnackBar(content: Text(apiErrorMessage(e))));
     }
   }
 

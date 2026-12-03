@@ -45,7 +45,7 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(home: PostDetailScreen(post: mockPost)),
       );
-      await tester.pump();
+      await tester.pumpAndSettle();
 
       expect(find.text('Testowy post o grze'), findsWidgets);
       expect(find.text('tester123'), findsOneWidget);
@@ -78,7 +78,7 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(home: GameDetailsScreen(game: mockGame)),
       );
-      await tester.pump();
+      await tester.pumpAndSettle();
 
       expect(find.text('Wiedźmin 3: Dziki Gon'), findsWidgets);
       expect(find.text('Data premiery'), findsOneWidget);

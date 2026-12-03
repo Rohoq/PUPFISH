@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -31,7 +32,11 @@ class DetailRatingsService extends GameService {
   Future<List<dynamic>> getGameNews(int gameId, {int count = 10}) async => [];
 
   @override
-  Future<List<dynamic>> getGameComments(int gameId) async => [];
+  Future<Map<String, dynamic>> getGameCommentsPage(
+    int gameId, {
+    int page = 1,
+    CancelToken? cancelToken,
+  }) async => {'results': [], 'next': null, 'count': 0};
 
   @override
   Future<List<dynamic>> getGamePlatforms({int? gameId}) async => [];

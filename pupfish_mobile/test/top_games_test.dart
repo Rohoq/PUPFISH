@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:pupfish_mobile/widgets/top_games.dart';
@@ -33,19 +34,16 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    String imageUrl() =>
-        (tester
-                    .widget<Image>(
-                      find
-                          .descendant(
-                            of: find.byType(GameCover),
-                            matching: find.byType(Image),
-                          )
-                          .first,
-                    )
-                    .image
-                as NetworkImage)
-            .url;
+    String imageUrl() => tester
+        .widget<CachedNetworkImage>(
+          find
+              .descendant(
+                of: find.byType(GameCover),
+                matching: find.byType(CachedNetworkImage),
+              )
+              .first,
+        )
+        .imageUrl;
     final rankingImage = imageUrl();
     expect(rankingImage, '${ApiConfig.baseUrl}/games/42/thumbnail/');
     await tester.tap(find.text('Game without cover'));
