@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { addToLibrary, fetchGames, thumb, type Game } from '../api'
+import { fmtRating100 } from '../utils'
 
 export default function Discover() {
   const [q, setQ] = useState('')
@@ -68,7 +69,7 @@ export default function Discover() {
             <img src={thumb(g.id, g.cover_url)} alt={g.name} loading="lazy" />
             <strong>{g.name}</strong>
             <div className="muted">Premiera: {g.release_date}</div>
-            {g.rating != null && <div>⭐ Ocena {g.rating.toFixed(1)}</div>}
+            {g.rating != null && <div>⭐ Ocena {fmtRating100(g.rating)}</div>}
             <button className="btn-small" onClick={() => add(g)}>+ Do biblioteki</button>
           </article>
         ))}

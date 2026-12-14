@@ -4,6 +4,7 @@ const links = [
   { to: '/', label: 'Start', end: true },
   { to: '/odkrywaj', label: 'Odkrywaj' },
   { to: '/dyskusje', label: 'Dyskusje' },
+  { to: '/rankingi', label: 'Rankingi' },
   { to: '/biblioteka', label: 'Biblioteka' },
   { to: '/profil', label: 'Profil' },
 ]

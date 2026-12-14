@@ -300,3 +300,20 @@ export async function fetchRecommendations(): Promise<Recommendation[]> {
   const data = await res.json()
   return Array.isArray(data) ? data : data.results ?? []
 }
+
+// rankingi
+export type RankedGame = {
+  id: number
+  name: string
+  release_date: string
+  rating: number
+  rating_count: number
+  cover_url: string | null
+}
+
+export async function fetchTopRated(): Promise<RankedGame[]> {
+  const res = await fetch('/api/rankings/top-rated/')
+  if (!res.ok) throw new Error(`Błąd ${res.status}`)
+  const data = await res.json()
+  return Array.isArray(data) ? data : data.results ?? []
+}

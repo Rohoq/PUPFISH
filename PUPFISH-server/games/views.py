@@ -3,7 +3,7 @@ import hashlib
 from django.core.cache import cache
 from django.http import HttpResponse, HttpResponseRedirect
 from django.shortcuts import get_object_or_404
-from rest_framework import filters, generics, status
+from rest_framework import filters, generics, serializers, status
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -218,3 +218,21 @@ class GameThumbnailView(APIView):
                 return HttpResponseRedirect(cover_url)
         except requests.RequestException:
             return HttpResponseRedirect(cover_url)
+
+class RankingGameSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Game
+        fields = ["id", "name", "release_date", "rating", "rating_count", "cover_url"]
+
+
+class TopRatedView(generics.ListAPIView):
+    serializer_class = RankingGameSerializer
+    permission_classes = [AllowAny]
+    pagination_class = None
+
+    def get_queryset(self):
+        return Game.objects.filter(
+            canonical_game__isnull=True,   # bez duplikatów edycji
+            rating__isnull=False,
+            rating_count__gte=50,          # odsiewa gry z garstką ocen
+        ).order_by("-rating", "-rating_count", "id")[:50]
