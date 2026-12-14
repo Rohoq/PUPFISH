@@ -20,6 +20,10 @@ export default function Login() {
 
   return (
     <main className="container">
+      <Link to="/" className="back-home">
+        ← Strona główna
+      </Link>
+
       <h2>Zaloguj się</h2>
       <form onSubmit={onSubmit} style={{ display: 'grid', gap: 12, maxWidth: 360 }}>
         <input className="search" placeholder="Login" value={username} onChange={(e) => setUsername(e.target.value)} />
