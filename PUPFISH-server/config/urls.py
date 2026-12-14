@@ -64,6 +64,7 @@ urlpatterns = [
     ),
     # Relacje specyficzne użytkownika
     path("api/users/", include("user.urls")),
+    path("api/achievements/", include("achievements.urls")),
     # Wszystkie zasoby DRF Routera
     path("api/", include(router.urls)),
 ]

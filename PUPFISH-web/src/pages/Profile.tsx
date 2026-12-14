@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { useRef } from 'react'
+import { fetchAchievements, type Achievement } from '../api'
+import AchievementBadge from '../components/AchievementBadge'
 import {
   fetchLibrary, fetchMe, fetchPosts, renameMe, logout,
   thumb, updateLibraryFavorite,
@@ -16,9 +19,13 @@ export default function Profile() {
   const [name, setName] = useState('')
   const [error, setError] = useState('')
   const [showFavorites, setShowFavorites] = useState(false)
-const [favoriteSearch, setFavoriteSearch] = useState('')
-const [savingFavorite, setSavingFavorite] = useState(false)
+  const [favoriteSearch, setFavoriteSearch] = useState('')
+  const [savingFavorite, setSavingFavorite] = useState(false)
   const navigate = useNavigate()
+  const [achievements, setAchievements] = useState<Achievement[]>([])
+  const [achievementsLoading, setAchievementsLoading] = useState(true)
+  const [achievementsError, setAchievementsError] = useState('')
+  const badgesRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     Promise.allSettled([
@@ -43,6 +50,19 @@ const [savingFavorite, setSavingFavorite] = useState(false)
 
       setLoading(false)
     })
+  }, [navigate])
+
+  useEffect(() => {
+    fetchAchievements()
+      .then((data) => setAchievements(data.achievements))
+      .catch((e: Error) => {
+        if (e.message === 'UNAUTHORIZED') {
+          navigate('/login')
+        } else {
+          setAchievementsError(e.message)
+        }
+      })
+      .finally(() => setAchievementsLoading(false))
   }, [navigate])
 
   async function saveName() {
@@ -98,6 +118,13 @@ async function toggleFavorite(item: LibraryEntry) {
       prev.map((i) => i.id === updated.id ? updated : i)
     )
 
+    fetchAchievements()
+      .then((data) => {
+        setAchievements(data.achievements)
+        setAchievementsError('')
+      })
+      .catch((e: Error) => setAchievementsError(e.message))
+
     setShowFavorites(false)
     setFavoriteSearch('')
   } catch (e) {
@@ -143,6 +170,13 @@ async function toggleFavorite(item: LibraryEntry) {
       count: me?.friends_count ?? '—',
     },
   ]
+
+  function scrollBadges(direction: number) {
+    badgesRef.current?.scrollBy({
+      left: direction * 340,
+      behavior: 'smooth',
+    })
+  }
 
   return (
     <main className="container">
@@ -366,11 +400,58 @@ async function toggleFavorite(item: LibraryEntry) {
           </section>
         </div>
       )}
+      
+      {/* Moje odznaki */}
+      <div className="profile-section-head">
+        <h2>Moje odznaki</h2>
 
-      {/* Odznaki - do rozbudowania w przyszłości */}
-      <h2 className="profile-section-title">
-        Moje odznaki
-      </h2>
+        <Link to="/osiagniecia" className="back-home">
+          Wszystkie osiągnięcia →
+        </Link>
+      </div>
+
+      {achievementsLoading && (
+        <p className="muted">Ładowanie odznak…</p>
+      )}
+
+      {achievementsError && (
+        <p className="error">{achievementsError}</p>
+      )}
+
+      {achievements.length > 0 && (
+        <section className="profile-badges">
+          <button
+            className="badges-arrow"
+            onClick={() => scrollBadges(-1)}
+            aria-label="Przewiń odznaki w lewo"
+          >
+            ‹
+          </button>
+
+          <div className="profile-badges-scroll" ref={badgesRef}>
+            {achievements.map((a) => (
+              <div
+                key={a.key}
+                className={`profile-badge-item ${
+                  a.unlocked ? 'unlocked' : 'locked'
+                }`}
+              >
+                <AchievementBadge achievement={a} />
+
+                <span>{a.title}</span>
+              </div>
+            ))}
+          </div>
+
+          <button
+            className="badges-arrow"
+            onClick={() => scrollBadges(1)}
+            aria-label="Przewiń odznaki w prawo"
+          >
+            ›
+          </button>
+        </section>
+      )}
     </main>
   )
 }

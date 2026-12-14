@@ -356,3 +356,34 @@ export async function fetchTopRated(): Promise<RankedGame[]> {
   const data = await res.json()
   return Array.isArray(data) ? data : data.results ?? []
 }
+
+// ---------- osiągnięcia ----------
+
+export type Achievement = {
+  key: string
+  title: string
+  description: string
+  category: 'library' | 'ratings' | 'forum' | 'social'
+  metric: string
+  target: number
+  icon: string
+  color: string
+  progress: number
+  unlocked: boolean
+  unlocked_at: string | null
+}
+
+export type AchievementsData = {
+  total: number
+  unlocked_count: number
+  achievements: Achievement[]
+}
+
+export async function fetchAchievements(): Promise<AchievementsData> {
+  const res = await authFetch('/api/achievements/')
+
+  if (res.status === 401) throw new Error('UNAUTHORIZED')
+  if (!res.ok) throw new Error(await readError(res))
+
+  return res.json()
+}

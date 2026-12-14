@@ -63,6 +63,7 @@ INSTALLED_APPS = [
     "post_comment",
     "game_comment",
     "user_platform",
+    "achievements",
     "rest_framework",
     "corsheaders",
     "axes",

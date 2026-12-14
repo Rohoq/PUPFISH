@@ -6,6 +6,7 @@ const links = [
   { to: '/dyskusje', label: 'Dyskusje' },
   { to: '/rankingi', label: 'Rankingi' },
   { to: '/biblioteka', label: 'Biblioteka' },
+  { to: '/osiagniecia', label: 'Osiągnięcia' },
 ]
 
 export default function Layout() {

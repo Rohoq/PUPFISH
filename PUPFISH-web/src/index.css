@@ -225,3 +225,58 @@ textarea.field { resize: vertical; }
 .rank-info strong { color: #0b3b4a; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 .rank-score { background: #d1fae5; color: #047857; font-weight: 700; padding: 4px 12px; border-radius: 999px; white-space: nowrap; flex-shrink: 0; }
+
+/* osiągnięcia - podsumowanie */
+.achievements-summary { background: linear-gradient(110deg, #e0f7ef, #f7fcfa); border: 1px solid #b6e5d3; border-radius: 16px; padding: 20px; margin: 20px 0; }
+.achievements-summary-head { display: flex; align-items: center; gap: 16px; margin-bottom: 16px; }
+.achievements-summary-icon { display: grid; place-items: center; width: 56px; height: 56px; background: #fff; border-radius: 50%; font-size: 30px; flex-shrink: 0; }
+.achievements-summary-info { flex: 1; }
+.achievements-summary-info h2 { margin: 0; font-size: 20px; color: #134e4a; }
+.achievements-summary-info p { margin: 4px 0 0; }
+.achievements-percentage { font-size: 28px; color: #047857; }
+
+/* kategorie i kafelki osiągnięć */
+.achievement-category { margin: 28px 0; }
+.achievement-category h2 { font-size: 21px; margin: 0 0 14px; }
+.achievement-list { display: flex; flex-direction: column; gap: 12px; }
+.achievement-card { display: flex; align-items: center; gap: 16px; padding: 10px 16px 10px 10px; background: #eef0f1; border: 1px solid #e0e3e5; border-radius: 16px; }
+.achievement-card.unlocked { background: #e0f5ec; border-color: #b6e5d3; }
+.achievement-content { flex: 1; min-width: 0; background: #fff; border-radius: 12px; padding: 14px 18px; }
+.achievement-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 16px; }
+.achievement-description { font-size: 14px; color: #6b7280; margin: 5px 0 12px; }
+.achievement-check { color: #12a37f; font-size: 19px; font-weight: 700; }
+.achievement-progress-row { display: flex; align-items: center; gap: 12px; }
+.achievement-progress-track { flex: 1; height: 9px; background: #e5e7eb; border-radius: 999px; overflow: hidden; }
+.achievement-progress-fill { height: 100%; background: #12a37f; border-radius: 999px; transition: width 0.3s ease; }
+.achievement-progress-value { min-width: 38px; text-align: right; font-size: 12px; color: #6b7280; font-weight: 600; }
+.achievements-empty { background: #fff; border-radius: 16px; padding: 24px; text-align: center; margin: 20px 0; }
+
+/* okrągłe odznaki */
+.achievement-badge { width: 76px; height: 76px; border: 3px solid #d1d5db; border-radius: 50%; display: grid; place-items: center; background: #e5e7eb; flex-shrink: 0; box-sizing: border-box; }
+.achievement-badge span { font-size: 32px; line-height: 1; }
+.achievement-badge.locked span { filter: grayscale(1); opacity: 0.45; }
+.achievement-badge.unlocked.green { background: #d1fae5; border-color: #6ee7b7; }
+.achievement-badge.unlocked.gold { background: #fef3c7; border-color: #e5c76b; }
+.achievement-badge.unlocked.purple { background: #ede9fe; border-color: #c4b5fd; }
+.achievement-badge.unlocked.blue { background: #dbeafe; border-color: #93c5fd; }
+.achievement-badge.unlocked.teal { background: #ccfbf1; border-color: #5eead4; }
+
+/* osiągnięcia na mniejszych ekranach */
+@media (max-width: 600px) {
+  .achievement-card { gap: 8px; padding: 8px; }
+  .achievement-content { padding: 12px; }
+  .achievement-badge { width: 60px; height: 60px; }
+  .achievement-badge span { font-size: 25px; }
+  .achievement-description { font-size: 12px; }
+  .achievements-percentage { font-size: 22px; }
+}
+
+/* odznaki na profilu */
+.profile-badges { display: flex; align-items: center; gap: 10px; background: #fff; border: 1px solid #e5e7eb; border-radius: 16px; padding: 16px 12px; margin-bottom: 32px; }
+.profile-badges-scroll { display: flex; align-items: flex-start; gap: 16px; overflow-x: auto; min-width: 0; flex: 1; scroll-behavior: smooth; scrollbar-width: none; scroll-snap-type: x proximity; }
+.profile-badges-scroll::-webkit-scrollbar { display: none; }
+.profile-badge-item { display: flex; flex-direction: column; align-items: center; gap: 10px; flex: 0 0 110px; text-align: center; padding: 8px 0; scroll-snap-align: start; }
+.profile-badge-item > span { font-size: 13px; font-weight: 600; color: #374151; }
+.profile-badge-item.locked > span { color: #9ca3af; }
+.badges-arrow { display: grid; place-items: center; width: 30px; height: 30px; flex-shrink: 0; border: none; border-radius: 50%; background: #d1fae5; color: #047857; font-size: 25px; cursor: pointer; }
+.badges-arrow:hover { background: #a7f3d0; }
