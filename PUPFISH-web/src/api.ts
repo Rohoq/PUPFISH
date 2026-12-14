@@ -141,8 +141,17 @@ export async function fetchGames(
       method: 'POST',
       body: JSON.stringify({ game: gameId, state }),
     })
+  
     if (res.status === 401) throw new Error('UNAUTHORIZED')
-    if (res.status === 400) throw new Error('Ta gra jest już w Twojej bibliotece')
+  
+    if (res.status === 400) {
+      const data = await res.clone().json().catch(() => null)
+  
+      if (data?.code === 'already_in_library') {
+        throw new Error('ALREADY_IN_LIBRARY')
+      }
+    }
+  
     if (!res.ok) throw new Error(await readError(res))
   }
   
@@ -383,6 +392,79 @@ export async function fetchAchievements(): Promise<AchievementsData> {
   const res = await authFetch('/api/achievements/')
 
   if (res.status === 401) throw new Error('UNAUTHORIZED')
+  if (!res.ok) throw new Error(await readError(res))
+
+  return res.json()
+}
+
+// ---------- profil gry ----------
+
+export type GamePlatform = {
+  id: number
+  game: number
+  game_name: string
+  platform: number
+  platform_name: string
+}
+
+export async function fetchGame(id: number): Promise<Game> {
+  const res = await fetch(`/api/games/${id}/`)
+
+  if (!res.ok) throw new Error(await readError(res))
+
+  return res.json()
+}
+
+export async function fetchGamePlatforms(gameId: number): Promise<GamePlatform[]> {
+  const all: GamePlatform[] = []
+
+  for (let page = 1; ; page++) {
+    const res = await fetch(
+      `/api/game-platforms/?game=${gameId}&page=${page}`
+    )
+
+    if (!res.ok) throw new Error(await readError(res))
+
+    const data = await res.json()
+
+    if (Array.isArray(data)) return data
+
+    all.push(...data.results)
+
+    if (!data.next) return all
+  }
+}
+
+export const fetchGamePosts = (gameId: number) =>
+  fetchAllAuth<ForumPost>(`/api/posts/?game=${gameId}`)
+
+// ---------- posty ze Steam ----------
+
+export type SteamNews = {
+  gid: string
+  title: string
+  url: string
+  author: string
+  contents: string
+  date: number
+  feedlabel: string
+  feedname: string
+}
+
+export type SteamNewsResponse = {
+  game: string
+  steam_app_id: string
+  news: SteamNews[]
+}
+
+export async function fetchGameNews(
+  gameId: number,
+  count = 10
+): Promise<SteamNewsResponse> {
+  const res = await fetch(
+    `/api/games/${gameId}/news/?count=${count}`
+  )
+
   if (!res.ok) throw new Error(await readError(res))
 
   return res.json()
