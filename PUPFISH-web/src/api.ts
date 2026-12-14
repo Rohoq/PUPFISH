@@ -6,6 +6,9 @@ export type Game = {
     aggregated_rating: number
     steam_app_id: string | null
     cover_url: string | null
+    critic_rating: number | null          // 0-10
+    community_rating: number | null       // 0-10
+    community_rating_count: number
   }
   
   export type LibraryEntry = {
@@ -102,11 +105,22 @@ export type Game = {
   }
   
   // ---------- gry ----------
-  export async function fetchGames(q = '', page = 1): Promise<Paged<Game>> {
-    const res = await fetch(`/api/games/?search=${encodeURIComponent(q)}&page=${page}`)
-    if (!res.ok) throw new Error(`Błąd ${res.status}`)
-    return res.json()
-  }
+export type GameSort = 'critics' | 'players'
+
+export type GameOrder = 'desc' | 'asc'
+
+export async function fetchGames(
+  q = '',
+  page = 1,
+  sort: GameSort = 'critics',
+  order: GameOrder = 'desc',
+): Promise<Paged<Game>> {
+  const res = await fetch(
+    `/api/games/?search=${encodeURIComponent(q)}&page=${page}&sort=${sort}&order=${order}`,
+  )
+  if (!res.ok) throw new Error(`Błąd ${res.status}`)
+  return res.json()
+}
   
   // ---------- biblioteka ----------
   export async function fetchLibrary(): Promise<LibraryEntry[]> {
@@ -136,6 +150,15 @@ export type Game = {
       method: 'PATCH',
       body: JSON.stringify({ state }),
     })
+    if (!res.ok) throw new Error(await readError(res))
+  }
+
+  export async function updateLibraryRating(id: number, rating: number | null) {
+    const res = await authFetch(`/api/library/${id}/`, {
+      method: 'PATCH',
+      body: JSON.stringify({ rating }),
+    })
+    if (res.status === 401) throw new Error('UNAUTHORIZED')
     if (!res.ok) throw new Error(await readError(res))
   }
   

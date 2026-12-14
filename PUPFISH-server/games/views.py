@@ -34,6 +34,15 @@ class GameListView(generics.ListAPIView):
             return queryset.filter(community_rating__isnull=False, community_rating_count__gt=0).order_by(
                 "-community_rating", "-community_rating_count", "id"
             )[:10]
+        from django.db.models import F
+
+        sort = self.request.query_params.get("sort")
+        if sort == "critics":
+            return queryset.filter(aggregated_rating_count__gt=0).order_by(
+                "-aggregated_rating", "-aggregated_rating_count", "id")
+        if sort == "players":
+            return queryset.filter(community_rating__isnull=False, community_rating_count__gt=0).order_by(
+                "-community_rating", "-community_rating_count", "id")
         return queryset
 
 

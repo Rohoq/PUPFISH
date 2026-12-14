@@ -4,3 +4,6 @@ export const fmtDate = (iso: string) =>
 // skala na 10
 export const fmtRating100 = (value: number | null | undefined) =>
   value == null ? 'Brak ocen' : `${(value / 10).toFixed(1)}/10`
+
+export const fmt10 = (n: number) =>
+    n.toLocaleString('pl-PL', { maximumFractionDigits: 1 })

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import {
-  fetchLibrary, removeFromLibrary, updateLibraryState, thumb,
+  fetchLibrary, removeFromLibrary, updateLibraryState, updateLibraryRating, thumb,
   STATE_LABELS, type LibraryEntry,
 } from '../api'
 
@@ -25,6 +25,11 @@ export default function Library() {
     await updateLibraryState(id, state)
     setItems((prev) => prev.map((i) => (i.id === id ? { ...i, state } : i)))
   }
+
+  async function changeRating(id: number, rating: number | null) {
+  await updateLibraryRating(id, rating)
+  setItems((prev) => prev.map((i) => (i.id === id ? { ...i, rating } : i)))
+}
 
   async function remove(id: number) {
     await removeFromLibrary(id)
@@ -51,6 +56,12 @@ export default function Library() {
             <select value={i.state} onChange={(e) => changeState(i.id, e.target.value as LibraryEntry['state'])}>
               {Object.entries(STATE_LABELS).map(([v, label]) => (
                 <option key={v} value={v}>{label}</option>
+              ))}
+            </select>
+            <select value={i.rating ?? ''} onChange={(e) => changeRating(i.id, e.target.value ? Number(e.target.value) : null)}>
+              <option value="">Bez oceny</option>
+              {Array.from({ length: 10 }, (_, n) => n + 1).map((n) => (
+                <option key={n} value={n}>{n}/10</option>
               ))}
             </select>
             <button className="btn-small danger" onClick={() => remove(i.id)}>Usuń</button>
