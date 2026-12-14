@@ -6,10 +6,12 @@ import Library from './pages/Library'
 import Profile from './pages/Profile'
 import Friends from './pages/Friends'
 import Forum from './pages/Forum'
+import Rankings from './pages/Rankings'
 import PostDetail from './pages/PostDetail'
 import NewPost from './pages/NewPost'
 import Login from './pages/Login'
 import Register from './pages/Register'
+import Achievements from './pages/Achievements'
 
 export default function App() {
   return (
@@ -20,7 +22,9 @@ export default function App() {
         <Route path="/dyskusje" element={<Forum />} />
         <Route path="/dyskusje/nowy" element={<NewPost />} />
         <Route path="/dyskusje/:id" element={<PostDetail />} />
+        <Route path="/rankingi" element={<Rankings />} />
         <Route path="/biblioteka" element={<Library />} />
+        <Route path="/osiagniecia" element={<Achievements />} />
         <Route path="/profil" element={<Profile />} />
         <Route path="/znajomi" element={<Friends />} />
       </Route>

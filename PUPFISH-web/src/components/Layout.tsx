@@ -4,8 +4,9 @@ const links = [
   { to: '/', label: 'Start', end: true },
   { to: '/odkrywaj', label: 'Odkrywaj' },
   { to: '/dyskusje', label: 'Dyskusje' },
+  { to: '/rankingi', label: 'Rankingi' },
   { to: '/biblioteka', label: 'Biblioteka' },
-  { to: '/profil', label: 'Profil' },
+  { to: '/osiagniecia', label: 'Osiągnięcia' },
 ]
 
 export default function Layout() {
@@ -18,6 +19,14 @@ export default function Layout() {
             {l.label}
           </NavLink>
         ))}
+        <NavLink
+          to="/profil"
+          aria-label="Profil"
+          title="Profil"
+          className={({ isActive }) => `nav-profile ${isActive ? 'active' : ''}`}
+        >
+          👤
+        </NavLink>
       </nav>
       <Outlet />
     </>

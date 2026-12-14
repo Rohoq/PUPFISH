@@ -22,7 +22,7 @@ from rest_framework_simplejwt.views import TokenRefreshView
 from user.login import LoginView
 
 from user.views import RegisterView
-from games.views import GameDetailView, GameListView, GameNewsView, GameThumbnailView, RecommendationsView
+from games.views import GameDetailView, GameListView, GameNewsView, GameThumbnailView, RecommendationsView, TopRatedView
 from libraries.views import LibrariesViewSet
 from platforms.views import PlatformViewSet
 from game_platform.views import GamePlatformViewSet
@@ -50,6 +50,7 @@ urlpatterns = [
     path("api/games/", GameListView.as_view(), name="game-list"),
     path("api/games/<int:pk>/", GameDetailView.as_view(), name="game-detail"),
     path("api/recommendations/", RecommendationsView.as_view(), name="recommendations"),
+    path("api/rankings/top-rated/", TopRatedView.as_view(), name="rankings-top-rated"),
     path("api/games/<int:pk>/news/", GameNewsView.as_view(), name="game-news"),
     path(
         "api/games/<int:pk>/thumbnail/",
@@ -63,6 +64,7 @@ urlpatterns = [
     ),
     # Relacje specyficzne użytkownika
     path("api/users/", include("user.urls")),
+    path("api/achievements/", include("achievements.urls")),
     # Wszystkie zasoby DRF Routera
     path("api/", include(router.urls)),
 ]

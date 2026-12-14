@@ -22,6 +22,10 @@ export default function Register() {
 
   return (
     <main className="container">
+      <Link to="/" className="back-home">
+        ← Strona główna
+      </Link>
+
       <h2>Załóż konto</h2>
       <form onSubmit={onSubmit} style={{ display: 'grid', gap: 12, maxWidth: 360 }}>
         <input className="search" placeholder="Login" value={username} onChange={(e) => setUsername(e.target.value)} />

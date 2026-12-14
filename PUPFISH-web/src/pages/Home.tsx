@@ -69,9 +69,11 @@ export default function Home() {
                   <p className="muted">{r.recommendation_reason}</p>
                   <div className="rec-rating">
                     <span className="muted">Krytycy IGDB</span>
-                    <strong>
-                      {r.critic_rating ? `${Math.round(r.critic_rating)}/100` : 'Brak ocen'}
-                    </strong>
+                    {r.critic_rating != null ? (
+                      <span className="rec-score">{r.critic_rating.toFixed(1)}/10</span>
+                    ) : (
+                      <span className="rec-score none">Brak ocen</span>
+                    )}
                   </div>
                 </div>
               </article>

@@ -3,7 +3,7 @@ import hashlib
 from django.core.cache import cache
 from django.http import HttpResponse, HttpResponseRedirect
 from django.shortcuts import get_object_or_404
-from rest_framework import filters, generics, status
+from rest_framework import filters, generics, serializers, status
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -29,13 +29,30 @@ class GameListView(generics.ListAPIView):
 
     def filter_queryset(self, queryset):
         queryset = super().filter_queryset(queryset)
+
         if self.request.query_params.get("top") == "10":
             # Only Pupfish votes determine the community ranking.
             return queryset.filter(community_rating__isnull=False, community_rating_count__gt=0).order_by(
                 "-community_rating", "-community_rating_count", "id"
             )[:10]
-        return queryset
 
+        sort = self.request.query_params.get("sort")
+        order = self.request.query_params.get("order", "desc")
+
+        # Kierunek sortowania ocen
+        prefix = "" if order == "asc" else "-"
+
+        if sort == "critics":
+            return queryset.filter(aggregated_rating_count__gt=0).order_by(
+                f"{prefix}aggregated_rating", "-aggregated_rating_count", "id"
+            )
+
+        if sort == "players":
+            return queryset.filter(community_rating__isnull=False, community_rating_count__gt=0).order_by(
+                f"{prefix}community_rating", "-community_rating_count", "id"
+            )
+
+        return queryset
 
 class GameDetailView(generics.RetrieveAPIView):
     serializer_class = GameSerializer
@@ -218,3 +235,21 @@ class GameThumbnailView(APIView):
                 return HttpResponseRedirect(cover_url)
         except requests.RequestException:
             return HttpResponseRedirect(cover_url)
+
+class RankingGameSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Game
+        fields = ["id", "name", "release_date", "rating", "rating_count", "cover_url"]
+
+
+class TopRatedView(generics.ListAPIView):
+    serializer_class = RankingGameSerializer
+    permission_classes = [AllowAny]
+    pagination_class = None
+
+    def get_queryset(self):
+        return Game.objects.filter(
+            canonical_game__isnull=True,   # bez duplikatów edycji
+            rating__isnull=False,
+            rating_count__gte=50,          # odsiewa gry z garstką ocen
+        ).order_by("-rating", "-rating_count", "id")[:50]
