@@ -37,3 +37,8 @@ pupfish_mobile/android/local.properties
 
 # Local agent
 agent/
+
+# Generated and temporary directories
+docs/
+output/
+tmp/
