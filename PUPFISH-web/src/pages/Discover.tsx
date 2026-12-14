@@ -67,7 +67,7 @@ export default function Discover() {
     }
   }, [])
 
-  // nowe wyszukiwanie lub zmiana sortowania -> strona 1
+  // Nowe wyszukiwanie lub zmiana sortowania
   useEffect(() => {
     let cancelled = false
 
@@ -186,30 +186,60 @@ export default function Discover() {
           const adding = addingIds.has(g.id)
 
           return (
-            <article key={g.id} className="card">
-              <img src={thumb(g.id, g.cover_url)} alt={g.name} loading="lazy" />
+            <article
+              key={g.id}
+              className="card clickable-game-card"
+              tabIndex={0}
+              role="link"
+              aria-label={`Otwórz profil gry ${g.name}`}
+              onClick={() => navigate(`/gry/${g.id}`)}
+              onKeyDown={(e) => {
+                if (e.target === e.currentTarget && e.key === 'Enter') {
+                  navigate(`/gry/${g.id}`)
+                }
+              }}
+            >
+              <img
+                src={thumb(g.id, g.cover_url)}
+                alt={g.name}
+                loading="lazy"
+              />
+
               <strong>{g.name}</strong>
-              <div className="muted">Premiera: {g.release_date}</div>
+
+              <div className="muted">
+                Premiera: {g.release_date}
+              </div>
+
               <Rating g={g} sort={sort} />
 
-              <button
-                className={`btn-small ${inLibrary ? 'already-added' : ''}`}
-                disabled={inLibrary || adding || libraryLoading}
-                onClick={() => add(g)}
+              <div
+                className="game-card-action"
+                onClick={(e) => e.stopPropagation()}
               >
-                {inLibrary
-                  ? '✓ Już dodana'
-                  : adding
-                    ? 'Dodawanie…'
-                    : '+ Do biblioteki'}
-              </button>
+                <button
+                  className={`btn-small ${inLibrary ? 'already-added' : ''}`}
+                  disabled={inLibrary || adding || libraryLoading}
+                  onClick={() => add(g)}
+                >
+                  {inLibrary
+                    ? '✓ Już dodana'
+                    : adding
+                      ? 'Dodawanie…'
+                      : '+ Do biblioteki'}
+                </button>
+              </div>
             </article>
           )
         })}
       </div>
 
       {hasMore && (
-        <button className="btn-small" style={{ marginTop: 24 }} onClick={loadMore}>
+        <button
+          className="btn-small"
+          style={{ marginTop: 24 }}
+          onClick={loadMore}
+        >
           Pokaż więcej
         </button>
       )}

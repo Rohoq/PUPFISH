@@ -396,3 +396,76 @@ export async function fetchAchievements(): Promise<AchievementsData> {
 
   return res.json()
 }
+
+// ---------- profil gry ----------
+
+export type GamePlatform = {
+  id: number
+  game: number
+  game_name: string
+  platform: number
+  platform_name: string
+}
+
+export async function fetchGame(id: number): Promise<Game> {
+  const res = await fetch(`/api/games/${id}/`)
+
+  if (!res.ok) throw new Error(await readError(res))
+
+  return res.json()
+}
+
+export async function fetchGamePlatforms(gameId: number): Promise<GamePlatform[]> {
+  const all: GamePlatform[] = []
+
+  for (let page = 1; ; page++) {
+    const res = await fetch(
+      `/api/game-platforms/?game=${gameId}&page=${page}`
+    )
+
+    if (!res.ok) throw new Error(await readError(res))
+
+    const data = await res.json()
+
+    if (Array.isArray(data)) return data
+
+    all.push(...data.results)
+
+    if (!data.next) return all
+  }
+}
+
+export const fetchGamePosts = (gameId: number) =>
+  fetchAllAuth<ForumPost>(`/api/posts/?game=${gameId}`)
+
+// ---------- posty ze Steam ----------
+
+export type SteamNews = {
+  gid: string
+  title: string
+  url: string
+  author: string
+  contents: string
+  date: number
+  feedlabel: string
+  feedname: string
+}
+
+export type SteamNewsResponse = {
+  game: string
+  steam_app_id: string
+  news: SteamNews[]
+}
+
+export async function fetchGameNews(
+  gameId: number,
+  count = 10
+): Promise<SteamNewsResponse> {
+  const res = await fetch(
+    `/api/games/${gameId}/news/?count=${count}`
+  )
+
+  if (!res.ok) throw new Error(await readError(res))
+
+  return res.json()
+}
