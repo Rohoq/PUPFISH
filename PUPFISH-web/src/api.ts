@@ -141,8 +141,17 @@ export async function fetchGames(
       method: 'POST',
       body: JSON.stringify({ game: gameId, state }),
     })
+  
     if (res.status === 401) throw new Error('UNAUTHORIZED')
-    if (res.status === 400) throw new Error('Ta gra jest już w Twojej bibliotece')
+  
+    if (res.status === 400) {
+      const data = await res.clone().json().catch(() => null)
+  
+      if (data?.code === 'already_in_library') {
+        throw new Error('ALREADY_IN_LIBRARY')
+      }
+    }
+  
     if (!res.ok) throw new Error(await readError(res))
   }
   

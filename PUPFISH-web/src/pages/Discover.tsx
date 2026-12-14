@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { addToLibrary, fetchGames, thumb, type Game, type GameSort, type GameOrder } from '../api'
+import {
+  addToLibrary, fetchGames, fetchLibrary, isLoggedIn,
+  thumb, type Game, type GameSort, type GameOrder,
+} from '../api'
 import { fmt10 } from '../utils'
 
 const SORTS: { id: GameSort; label: string }[] = [
@@ -33,7 +36,36 @@ export default function Discover() {
   const [hasMore, setHasMore] = useState(false)
   const [error, setError] = useState('')
   const [info, setInfo] = useState('')
+  const [libraryIds, setLibraryIds] = useState<Set<number>>(new Set())
+  const [addingIds, setAddingIds] = useState<Set<number>>(new Set())
+  const [libraryLoading, setLibraryLoading] = useState(isLoggedIn())
   const navigate = useNavigate()
+
+  // Pobieranie gier znajdujących się w bibliotece
+  useEffect(() => {
+    if (!isLoggedIn()) return
+
+    let cancelled = false
+
+    fetchLibrary()
+      .then((items) => {
+        if (!cancelled) {
+          setLibraryIds(new Set(items.map((i) => i.game)))
+        }
+      })
+      .catch((e: Error) => {
+        if (!cancelled && e.message !== 'UNAUTHORIZED') {
+          setInfo(e.message)
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setLibraryLoading(false)
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [])
 
   // nowe wyszukiwanie lub zmiana sortowania -> strona 1
   useEffect(() => {
@@ -72,14 +104,35 @@ export default function Discover() {
   }
 
   async function add(g: Game) {
+    if (!isLoggedIn()) {
+      navigate('/login')
+      return
+    }
+
+    if (libraryIds.has(g.id) || addingIds.has(g.id)) return
+
     setInfo('')
+    setAddingIds((prev) => new Set([...prev, g.id]))
+
     try {
       await addToLibrary(g.id)
-      setInfo(`Dodano „${g.name}” do biblioteki`)
+      setLibraryIds((prev) => new Set([...prev, g.id]))
     } catch (e) {
       const msg = (e as Error).message
-      if (msg === 'UNAUTHORIZED') navigate('/login')
-      else setInfo(msg)
+
+      if (msg === 'UNAUTHORIZED') {
+        navigate('/login')
+      } else if (msg === 'ALREADY_IN_LIBRARY') {
+        setLibraryIds((prev) => new Set([...prev, g.id]))
+      } else {
+        setInfo(msg)
+      }
+    } finally {
+      setAddingIds((prev) => {
+        const next = new Set(prev)
+        next.delete(g.id)
+        return next
+      })
     }
   }
 
@@ -87,6 +140,7 @@ export default function Discover() {
     <main className="container">
       <Link to="/" className="back">← Odkrywaj gry</Link>
       <p className="muted">Znajdź swoją następną grę</p>
+
       <input
         className="search"
         placeholder="Szukaj po nazwie"
@@ -127,17 +181,31 @@ export default function Discover() {
       {info && <p className="muted">{info}</p>}
 
       <div className="grid">
-        {games.map((g) => (
-          <article key={g.id} className="card">
-            <img src={thumb(g.id, g.cover_url)} alt={g.name} loading="lazy" />
-            <strong>{g.name}</strong>
-            <div className="muted">Premiera: {g.release_date}</div>
-            <Rating g={g} sort={sort} />
-            <button className="btn-small" onClick={() => add(g)}>
-              + Do biblioteki
-            </button>
-          </article>
-        ))}
+        {games.map((g) => {
+          const inLibrary = libraryIds.has(g.id)
+          const adding = addingIds.has(g.id)
+
+          return (
+            <article key={g.id} className="card">
+              <img src={thumb(g.id, g.cover_url)} alt={g.name} loading="lazy" />
+              <strong>{g.name}</strong>
+              <div className="muted">Premiera: {g.release_date}</div>
+              <Rating g={g} sort={sort} />
+
+              <button
+                className={`btn-small ${inLibrary ? 'already-added' : ''}`}
+                disabled={inLibrary || adding || libraryLoading}
+                onClick={() => add(g)}
+              >
+                {inLibrary
+                  ? '✓ Już dodana'
+                  : adding
+                    ? 'Dodawanie…'
+                    : '+ Do biblioteki'}
+              </button>
+            </article>
+          )
+        })}
       </div>
 
       {hasMore && (

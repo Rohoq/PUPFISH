@@ -78,6 +78,10 @@ a.btn-small { display: inline-block; text-decoration: none; }
 .card .btn-small { margin-top: 6px; }
 .card > :has(+ .btn-small) { margin-top: auto; }
 
+/* przycisk gry dodanej do biblioteki */
+.btn-small.already-added { background: #d1fae5; color: #047857; cursor: default; opacity: 1; }
+.btn-small:disabled:not(.already-added) { opacity: 0.6; cursor: not-allowed; }
+
 /* statystyki biblioteki */
 .library-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 16px 0; }
 
