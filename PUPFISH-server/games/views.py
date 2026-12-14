@@ -29,22 +29,30 @@ class GameListView(generics.ListAPIView):
 
     def filter_queryset(self, queryset):
         queryset = super().filter_queryset(queryset)
+
         if self.request.query_params.get("top") == "10":
             # Only Pupfish votes determine the community ranking.
             return queryset.filter(community_rating__isnull=False, community_rating_count__gt=0).order_by(
                 "-community_rating", "-community_rating_count", "id"
             )[:10]
-        from django.db.models import F
 
         sort = self.request.query_params.get("sort")
+        order = self.request.query_params.get("order", "desc")
+
+        # Kierunek sortowania ocen
+        prefix = "" if order == "asc" else "-"
+
         if sort == "critics":
             return queryset.filter(aggregated_rating_count__gt=0).order_by(
-                "-aggregated_rating", "-aggregated_rating_count", "id")
+                f"{prefix}aggregated_rating", "-aggregated_rating_count", "id"
+            )
+
         if sort == "players":
             return queryset.filter(community_rating__isnull=False, community_rating_count__gt=0).order_by(
-                "-community_rating", "-community_rating_count", "id")
-        return queryset
+                f"{prefix}community_rating", "-community_rating_count", "id"
+            )
 
+        return queryset
 
 class GameDetailView(generics.RetrieveAPIView):
     serializer_class = GameSerializer

@@ -29,6 +29,12 @@ a.btn-small { display: inline-block; text-decoration: none; }
 .chip { border: 1px solid #d1d5db; background: #fff; padding: 6px 14px; border-radius: 999px; cursor: pointer; }
 .chip.active { background: #d1fae5; color: #047857; border-color: #6ee7b7; }
 
+/* kierunek sortowania */
+.sort-order { display: inline-flex; align-items: center; justify-content: center; align-self: center; width: 24px; height: 28px; padding: 0; background: transparent; border: none; cursor: pointer; }
+.sort-triangle { width: 0; height: 0; border-left: 5px solid transparent; border-right: 5px solid transparent; border-top: 6px solid #12a37f; transition: transform .2s ease; }
+.sort-order.ascending .sort-triangle { transform: rotate(180deg); }
+.sort-order:hover .sort-triangle { opacity: .7; }
+
 /* home page */
 .banner { background: #12a37f; color: #fff; border-radius: 16px; padding: 24px; margin: 24px 0; }
 .list { display: flex; flex-direction: column; gap: 8px; }
