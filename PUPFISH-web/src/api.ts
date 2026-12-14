@@ -6,6 +6,9 @@ export type Game = {
     aggregated_rating: number
     steam_app_id: string | null
     cover_url: string | null
+    critic_rating: number | null          // 0-10
+    community_rating: number | null       // 0-10
+    community_rating_count: number
   }
   
   export type LibraryEntry = {
@@ -16,6 +19,7 @@ export type Game = {
     game_cover_url: string | null
     rating: number | null
     state: 'playing' | 'completed' | 'dropped'
+    is_favorite: boolean
   }
   
   export type Paged<T> = {
@@ -102,11 +106,22 @@ export type Game = {
   }
   
   // ---------- gry ----------
-  export async function fetchGames(q = '', page = 1): Promise<Paged<Game>> {
-    const res = await fetch(`/api/games/?search=${encodeURIComponent(q)}&page=${page}`)
-    if (!res.ok) throw new Error(`Błąd ${res.status}`)
-    return res.json()
-  }
+export type GameSort = 'critics' | 'players'
+
+export type GameOrder = 'desc' | 'asc'
+
+export async function fetchGames(
+  q = '',
+  page = 1,
+  sort: GameSort = 'critics',
+  order: GameOrder = 'desc',
+): Promise<Paged<Game>> {
+  const res = await fetch(
+    `/api/games/?search=${encodeURIComponent(q)}&page=${page}&sort=${sort}&order=${order}`,
+  )
+  if (!res.ok) throw new Error(`Błąd ${res.status}`)
+  return res.json()
+}
   
   // ---------- biblioteka ----------
   export async function fetchLibrary(): Promise<LibraryEntry[]> {
@@ -138,7 +153,31 @@ export type Game = {
     })
     if (!res.ok) throw new Error(await readError(res))
   }
+
+  export async function updateLibraryRating(id: number, rating: number | null) {
+    const res = await authFetch(`/api/library/${id}/`, {
+      method: 'PATCH',
+      body: JSON.stringify({ rating }),
+    })
+    if (res.status === 401) throw new Error('UNAUTHORIZED')
+    if (!res.ok) throw new Error(await readError(res))
+  }
   
+  export async function updateLibraryFavorite(
+    id: number,
+    isFavorite: boolean
+  ): Promise<LibraryEntry> {
+    const res = await authFetch(`/api/library/${id}/`, {
+      method: 'PATCH',
+      body: JSON.stringify({ is_favorite: isFavorite }),
+    })
+  
+    if (res.status === 401) throw new Error('UNAUTHORIZED')
+    if (!res.ok) throw new Error(await readError(res))
+  
+    return res.json()
+  }
+
   export async function removeFromLibrary(id: number) {
     const res = await authFetch(`/api/library/${id}/`, { method: 'DELETE' })
     if (!res.ok) throw new Error(await readError(res))
@@ -299,4 +338,52 @@ export async function fetchRecommendations(): Promise<Recommendation[]> {
   if (!res.ok) throw new Error(await readError(res))
   const data = await res.json()
   return Array.isArray(data) ? data : data.results ?? []
+}
+
+// rankingi
+export type RankedGame = {
+  id: number
+  name: string
+  release_date: string
+  rating: number
+  rating_count: number
+  cover_url: string | null
+}
+
+export async function fetchTopRated(): Promise<RankedGame[]> {
+  const res = await fetch('/api/rankings/top-rated/')
+  if (!res.ok) throw new Error(`Błąd ${res.status}`)
+  const data = await res.json()
+  return Array.isArray(data) ? data : data.results ?? []
+}
+
+// ---------- osiągnięcia ----------
+
+export type Achievement = {
+  key: string
+  title: string
+  description: string
+  category: 'library' | 'ratings' | 'forum' | 'social'
+  metric: string
+  target: number
+  icon: string
+  color: string
+  progress: number
+  unlocked: boolean
+  unlocked_at: string | null
+}
+
+export type AchievementsData = {
+  total: number
+  unlocked_count: number
+  achievements: Achievement[]
+}
+
+export async function fetchAchievements(): Promise<AchievementsData> {
+  const res = await authFetch('/api/achievements/')
+
+  if (res.status === 401) throw new Error('UNAUTHORIZED')
+  if (!res.ok) throw new Error(await readError(res))
+
+  return res.json()
 }

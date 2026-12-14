@@ -14,6 +14,8 @@ a { color: inherit; text-decoration: none; }
 .topnav a.active { background: #d1fae5; color: #047857; font-weight: 600; }
 .topnav-logo { display: flex; align-items: center; gap: 8px; font-weight: 700; margin-right: auto; color: #0e7490; }
 .logo-img { height: 32px; width: auto; display: block; }
+.topnav .nav-profile { margin-left: auto; width: 40px; height: 40px; padding: 0; display: grid; place-items: center; font-size: 20px; background: #ecfeff; border-radius: 50%; }
+.topnav .nav-profile.active { background: #d1fae5; outline: 2px solid #6ee7b7; }
 
 /* przyciski, formularze, tagi */
 .btn { display: inline-block; background: #fff; color: #12a37f; padding: 8px 20px; border-radius: 999px; margin-top: 8px; }
@@ -26,6 +28,16 @@ a.btn-small { display: inline-block; text-decoration: none; }
 .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
 .chip { border: 1px solid #d1d5db; background: #fff; padding: 6px 14px; border-radius: 999px; cursor: pointer; }
 .chip.active { background: #d1fae5; color: #047857; border-color: #6ee7b7; }
+
+/* powrót na stronę główną */
+.back-home { display: inline-flex; align-items: center; gap: 6px; background: #d1fae5; color: #047857; padding: 6px 14px; border-radius: 999px; font-size: 14px; font-weight: 600; margin-bottom: 8px; transition: background .15s ease; }
+.back-home:hover { background: #a7f3d0; }
+
+/* kierunek sortowania */
+.sort-order { display: inline-flex; align-items: center; justify-content: center; align-self: center; width: 24px; height: 28px; padding: 0; background: transparent; border: none; cursor: pointer; }
+.sort-triangle { width: 0; height: 0; border-left: 5px solid transparent; border-right: 5px solid transparent; border-top: 6px solid #12a37f; transition: transform .2s ease; }
+.sort-order.ascending .sort-triangle { transform: rotate(180deg); }
+.sort-order:hover .sort-triangle { opacity: .7; }
 
 /* home page */
 .banner { background: #12a37f; color: #fff; border-radius: 16px; padding: 24px; margin: 24px 0; }
@@ -66,12 +78,111 @@ a.btn-small { display: inline-block; text-decoration: none; }
 .card .btn-small { margin-top: 6px; }
 .card > :has(+ .btn-small) { margin-top: auto; }
 
+/* statystyki biblioteki */
+.library-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 16px 0; }
+
+.library-stat { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; background: #fff; border: 1px solid #e5e7eb; border-radius: 16px; padding: 18px 12px; }
+
+.library-stat-icon { font-size: 24px; line-height: 1.2; }
+.library-stat-count { font-size: 30px; line-height: 1.2; }
+.library-stat-label { font-size: 14px; color: #6b7280; text-align: center; }
+
+.library-stat.all { color: #0e7490; }
+.library-stat.playing { color: #12a37f; }
+.library-stat.completed { color: #047857; }
+.library-stat.dropped { color: #b91c1c; }
+
+/* postęp kolekcji */
+.library-progress { background: #fff; border: 1px solid #e5e7eb; border-radius: 16px; padding: 16px 20px; margin-bottom: 24px; }
+
+.library-progress-head { display: flex; align-items: center; justify-content: space-between; font-size: 14px; }
+.library-progress-head span { color: #047857; font-weight: 700; }
+
+.library-progress-track { height: 8px; background: #e5e7eb; border-radius: 999px; overflow: hidden; margin: 12px 0 8px; }
+.library-progress-fill { height: 100%; background: #12a37f; border-radius: 999px; transition: width .3s ease; }
+
+/* pusta kategoria biblioteki */
+.library-empty { background: #fff; border-radius: 16px; padding: 32px; text-align: center; color: #6b7280; }
+.library-empty span { font-size: 32px; }
+.library-empty p { margin: 8px 0 0; font-size: 14px; }
+
+/* biblioteka na mniejszych ekranach */
+@media (max-width: 600px) {
+  .library-stats { grid-template-columns: repeat(2, 1fr); }
+}
+
 /* profil */
-.profile-card { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; background: #fff; border-radius: 16px; padding: 20px; margin: 16px 0 32px; }
-.avatar { font-size: 32px; width: 56px; height: 56px; display: grid; place-items: center; background: #ecfeff; border-radius: 50%; }
-.profile-actions { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+.profile-card { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; background: linear-gradient(110deg, #e0f7ef, #f7fcfa); border: 1px solid #b6e5d3; border-radius: 16px; padding: 24px; margin: 16px 0 32px; }
+
+.avatar { font-size: 34px; width: 70px; height: 70px; display: grid; place-items: center; background: #fff; border: 2px solid #a7f3d0; border-radius: 50%; flex-shrink: 0; }
+
+.profile-info { flex: 1; min-width: 0; }
+.profile-info h2 { margin: 0; color: #134e4a; }
+
+.profile-edit { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+.profile-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
 .profile-game { gap: 16px; }
 .profile-game img { width: 56px; height: 76px; object-fit: cover; border-radius: 8px; }
+
+/* nagłówki sekcji profilu */
+.profile-section-title { font-size: 22px; margin: 28px 0 16px; }
+
+.profile-section-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 28px 0 16px; }
+
+.profile-section-head h2 { font-size: 22px; margin: 0; }
+.profile-section-head .back-home { margin: 0; }
+
+/* statystyki gracza */
+.profile-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+
+.profile-stat { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; background: #fff; border: 1px solid #e5e7eb; border-radius: 16px; padding: 20px 12px; }
+
+.profile-stat-icon { font-size: 26px; color: #12a37f; line-height: 1.2; }
+
+.profile-stat-count { font-size: 30px; color: #047857; line-height: 1.2; }
+
+.profile-stat-label { font-size: 14px; color: #6b7280; text-align: center; }
+
+/* ulubione gry */
+.favorites-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+
+.favorite-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; background: #fafcfb; border: 1px dashed #b6d5c8; border-radius: 16px; min-height: 220px; padding: 16px; color: #6b7280; font-size: 14px; text-align: center; }
+
+.favorite-plus { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: #e0f5ec; color: #12a37f; font-size: 28px; font-weight: 400; }
+
+/* interakcja z ulubionymi grami */
+.favorite-empty { cursor: pointer; font-family: inherit; transition: background 0.2s, border-color 0.2s; }
+.favorite-empty:hover { background: #ecfdf5; border-color: #12a37f; }
+.favorite-empty:disabled { opacity: 0.6; cursor: not-allowed; }
+
+.favorite-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+.favorite-card img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 10px; }
+.favorite-card-footer { display: flex; align-items: center; justify-content: space-between; margin-top: auto; }
+.favorite-label { color: #047857; font-size: 13px; }
+.favorite-remove { border: none; background: #fee2e2; color: #b91c1c; border-radius: 50%; width: 30px; height: 30px; font-size: 22px; cursor: pointer; display: grid; place-items: center; }
+.favorite-remove:hover { background: #fecaca; }
+
+/* okno wyboru ulubionej gry */
+.favorite-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.35); z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 20px; }
+.favorite-modal { background: #fff; border-radius: 20px; padding: 24px; width: 100%; max-width: 500px; max-height: 85vh; overflow-y: auto; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15); box-sizing: border-box; }
+.favorite-modal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.favorite-modal-head h2 { margin: 0; font-size: 22px; }
+.favorite-modal .search { width: 100%; box-sizing: border-box; margin: 12px 0; }
+.favorite-picker-list { display: flex; flex-direction: column; gap: 8px; max-height: 350px; overflow-y: auto; }
+.favorite-picker-row { display: flex; align-items: center; gap: 12px; background: #f6f7f8; border-radius: 12px; padding: 10px; }
+.favorite-picker-row img { width: 44px; height: 60px; object-fit: cover; border-radius: 6px; }
+.favorite-picker-row strong { flex: 1; font-size: 14px; }
+
+/* profil na mniejszych ekranach */
+@media (max-width: 600px) {
+  .profile-stats { grid-template-columns: repeat(2, 1fr); }
+  .favorites-grid { grid-template-columns: 1fr; }
+  .profile-actions { margin-left: 0; }
+  .profile-card { padding: 16px; }
+  .favorite-empty { min-height: 160px; }
+}
 
 /* forum */
 .forum-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 8px; }
@@ -96,3 +207,76 @@ textarea.field { resize: vertical; }
 
 .comment { align-items: flex-start; gap: 12px; }
 .comment p { margin: 4px 0 0; }
+
+/* rankingi */
+.rank-title { margin: 4px 0 8px; }
+
+.rank-list { list-style: none; margin: 20px 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+
+.rank-row { display: flex; align-items: center; gap: 14px; background: #fff; border: 1px solid #e5e7eb; border-radius: 14px; padding: 10px 16px 10px 12px; transition: border-color .15s, box-shadow .15s, transform .15s; }
+.rank-row:hover { border-color: #6ee7b7; box-shadow: 0 4px 14px rgba(14, 116, 144, .08); transform: translateY(-1px); }
+
+.rank-pos { width: 34px; height: 34px; display: grid; place-items: center; flex-shrink: 0; border-radius: 50%; background: #f3f4f6; color: #6b7280; font-weight: 700; font-size: 15px; }
+.rank-pos.top { background: #d1fae5; color: #047857; }
+
+.rank-row img { width: 44px; height: 58px; object-fit: cover; border-radius: 8px; background: #e5e7eb; flex-shrink: 0; }
+
+.rank-info { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.rank-info strong { color: #0b3b4a; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.rank-score { background: #d1fae5; color: #047857; font-weight: 700; padding: 4px 12px; border-radius: 999px; white-space: nowrap; flex-shrink: 0; }
+
+/* osiągnięcia - podsumowanie */
+.achievements-summary { background: linear-gradient(110deg, #e0f7ef, #f7fcfa); border: 1px solid #b6e5d3; border-radius: 16px; padding: 20px; margin: 20px 0; }
+.achievements-summary-head { display: flex; align-items: center; gap: 16px; margin-bottom: 16px; }
+.achievements-summary-icon { display: grid; place-items: center; width: 56px; height: 56px; background: #fff; border-radius: 50%; font-size: 30px; flex-shrink: 0; }
+.achievements-summary-info { flex: 1; }
+.achievements-summary-info h2 { margin: 0; font-size: 20px; color: #134e4a; }
+.achievements-summary-info p { margin: 4px 0 0; }
+.achievements-percentage { font-size: 28px; color: #047857; }
+
+/* kategorie i kafelki osiągnięć */
+.achievement-category { margin: 28px 0; }
+.achievement-category h2 { font-size: 21px; margin: 0 0 14px; }
+.achievement-list { display: flex; flex-direction: column; gap: 12px; }
+.achievement-card { display: flex; align-items: center; gap: 16px; padding: 10px 16px 10px 10px; background: #eef0f1; border: 1px solid #e0e3e5; border-radius: 16px; }
+.achievement-card.unlocked { background: #e0f5ec; border-color: #b6e5d3; }
+.achievement-content { flex: 1; min-width: 0; background: #fff; border-radius: 12px; padding: 14px 18px; }
+.achievement-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 16px; }
+.achievement-description { font-size: 14px; color: #6b7280; margin: 5px 0 12px; }
+.achievement-check { color: #12a37f; font-size: 19px; font-weight: 700; }
+.achievement-progress-row { display: flex; align-items: center; gap: 12px; }
+.achievement-progress-track { flex: 1; height: 9px; background: #e5e7eb; border-radius: 999px; overflow: hidden; }
+.achievement-progress-fill { height: 100%; background: #12a37f; border-radius: 999px; transition: width 0.3s ease; }
+.achievement-progress-value { min-width: 38px; text-align: right; font-size: 12px; color: #6b7280; font-weight: 600; }
+.achievements-empty { background: #fff; border-radius: 16px; padding: 24px; text-align: center; margin: 20px 0; }
+
+/* okrągłe odznaki */
+.achievement-badge { width: 76px; height: 76px; border: 3px solid #d1d5db; border-radius: 50%; display: grid; place-items: center; background: #e5e7eb; flex-shrink: 0; box-sizing: border-box; }
+.achievement-badge span { font-size: 32px; line-height: 1; }
+.achievement-badge.locked span { filter: grayscale(1); opacity: 0.45; }
+.achievement-badge.unlocked.green { background: #d1fae5; border-color: #6ee7b7; }
+.achievement-badge.unlocked.gold { background: #fef3c7; border-color: #e5c76b; }
+.achievement-badge.unlocked.purple { background: #ede9fe; border-color: #c4b5fd; }
+.achievement-badge.unlocked.blue { background: #dbeafe; border-color: #93c5fd; }
+.achievement-badge.unlocked.teal { background: #ccfbf1; border-color: #5eead4; }
+
+/* osiągnięcia na mniejszych ekranach */
+@media (max-width: 600px) {
+  .achievement-card { gap: 8px; padding: 8px; }
+  .achievement-content { padding: 12px; }
+  .achievement-badge { width: 60px; height: 60px; }
+  .achievement-badge span { font-size: 25px; }
+  .achievement-description { font-size: 12px; }
+  .achievements-percentage { font-size: 22px; }
+}
+
+/* odznaki na profilu */
+.profile-badges { display: flex; align-items: center; gap: 10px; background: #fff; border: 1px solid #e5e7eb; border-radius: 16px; padding: 16px 12px; margin-bottom: 32px; }
+.profile-badges-scroll { display: flex; align-items: flex-start; gap: 16px; overflow-x: auto; min-width: 0; flex: 1; scroll-behavior: smooth; scrollbar-width: none; scroll-snap-type: x proximity; }
+.profile-badges-scroll::-webkit-scrollbar { display: none; }
+.profile-badge-item { display: flex; flex-direction: column; align-items: center; gap: 10px; flex: 0 0 110px; text-align: center; padding: 8px 0; scroll-snap-align: start; }
+.profile-badge-item > span { font-size: 13px; font-weight: 600; color: #374151; }
+.profile-badge-item.locked > span { color: #9ca3af; }
+.badges-arrow { display: grid; place-items: center; width: 30px; height: 30px; flex-shrink: 0; border: none; border-radius: 50%; background: #d1fae5; color: #047857; font-size: 25px; cursor: pointer; }
+.badges-arrow:hover { background: #a7f3d0; }
