@@ -21,6 +21,8 @@ class GamesLibrary(models.Model):
 
     state = models.CharField(max_length=20, choices=STATUS_CHOICES, default="playing")
 
+    is_favorite = models.BooleanField(default=False)
+
     class Meta:
         constraints = [
             models.UniqueConstraint(fields=["user", "game"], name="unique_user_game")

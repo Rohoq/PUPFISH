@@ -19,6 +19,7 @@ export type Game = {
     game_cover_url: string | null
     rating: number | null
     state: 'playing' | 'completed' | 'dropped'
+    is_favorite: boolean
   }
   
   export type Paged<T> = {
@@ -162,6 +163,21 @@ export async function fetchGames(
     if (!res.ok) throw new Error(await readError(res))
   }
   
+  export async function updateLibraryFavorite(
+    id: number,
+    isFavorite: boolean
+  ): Promise<LibraryEntry> {
+    const res = await authFetch(`/api/library/${id}/`, {
+      method: 'PATCH',
+      body: JSON.stringify({ is_favorite: isFavorite }),
+    })
+  
+    if (res.status === 401) throw new Error('UNAUTHORIZED')
+    if (!res.ok) throw new Error(await readError(res))
+  
+    return res.json()
+  }
+
   export async function removeFromLibrary(id: number) {
     const res = await authFetch(`/api/library/${id}/`, { method: 'DELETE' })
     if (!res.ok) throw new Error(await readError(res))

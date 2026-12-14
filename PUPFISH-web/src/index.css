@@ -112,11 +112,77 @@ a.btn-small { display: inline-block; text-decoration: none; }
 }
 
 /* profil */
-.profile-card { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; background: #fff; border-radius: 16px; padding: 20px; margin: 16px 0 32px; }
-.avatar { font-size: 32px; width: 56px; height: 56px; display: grid; place-items: center; background: #ecfeff; border-radius: 50%; }
-.profile-actions { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+.profile-card { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; background: linear-gradient(110deg, #e0f7ef, #f7fcfa); border: 1px solid #b6e5d3; border-radius: 16px; padding: 24px; margin: 16px 0 32px; }
+
+.avatar { font-size: 34px; width: 70px; height: 70px; display: grid; place-items: center; background: #fff; border: 2px solid #a7f3d0; border-radius: 50%; flex-shrink: 0; }
+
+.profile-info { flex: 1; min-width: 0; }
+.profile-info h2 { margin: 0; color: #134e4a; }
+
+.profile-edit { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+.profile-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
 .profile-game { gap: 16px; }
 .profile-game img { width: 56px; height: 76px; object-fit: cover; border-radius: 8px; }
+
+/* nagłówki sekcji profilu */
+.profile-section-title { font-size: 22px; margin: 28px 0 16px; }
+
+.profile-section-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 28px 0 16px; }
+
+.profile-section-head h2 { font-size: 22px; margin: 0; }
+.profile-section-head .back-home { margin: 0; }
+
+/* statystyki gracza */
+.profile-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+
+.profile-stat { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; background: #fff; border: 1px solid #e5e7eb; border-radius: 16px; padding: 20px 12px; }
+
+.profile-stat-icon { font-size: 26px; color: #12a37f; line-height: 1.2; }
+
+.profile-stat-count { font-size: 30px; color: #047857; line-height: 1.2; }
+
+.profile-stat-label { font-size: 14px; color: #6b7280; text-align: center; }
+
+/* ulubione gry */
+.favorites-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+
+.favorite-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; background: #fafcfb; border: 1px dashed #b6d5c8; border-radius: 16px; min-height: 220px; padding: 16px; color: #6b7280; font-size: 14px; text-align: center; }
+
+.favorite-plus { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: #e0f5ec; color: #12a37f; font-size: 28px; font-weight: 400; }
+
+/* interakcja z ulubionymi grami */
+.favorite-empty { cursor: pointer; font-family: inherit; transition: background 0.2s, border-color 0.2s; }
+.favorite-empty:hover { background: #ecfdf5; border-color: #12a37f; }
+.favorite-empty:disabled { opacity: 0.6; cursor: not-allowed; }
+
+.favorite-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+.favorite-card img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 10px; }
+.favorite-card-footer { display: flex; align-items: center; justify-content: space-between; margin-top: auto; }
+.favorite-label { color: #047857; font-size: 13px; }
+.favorite-remove { border: none; background: #fee2e2; color: #b91c1c; border-radius: 50%; width: 30px; height: 30px; font-size: 22px; cursor: pointer; display: grid; place-items: center; }
+.favorite-remove:hover { background: #fecaca; }
+
+/* okno wyboru ulubionej gry */
+.favorite-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.35); z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 20px; }
+.favorite-modal { background: #fff; border-radius: 20px; padding: 24px; width: 100%; max-width: 500px; max-height: 85vh; overflow-y: auto; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15); box-sizing: border-box; }
+.favorite-modal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.favorite-modal-head h2 { margin: 0; font-size: 22px; }
+.favorite-modal .search { width: 100%; box-sizing: border-box; margin: 12px 0; }
+.favorite-picker-list { display: flex; flex-direction: column; gap: 8px; max-height: 350px; overflow-y: auto; }
+.favorite-picker-row { display: flex; align-items: center; gap: 12px; background: #f6f7f8; border-radius: 12px; padding: 10px; }
+.favorite-picker-row img { width: 44px; height: 60px; object-fit: cover; border-radius: 6px; }
+.favorite-picker-row strong { flex: 1; font-size: 14px; }
+
+/* profil na mniejszych ekranach */
+@media (max-width: 600px) {
+  .profile-stats { grid-template-columns: repeat(2, 1fr); }
+  .favorites-grid { grid-template-columns: 1fr; }
+  .profile-actions { margin-left: 0; }
+  .profile-card { padding: 16px; }
+  .favorite-empty { min-height: 160px; }
+}
 
 /* forum */
 .forum-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 8px; }

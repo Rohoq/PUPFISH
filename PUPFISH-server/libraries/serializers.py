@@ -47,6 +47,7 @@ class LibrariesSerializer(serializers.ModelSerializer):
             "game_cover_url",
             "rating",
             "state",
+            "is_favorite",
         ]
 
         read_only_fields = [
