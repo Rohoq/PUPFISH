@@ -33,7 +33,7 @@ table is deliberately retained for rolling deployments and rollback; new code
 never reads or writes its counters. Existing legacy cooldowns are not transferred
 because that table contains only irreversible account/address hashes.
 
-Public Steam news is cached for five minutes per Steam ID and requested count.
+Public Steam news is cached for five minutes per source, language, Steam ID and requested count.
 IGDB thumbnail metadata is cached for one hour per game name and size; empty
 results are retried after five minutes. Successful thumbnail image responses up
 to 512 KiB are cached for one day, keyed by their source URL. Failed news/image
@@ -269,9 +269,9 @@ python manage.py test --settings=config.test_settings
 
 ## Daily IGDB sync and Steam news
 
-Celery Beat synchronizes the game catalog from IGDB daily at 02:00 UTC. Steam news is fetched on demand from Steam's API and is not stored in the database.
+Celery Beat synchronizes the game catalog from IGDB daily at 02:00 UTC. Steam news is fetched on demand from `https://store.steampowered.com/feeds/news/app/<appid>/?l=polish` and is not stored in the database. Unlike `GetNewsForApp`, this RSS feed supports localized titles and article content. Polish is requested; posts without a Polish translation may remain in their original language. RSS items are converted to the existing news JSON format, including Unix timestamps and links requesting Polish, so clients need no changes.
 
-The public news endpoint is `GET /api/games/<game_id>/news/?count=10`. The optional `count` parameter accepts values from 1 to 100.
+The public news endpoint is `GET /api/games/<game_id>/news/?count=10`. The optional `count` parameter accepts values from 1 to 100 and sets the maximum number of returned items. Steam's RSS currently provides only the 10 latest posts, so larger counts still return at most the available feed items.
 
 Run Redis and set `CELERY_BROKER_URL`, `CLIENT_ID`, and `CLIENT_SECRET`. From this directory, run one Celery worker and one Beat process:
 

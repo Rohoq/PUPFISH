@@ -277,6 +277,24 @@ class GameNewsTests(TestCase):
             response.json()["detail"], "Nie udało się pobrać newsów ze Steam."
         )
 
+    @patch("games.services.steam.requests.get")
+    def test_game_news_returns_localized_rss_through_existing_endpoint(self, mock_get):
+        mock_get.return_value.content = SteamNewsServiceTests.rss
+        response = self.client.get(f"/api/games/{self.game.pk}/news/?count=1")
+        self.assertEqual(response.status_code, 200)
+        payload = response.json()
+        self.assertEqual(payload["game"], self.game.name)
+        self.assertEqual(payload["steam_app_id"], "12345")
+        self.assertEqual(len(payload["news"]), 1)
+        self.assertEqual(payload["news"][0]["title"], "Aktualizacja już dostępna!")
+        self.assertEqual(payload["news"][0]["date"], 1700000000)
+
+    @patch("games.services.steam.requests.get")
+    def test_game_news_reports_invalid_rss_as_upstream_failure(self, mock_get):
+        mock_get.return_value.content = b"<html />"
+        response = self.client.get(f"/api/games/{self.game.pk}/news/")
+        self.assertEqual(response.status_code, 502)
+
     def test_game_without_steam_id_has_no_news_endpoint(self):
         self.game.steam_app_id = None
         self.game.save(update_fields=["steam_app_id"])
@@ -296,20 +314,80 @@ class ScheduledGameSyncTests(TestCase):
 
 
 class SteamNewsServiceTests(TestCase):
+    rss = """<?xml version="1.0" encoding="UTF-8"?>
+    <rss version="2.0"><channel><title>Steam</title>
+      <item>
+        <title>Aktualizacja już dostępna!</title>
+        <description><![CDATA[<p>Nowości &amp; poprawki błędów.</p>]]></description>
+        <link>https://store.steampowered.com/news/app/12345/view/100</link>
+        <guid isPermaLink="true">https://store.steampowered.com/news/app/12345/view/100</guid>
+        <pubDate>Tue, 14 Nov 2023 23:13:20 +0100</pubDate>
+      </item>
+      <item>
+        <title>Kolejne wieści</title>
+        <link>https://store.steampowered.com/news/app/12345/view/99?l=english&amp;source=rss</link>
+        <pubDate>Tue, 14 Nov 2023 22:13:20 +0000</pubDate>
+        <author>Twórcy gry</author>
+      </item>
+    </channel></rss>""".encode("utf-8")
+
     @patch("games.services.steam.requests.get")
-    def test_fetch_game_news_calls_steam_api(self, mock_get):
-        mock_get.return_value.json.return_value = {
-            "appnews": {"newsitems": [{"title": "Update"}]}
-        }
+    def test_fetch_game_news_reads_polish_rss_in_existing_json_format(self, mock_get):
+        mock_get.return_value.content = self.rss
 
         news = fetch_game_news("12345", count=25)
 
-        self.assertEqual(news, [{"title": "Update"}])
+        self.assertEqual(len(news), 2)
+        self.assertEqual(news[0], {
+            "gid": "100",
+            "title": "Aktualizacja już dostępna!",
+            "url": "https://store.steampowered.com/news/app/12345/view/100?l=polish",
+            "is_external_url": False,
+            "author": "",
+            "contents": "<p>Nowości &amp; poprawki błędów.</p>",
+            "feedlabel": "Steam",
+            "date": 1700000000,
+            "feedname": "steam_community_announcements",
+            "feed_type": 1,
+            "appid": 12345,
+        })
+        self.assertEqual(news[1]["gid"], "99")
+        self.assertEqual(news[1]["author"], "Twórcy gry")
+        self.assertEqual(news[1]["contents"], "")
+        self.assertEqual(news[1]["date"], 1700000000)
+        self.assertEqual(news[1]["url"],
+                         "https://store.steampowered.com/news/app/12345/view/99?l=polish&source=rss")
         mock_get.assert_called_once_with(
-            STEAM_NEWS_URL,
-            params={"appid": "12345", "count": 25, "maxlength": 10000},
+            STEAM_NEWS_URL.format(appid="12345"),
+            params={"l": "polish"},
             timeout=10,
         )
+        mock_get.return_value.raise_for_status.assert_called_once_with()
+
+    @patch("games.services.steam.requests.get")
+    def test_fetch_game_news_limits_items_to_requested_count(self, mock_get):
+        mock_get.return_value.content = self.rss
+        self.assertEqual(len(fetch_game_news("12345", count=1)), 1)
+
+    @patch("games.services.steam.requests.get")
+    def test_fetch_game_news_accepts_empty_feed(self, mock_get):
+        mock_get.return_value.content = b"<rss><channel /></rss>"
+        self.assertEqual(fetch_game_news("12345"), [])
+
+    @patch("games.services.steam.requests.get")
+    def test_fetch_game_news_rejects_invalid_feed(self, mock_get):
+        for content in (b"not xml", b"<html />", b"<rss />",
+                        self.rss.replace(b"Tue, 14 Nov 2023 23:13:20 +0100", b"invalid date")):
+            with self.subTest(content=content):
+                mock_get.return_value.content = content
+                with self.assertRaises(ValueError):
+                    fetch_game_news("12345")
+
+    @patch("games.services.steam.requests.get")
+    def test_fetch_game_news_propagates_http_errors(self, mock_get):
+        mock_get.return_value.raise_for_status.side_effect = requests.HTTPError()
+        with self.assertRaises(requests.HTTPError):
+            fetch_game_news("12345")
 
     @patch("games.services.steam.requests.get")
     def test_fetch_game_news_rejects_non_numeric_app_id(self, mock_get):

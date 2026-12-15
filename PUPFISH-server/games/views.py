@@ -14,7 +14,7 @@ from .catalog import canonical_game
 from .ratings import with_game_ratings
 from .services.recommendation_cache import cached_recommendations
 from .services.igdb import fetch_game_cover_from_igdb, fetch_game_metadata_from_igdb
-from .services.steam import fetch_game_news
+from .services.steam import STEAM_NEWS_LANGUAGE, fetch_game_news
 
 
 class GameListView(generics.ListAPIView):
@@ -116,7 +116,7 @@ class GameNewsView(APIView):
 
         try:
             news = cache.get_or_set(
-                f"steam-news:{game.steam_app_id}:{count}",
+                f"steam-news:rss:{STEAM_NEWS_LANGUAGE}:{game.steam_app_id}:{count}",
                 lambda: fetch_game_news(game.steam_app_id, count=count),
                 timeout=300,
             )

@@ -28,6 +28,14 @@ class PublicCacheTests(TestCase):
             self.client.get(url)
         self.assertEqual(fetch.call_count, 3)
 
+    @patch("games.views.fetch_game_news", return_value=[{"title": "Aktualizacja"}])
+    def test_polish_rss_does_not_reuse_legacy_api_cache(self, fetch):
+        cache.set(f"steam-news:{self.game.steam_app_id}:10", [{"title": "Update"}])
+        url = f"/api/games/{self.game.pk}/news/"
+        self.assertEqual(self.client.get(url).json()["news"], [{"title": "Aktualizacja"}])
+        self.client.get(url)
+        fetch.assert_called_once_with(self.game.steam_app_id, count=10)
+
     @patch("games.views.fetch_game_news", side_effect=[requests.Timeout(), []])
     def test_upstream_errors_are_not_cached(self, fetch):
         url = f"/api/games/{self.game.pk}/news/"
