@@ -28,6 +28,9 @@ export type Game = {
     previous: string | null
     results: T[]
   }
+
+  const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || 'https://pupfish.onrender.com').replace(/\/$/, '')
+  const apiUrl = (path: string) => `${API_BASE_URL}${path}`
   
   export const STATE_LABELS: Record<LibraryEntry['state'], string> = {
     playing: 'Gram',
@@ -36,7 +39,7 @@ export type Game = {
   }
   
   export const thumb = (gameId: number, url: string | null) =>
-    url ?? `/api/games/${gameId}/thumbnail/`
+    url ?? apiUrl(`/api/games/${gameId}/thumbnail/`)
   
   // ---------- tokeny ----------
   export const isLoggedIn = () => !!localStorage.getItem('access')
@@ -56,7 +59,7 @@ export type Game = {
   }
   
   export async function login(username: string, password: string) {
-    const res = await fetch('/api/login/', {
+    const res = await fetch(apiUrl('/api/login/'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ username, password }),
@@ -68,7 +71,7 @@ export type Game = {
   }
   
   export async function register(username: string, email: string, password: string) {
-    const res = await fetch('/api/register/', {
+    const res = await fetch(apiUrl('/api/register/'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ username, email, password }),
@@ -77,7 +80,7 @@ export type Game = {
   }
 
   export async function requestPasswordReset(email: string) {
-    const res = await fetch('/api/password-reset/', {
+    const res = await fetch(apiUrl('/api/password-reset/'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email }),
@@ -89,7 +92,7 @@ export type Game = {
   async function refreshToken(): Promise<boolean> {
     const refresh = localStorage.getItem('refresh')
     if (!refresh) return false
-    const res = await fetch('/api/token/refresh/', {
+    const res = await fetch(apiUrl('/api/token/refresh/'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ refresh }),
@@ -101,7 +104,7 @@ export type Game = {
   
   export async function authFetch(url: string, init: RequestInit = {}): Promise<Response> {
     const send = () =>
-      fetch(url, {
+      fetch(apiUrl(url), {
         ...init,
         headers: {
           'Content-Type': 'application/json',
@@ -127,7 +130,7 @@ export async function fetchGames(
   order: GameOrder = 'desc',
 ): Promise<Paged<Game>> {
   const res = await fetch(
-    `/api/games/?search=${encodeURIComponent(q)}&page=${page}&sort=${sort}&order=${order}`,
+    apiUrl(`/api/games/?search=${encodeURIComponent(q)}&page=${page}&sort=${sort}&order=${order}`),
   )
   if (!res.ok) throw new Error(`Błąd ${res.status}`)
   return res.json()
@@ -370,7 +373,7 @@ export type RankedGame = {
 }
 
 export async function fetchTopRated(): Promise<RankedGame[]> {
-  const res = await fetch('/api/rankings/top-rated/')
+  const res = await fetch(apiUrl('/api/rankings/top-rated/'))
   if (!res.ok) throw new Error(`Błąd ${res.status}`)
   const data = await res.json()
   return Array.isArray(data) ? data : data.results ?? []
@@ -418,7 +421,7 @@ export type GamePlatform = {
 }
 
 export async function fetchGame(id: number): Promise<Game> {
-  const res = await fetch(`/api/games/${id}/`)
+  const res = await fetch(apiUrl(`/api/games/${id}/`))
 
   if (!res.ok) throw new Error(await readError(res))
 
@@ -430,7 +433,7 @@ export async function fetchGamePlatforms(gameId: number): Promise<GamePlatform[]
 
   for (let page = 1; ; page++) {
     const res = await fetch(
-      `/api/game-platforms/?game=${gameId}&page=${page}`
+      apiUrl(`/api/game-platforms/?game=${gameId}&page=${page}`)
     )
 
     if (!res.ok) throw new Error(await readError(res))
@@ -472,7 +475,7 @@ export async function fetchGameNews(
   count = 10
 ): Promise<SteamNewsResponse> {
   const res = await fetch(
-    `/api/games/${gameId}/news/?count=${count}`
+    apiUrl(`/api/games/${gameId}/news/?count=${count}`)
   )
 
   if (!res.ok) throw new Error(await readError(res))
