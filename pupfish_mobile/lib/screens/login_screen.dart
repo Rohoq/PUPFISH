@@ -24,7 +24,7 @@ class _LoginScreenState extends State<LoginScreen> {
     if (_loading) return;
     if (_username.text.trim().isEmpty || _password.text.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Uzupełnij nazwę użytkownika i hasło.')),
+        const SnackBar(content: Text('Uzupełnij login lub e-mail oraz hasło.')),
       );
       return;
     }
@@ -97,11 +97,11 @@ class _LoginScreenState extends State<LoginScreen> {
                   TextField(
                     controller: _username,
                     enabled: !_loading,
-                    autofillHints: const [AutofillHints.username],
+                    autofillHints: const [AutofillHints.username, AutofillHints.email],
                     autocorrect: false,
                     textInputAction: TextInputAction.next,
                     decoration: const InputDecoration(
-                      labelText: 'Nazwa użytkownika',
+                      labelText: 'Login lub e-mail',
                       prefixIcon: Icon(Icons.person_outline),
                     ),
                   ),

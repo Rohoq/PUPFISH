@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { login } from '../api'
 
 export default function Login() {
-  const [username, setUsername] = useState('')
+  const [identifier, setIdentifier] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const navigate = useNavigate()
@@ -11,7 +11,7 @@ export default function Login() {
   async function onSubmit(e: FormEvent) {
     e.preventDefault()
     try {
-      await login(username, password)
+      await login(identifier, password)
       navigate('/biblioteka')
     } catch (err) {
       setError((err as Error).message)
@@ -26,7 +26,7 @@ export default function Login() {
 
       <h2>Zaloguj się</h2>
       <form onSubmit={onSubmit} style={{ display: 'grid', gap: 12, maxWidth: 360 }}>
-        <input className="search" placeholder="Login" value={username} onChange={(e) => setUsername(e.target.value)} />
+        <input className="search" autoComplete="username" placeholder="Login lub e-mail" value={identifier} onChange={(e) => setIdentifier(e.target.value)} />
         <input className="search" type="password" placeholder="Hasło" value={password} onChange={(e) => setPassword(e.target.value)} />
         <button className="btn-small" type="submit">Zaloguj</button>
         {error && <p className="error">{error}</p>}

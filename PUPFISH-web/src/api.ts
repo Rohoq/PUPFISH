@@ -58,11 +58,11 @@ export type Game = {
     }
   }
   
-  export async function login(username: string, password: string) {
+  export async function login(identifier: string, password: string) {
     const res = await fetch(apiUrl('/api/login/'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ username, password }),
+      body: JSON.stringify({ username: identifier, password }),
     })
     if (!res.ok) throw new Error('Nieprawidłowe dane logowania')
     const { access, refresh } = await res.json()

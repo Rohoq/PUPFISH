@@ -37,11 +37,11 @@ class AuthService {
     return data['username'] as String;
   }
 
-  Future<bool> login(String username, String password) async {
+  Future<bool> login(String identifier, String password) async {
     final response = await ApiClient.instance.request(
       'POST',
       Uri.parse('$baseUrl/login/'),
-      data: {'username': username, 'password': password},
+      data: {'username': identifier, 'password': password},
       authenticated: false,
     );
     if (response.statusCode == 401) return false;
@@ -56,7 +56,7 @@ class AuthService {
       data['access'] as String,
       data['refresh'] as String,
     );
-    await saveUsername(username);
+    await saveUsername(data['username'] as String? ?? identifier);
     return true;
   }
 
