@@ -10,6 +10,7 @@ from rest_framework.views import APIView
 
 from libraries.models import GamesLibrary
 from libraries.serializers import LibrariesSerializer
+from achievements.services import get_achievements
 from .models import Friendship
 from .serializers import (
     FriendshipSerializer, RegisterSerializer, UserProfileSerializer, UserSummarySerializer,
@@ -89,6 +90,19 @@ class UserLibraryView(generics.ListAPIView):
             .select_related("game")
             .order_by("id")
         )
+
+
+class UserAchievementsView(APIView):
+    permission_classes = [AllowAny]
+
+    def get(self, request, id):
+        get_object_or_404(User, pk=id, is_active=True)
+        achievements = get_achievements(id)
+        return Response({
+            "total": len(achievements),
+            "unlocked_count": sum(1 for achievement in achievements if achievement["unlocked"]),
+            "achievements": achievements,
+        })
 
 
 class FriendsView(generics.ListAPIView):

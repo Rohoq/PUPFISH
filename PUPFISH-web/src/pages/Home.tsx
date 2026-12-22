@@ -43,7 +43,7 @@ export default function Home() {
             ? `Odkryj świat gry ${hero.name}.`
             : 'Znajdź coś dla siebie w katalogu gier.'}
         </p>
-        <Link to="/odkrywaj" className="btn">→ Poznaj grę</Link>
+        <Link to={hero ? `/gry/${hero.id}` : '/odkrywaj'} className="btn">→ Poznaj grę</Link>
       </section>
 
       {logged ? (
@@ -62,7 +62,7 @@ export default function Home() {
 
           <div className="rec-grid">
             {recs.slice(0, 6).map((r) => (
-              <article key={r.id} className="rec-card">
+              <Link key={r.id} to={`/gry/${r.id}`} className="rec-card clickable-rec-card">
                 <img src={thumb(r.id, r.cover_url)} alt={r.name} loading="lazy" />
                 <div className="rec-body">
                   <strong>{r.name}</strong>
@@ -76,7 +76,7 @@ export default function Home() {
                     )}
                   </div>
                 </div>
-              </article>
+              </Link>
             ))}
           </div>
         </>

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import {
   fetchGame,
@@ -6,6 +6,9 @@ import {
   fetchGameNews,
   fetchGamePosts,
   fetchComments,
+  fetchGameComments,
+  addGameComment,
+  deleteGameComment,
   fetchLibrary,
   addToLibrary,
   isLoggedIn,
@@ -15,6 +18,7 @@ import {
   type SteamNews,
   type ForumPost,
   type PostComment,
+  type GameComment,
 } from '../api'
 import { fmt10 } from '../utils'
 
@@ -166,14 +170,22 @@ function DiscussionCard({ post }: { post: DiscussionPost }) {
         )}
       </div>
 
-      {post.recentComments && post.recentComments.length > 0 && (
+      {post.source === 'Pupfish' && post.url && (
         <div className="game-post-comments">
-          {post.recentComments.map((comment) => (
+          <div className="game-post-comments-head">
+            <strong>Komentarze ({post.commentsCount ?? 0})</strong>
+            <Link to={post.url}>Otwórz dyskusję</Link>
+          </div>
+          {post.recentComments?.length ? post.recentComments.map((comment) => (
             <div className="game-post-comment" key={comment.id}>
-              <Link to={`/profil/${comment.user}`} onClick={(event) => event.stopPropagation()}>{comment.username}</Link>
+              <Link to={`/profil/${comment.user}`}>{comment.username}</Link>
               <p>{comment.comment}</p>
             </div>
-          ))}
+          )) : (
+            <p className="game-post-comment-empty">
+              {post.commentsCount ? 'Przejdź do dyskusji, aby zobaczyć komentarze.' : 'Brak komentarzy.'}
+            </p>
+          )}
         </div>
       )}
 
@@ -217,6 +229,10 @@ export default function GameProfile() {
   const [addingIds, setAddingIds] = useState<Set<number>>(
     new Set()
   )
+  const [gameComments, setGameComments] = useState<GameComment[]>([])
+  const [gameCommentText, setGameCommentText] = useState('')
+  const [gameCommentError, setGameCommentError] = useState('')
+  const [gameCommentBusy, setGameCommentBusy] = useState(false)
 
   const [addError, setAddError] = useState<{
     gameId: number
@@ -323,15 +339,25 @@ export default function GameProfile() {
   // Pobieranie i łączenie postów Steam oraz Pupfish
   useEffect(() => {
     let cancelled = false
+    setGameComments([])
+    setGameCommentError('')
 
     async function loadDiscussions() {
-      const [steamResult, pupfishResult] =
+      const [steamResult, pupfishResult, gameCommentsResult] =
         await Promise.allSettled([
           fetchGameNews(Number(id), 10),
           fetchGamePosts(Number(id)),
+          fetchGameComments(Number(id)),
         ])
 
       if (cancelled) return
+
+      if (gameCommentsResult.status === 'fulfilled') {
+        setGameComments(gameCommentsResult.value)
+        setGameCommentError('')
+      } else {
+        setGameCommentError('Nie udało się pobrać komentarzy o grze.')
+      }
 
       const steamPosts =
         steamResult.status === 'fulfilled'
@@ -379,6 +405,37 @@ export default function GameProfile() {
       cancelled = true
     }
   }, [id, logged])
+
+  async function submitGameComment(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const comment = gameCommentText.trim()
+    if (!comment || !game || gameCommentBusy) return
+
+    setGameCommentBusy(true)
+    setGameCommentError('')
+    try {
+      const created = await addGameComment(game.id, comment)
+      setGameComments((current) => [created, ...current])
+      setGameCommentText('')
+    } catch (error) {
+      const message = (error as Error).message
+      if (message === 'UNAUTHORIZED') navigate('/login')
+      else setGameCommentError(message)
+    } finally {
+      setGameCommentBusy(false)
+    }
+  }
+
+  async function removeGameComment(commentId: number) {
+    try {
+      await deleteGameComment(commentId)
+      setGameComments((current) => current.filter((comment) => comment.id !== commentId))
+    } catch (error) {
+      const message = (error as Error).message
+      if (message === 'UNAUTHORIZED') navigate('/login')
+      else setGameCommentError(message)
+    }
+  }
 
   // Dodawanie gry do biblioteki
   async function add() {
@@ -624,6 +681,57 @@ export default function GameProfile() {
               </section>
             )}
           </div>
+        )}
+      </section>
+
+      <section className="game-comments-section">
+        <div className="game-discussions-head">
+          <div>
+            <h2>Komentarze o grze</h2>
+            <p className="muted">Opinie graczy o {game.name}</p>
+          </div>
+        </div>
+
+        {gameCommentError && <p className="error">{gameCommentError}</p>}
+        {discussionsLoading ? (
+          <p className="muted">Ładowanie komentarzy…</p>
+        ) : gameComments.length === 0 && !gameCommentError ? (
+          <p className="muted">Nie ma jeszcze komentarzy o tej grze.</p>
+        ) : (
+          <div className="game-comments-list">
+            {gameComments.map((comment) => (
+              <article key={comment.id} className="game-comment-card">
+                <div className="game-post-header">
+                  <Link className="game-post-author" to={`/profil/${comment.user}`}>{comment.username}</Link>
+                  <span className="muted game-post-date">{new Date(comment.created_at).toLocaleDateString('pl-PL')}</span>
+                </div>
+                <p>{comment.comment}</p>
+                {comment.can_delete && (
+                  <button className="btn-small danger" onClick={() => removeGameComment(comment.id)}>Usuń</button>
+                )}
+              </article>
+            ))}
+          </div>
+        )}
+
+        {logged ? (
+          <form className="game-comment-form" onSubmit={submitGameComment}>
+            <label htmlFor="game-comment">Dodaj komentarz o grze</label>
+            <textarea
+              id="game-comment"
+              className="field"
+              rows={3}
+              value={gameCommentText}
+              onChange={(event) => setGameCommentText(event.target.value)}
+              placeholder="Napisz, co sądzisz o tej grze…"
+              required
+            />
+            <button className="btn-small" disabled={gameCommentBusy || !gameCommentText.trim()}>
+              {gameCommentBusy ? 'Dodawanie…' : 'Dodaj komentarz'}
+            </button>
+          </form>
+        ) : (
+          <p className="muted"><Link to="/login" className="back-home">Zaloguj się</Link>, aby dodać komentarz o grze.</p>
         )}
       </section>
     </main>

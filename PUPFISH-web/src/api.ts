@@ -223,6 +223,12 @@ export async function fetchUserProfile(id: number): Promise<Profile> {
 
 export const fetchUserLibrary = (id: number) =>
   fetchAllPublic<LibraryEntry>(`/api/users/${id}/library/`)
+
+export async function fetchUserAchievements(id: number): Promise<AchievementsData> {
+  const res = await fetch(apiUrl(`/api/users/${id}/achievements/`))
+  if (!res.ok) throw new Error(await readError(res))
+  return res.json()
+}
   
   export type UserSummary = { id: number; username: string }
   
@@ -317,6 +323,16 @@ export type PostComment = {
   can_delete: boolean
 }
 
+export type GameComment = {
+  id: number
+  game: number
+  comment: string
+  user: number
+  username: string
+  created_at: string
+  can_delete: boolean
+}
+
 async function fetchAllPublic<T>(url: string): Promise<T[]> {
   const all: T[] = []
   const sep = url.includes('?') ? '&' : '?'
@@ -353,6 +369,26 @@ export async function deletePost(id: number) {
 export const fetchComments = async (postId: number) =>
   (await fetchAllPublic<PostComment>(`/api/post-comments/?post=${postId}`))
     .filter((c) => c.post === postId)   // zabezpieczenie, gdyby widok nie filtrował
+
+export const fetchGameComments = async (gameId: number) =>
+  (await fetchAllPublic<GameComment>(`/api/game-comments/?game=${gameId}`))
+    .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at))
+
+export async function addGameComment(gameId: number, comment: string): Promise<GameComment> {
+  const res = await authFetch('/api/game-comments/', {
+    method: 'POST',
+    body: JSON.stringify({ game: gameId, comment }),
+  })
+  if (res.status === 401) throw new Error('UNAUTHORIZED')
+  if (!res.ok) throw new Error(await readError(res))
+  return res.json()
+}
+
+export async function deleteGameComment(id: number) {
+  const res = await authFetch(`/api/game-comments/${id}/`, { method: 'DELETE' })
+  if (res.status === 401) throw new Error('UNAUTHORIZED')
+  if (!res.ok) throw new Error(await readError(res))
+}
 
 export async function addComment(postId: number, content: string): Promise<PostComment> {
   const res = await authFetch('/api/post-comments/', {

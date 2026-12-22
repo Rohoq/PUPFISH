@@ -58,6 +58,8 @@ a.btn-small { display: inline-block; text-decoration: none; }
 .rec-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; margin: 16px 0 24px; }
 
 .rec-card { display: flex; gap: 16px; align-items: stretch; background: #fff; border: 1px solid #e5e7eb; border-radius: 16px; padding: 14px; transition: border-color .15s, box-shadow .15s, transform .15s; }
+.clickable-rec-card { color: inherit; text-decoration: none; }
+.clickable-rec-card:focus-visible { outline: 2px solid #12a37f; outline-offset: 3px; }
 .rec-card:hover { border-color: #6ee7b7; box-shadow: 0 6px 18px rgba(14, 116, 144, .08); transform: translateY(-2px); }
 
 .rec-card img { width: 84px; height: 112px; object-fit: cover; border-radius: 10px; background: #e5e7eb; flex-shrink: 0; }
@@ -167,6 +169,7 @@ a.btn-small { display: inline-block; text-decoration: none; }
 .favorite-empty:disabled { opacity: 0.6; cursor: not-allowed; }
 
 .favorite-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+.favorite-card-link { color: inherit; text-decoration: none; }
 .favorite-card img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 10px; }
 .favorite-card-footer { display: flex; align-items: center; justify-content: space-between; margin-top: auto; }
 .favorite-label { color: #047857; font-size: 13px; }
@@ -283,6 +286,8 @@ textarea.field { resize: vertical; }
 
 /* odznaki na profilu */
 .profile-badges { display: flex; align-items: center; gap: 10px; background: #fff; border: 1px solid #e5e7eb; border-radius: 16px; padding: 16px 12px; margin-bottom: 32px; }
+.user-profile-badges { justify-content: flex-start; }
+.user-profile-posts { display: grid; gap: 12px; }
 .profile-badges-scroll { display: flex; align-items: flex-start; gap: 16px; overflow-x: auto; min-width: 0; flex: 1; scroll-behavior: smooth; scrollbar-width: none; scroll-snap-type: x proximity; }
 .profile-badges-scroll::-webkit-scrollbar { display: none; }
 .profile-badge-item { display: flex; flex-direction: column; align-items: center; gap: 10px; flex: 0 0 110px; text-align: center; padding: 8px 0; scroll-snap-align: start; }
@@ -356,11 +361,23 @@ textarea.field { resize: vertical; }
 .game-post-title-link { display: block; margin: 16px 0 8px; color: #111827; font-size: 18px; font-weight: 700; line-height: 1.4; text-decoration: none; }
 .game-post-title-link:hover { color: #047857; }
 .game-post-comments { display: grid; gap: 8px; margin-top: 12px; }
+.game-post-comments-head { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; }
+.game-post-comments-head a { color: #047857; text-decoration: none; }
+.game-post-comment-empty { margin: 0; color: #6b7280; font-size: 13px; }
 .game-post-comment { padding: 10px 12px; background: #f9fafb; border-radius: 10px; font-size: 13px; }
 .game-post-comment a { color: #047857; font-weight: 600; text-decoration: none; }
 .game-post-comment p { margin: 4px 0 0; color: #4b5563; overflow-wrap: anywhere; }
 .game-discussion-groups { display: grid; gap: 28px; }
 .game-discussion-groups h3 { margin: 0 0 12px; }
+.game-comments-section { margin: 36px 0; }
+.game-comments-section > .game-discussions-head { margin-bottom: 12px; }
+.game-comments-section .game-discussions-head h2 { margin: 0; }
+.game-comment-card { padding: 16px; background: #fff; border: 1px solid #e5e7eb; border-radius: 14px; }
+.game-comment-card > p { margin: 12px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.game-comments-list { display: grid; gap: 10px; }
+.game-comment-form { display: grid; gap: 10px; margin-top: 20px; }
+.game-comment-form label { font-weight: 600; }
+.game-comment-form .btn-small { justify-self: start; }
 
 /* wspólne dyskusje Steam i Pupfish */
 .game-discussions-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
