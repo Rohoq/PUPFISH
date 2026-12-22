@@ -20,6 +20,11 @@ from django.urls import path, include
 from rest_framework.routers import DefaultRouter
 from rest_framework_simplejwt.views import TokenRefreshView
 from user.login import LoginView
+from user.password_reset import (
+    PasswordResetConfirmView,
+    PasswordResetRequestView,
+    password_reset_form,
+)
 
 from user.views import RegisterView
 from games.views import GameDetailView, GameListView, GameNewsView, GameThumbnailView, RecommendationsView, TopRatedView
@@ -46,6 +51,9 @@ urlpatterns = [
     path("api/register/", RegisterView.as_view(), name="register"),
     path("api/login/", LoginView.as_view(), name="token_obtain_pair"),
     path("api/token/refresh/", TokenRefreshView.as_view(), name="token_refresh"),
+    path("api/password-reset/", PasswordResetRequestView.as_view(), name="password-reset-request"),
+    path("api/password-reset/confirm/", PasswordResetConfirmView.as_view(), name="password-reset-confirm"),
+    path("reset-password/", password_reset_form, name="password-reset-form"),
     # Games (ListAPIView & Thumbnail)
     path("api/games/", GameListView.as_view(), name="game-list"),
     path("api/games/<int:pk>/", GameDetailView.as_view(), name="game-detail"),

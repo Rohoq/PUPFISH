@@ -13,6 +13,7 @@ import Login from './pages/Login'
 import Register from './pages/Register'
 import Achievements from './pages/Achievements'
 import GameProfile from './pages/GameProfile'
+import PasswordResetRequest from './pages/PasswordResetRequest'
 
 export default function App() {
   return (
@@ -31,6 +32,7 @@ export default function App() {
         <Route path="/gry/:id" element={<GameProfile />} />
       </Route>
       <Route path="/login" element={<Login />} />
+      <Route path="/odzyskaj-haslo" element={<PasswordResetRequest />} />
       <Route path="/register" element={<Register />} />
     </Routes>
   )

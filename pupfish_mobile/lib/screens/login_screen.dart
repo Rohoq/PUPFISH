@@ -5,6 +5,7 @@ import '../services/auth_service.dart';
 import '../widgets/space_widgets.dart';
 import 'main_navigation_screen.dart';
 import 'register_screen.dart';
+import 'password_reset_request_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -145,12 +146,15 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                   const SizedBox(height: 12),
                   TextButton(
-                    onPressed: () => showComingSoon(
-                      context,
-                      'Odzyskiwanie dostępu',
-                      'Resetowanie hasła będzie dostępne w kolejnej wersji.',
-                    ),
-                    child: const Text('Nie pamiętasz hasła? · Wkrótce'),
+                    onPressed: _loading
+                        ? null
+                        : () => Navigator.push(
+                            context,
+                            MaterialPageRoute<void>(
+                              builder: (_) => const PasswordResetRequestScreen(),
+                            ),
+                          ),
+                    child: const Text('Nie pamiętasz hasła?'),
                   ),
                   TextButton(
                     onPressed: _loading

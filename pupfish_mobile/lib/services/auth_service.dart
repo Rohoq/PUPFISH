@@ -7,6 +7,15 @@ import 'token_store.dart';
 class AuthService {
   String get baseUrl => ApiConfig.baseUrl;
 
+  Future<void> requestPasswordReset(String email) async {
+    await ApiClient.instance.data(
+      'POST',
+      Uri.parse('$baseUrl/password-reset/'),
+      body: {'email': email.trim()},
+      authenticated: false,
+    );
+  }
+
   Future<String?> register(
     String username,
     String email,

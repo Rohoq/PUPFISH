@@ -31,6 +31,7 @@ export default function Login() {
         <button className="btn-small" type="submit">Zaloguj</button>
         {error && <p className="error">{error}</p>}
       </form>
+      <p className="muted"><Link to="/odzyskaj-haslo"><u>Nie pamiętasz hasła?</u></Link></p>
       <p className="muted">Nie masz konta? <Link to="/register"><u>Zarejestruj się</u></Link></p>
     </main>
   )

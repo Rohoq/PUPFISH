@@ -75,6 +75,16 @@ export type Game = {
     })
     if (!res.ok) throw new Error(await readError(res))
   }
+
+  export async function requestPasswordReset(email: string) {
+    const res = await fetch('/api/password-reset/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email }),
+    })
+    if (!res.ok) throw new Error(await readError(res))
+    return res.json() as Promise<{ detail: string }>
+  }
   
   async function refreshToken(): Promise<boolean> {
     const refresh = localStorage.getItem('refresh')
