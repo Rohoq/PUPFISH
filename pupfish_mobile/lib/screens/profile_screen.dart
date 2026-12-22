@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import '../services/auth_service.dart';
+import '../services/game_service.dart';
 import '../services/user_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/game_cover.dart';
 import '../widgets/space_widgets.dart';
 import '../widgets/scrolling_page.dart';
 import 'friends_screen.dart';
+import 'achievements_screen.dart';
 import 'game_details_screen.dart';
 import 'login_screen.dart';
 import 'platforms_screen.dart';
@@ -21,11 +23,13 @@ class ProfileScreen extends StatefulWidget {
 
 class _ProfileScreenState extends State<ProfileScreen> {
   late final _service = widget.userService ?? UserService();
+  final _gameService = GameService();
   Map<String, dynamic>? _profile;
   List<Map<String, dynamic>> _library = [];
   bool _loading = true;
   bool _loadingLibrary = false;
   bool _busy = false;
+  bool _savingFavorite = false;
   bool _hasMore = false;
   int _page = 1;
   String? _error;
@@ -196,6 +200,38 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (mounted) _load();
   }
 
+  Future<void> _toggleFavorite(Map<String, dynamic> entry) async {
+    if (_savingFavorite) return;
+    final isFavorite = entry['is_favorite'] == true;
+    final favoriteCount = _library.where((item) => item['is_favorite'] == true).length;
+    if (!isFavorite && favoriteCount >= 3) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Możesz mieć maksymalnie 3 ulubione gry.')),
+      );
+      return;
+    }
+    setState(() => _savingFavorite = true);
+    try {
+      await _gameService.updateLibraryEntry(entry['id'] as int, {
+        'is_favorite': !isFavorite,
+      });
+      if (mounted) {
+        setState(() {
+          final index = _library.indexWhere((item) => item['id'] == entry['id']);
+          if (index >= 0) _library[index] = {..._library[index], 'is_favorite': !isFavorite};
+        });
+      }
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(error.toString())),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _savingFavorite = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) => Scaffold(
     body: RefreshIndicator(
@@ -216,6 +252,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
               icon: const Icon(Icons.people_outline_rounded),
               label: const Text('Znajomi'),
             ),
+            const SizedBox(height: 8),
+            OutlinedButton.icon(
+              onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute<void>(builder: (_) => const AchievementsScreen()),
+              ),
+              icon: const Icon(Icons.emoji_events_outlined),
+              label: const Text('Osiągnięcia'),
+            ),
             const SizedBox(height: 16),
           ],
           if (_loading)
@@ -231,6 +276,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
             )
           else if (_profile != null) ...[
             _profileCard(),
+            if (_own) ...[
+              const SizedBox(height: 24),
+              Text('Ulubione gry', style: TextStyle(color: context.colors.text, fontSize: 22, fontWeight: FontWeight.w700)),
+              const SizedBox(height: 6),
+              Text('${_library.where((item) => item['is_favorite'] == true).length} z 3 wybranych', style: TextStyle(color: context.colors.muted, fontSize: 12)),
+              const SizedBox(height: 12),
+              if (_library.where((item) => item['is_favorite'] == true).isEmpty)
+                const EmptyState(title: 'Wybierz swoje ulubione gry', description: 'Dotknij serca przy grze w bibliotece. Możesz wybrać maksymalnie trzy.'),
+              ..._library.where((item) => item['is_favorite'] == true).map(_favoriteTile),
+            ],
             const SizedBox(height: 24),
             Text(
               _own ? 'Moja biblioteka' : 'Biblioteka gracza',
@@ -463,10 +518,36 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ],
               ),
             ),
-            Icon(Icons.chevron_right_rounded, color: context.colors.muted),
+            if (_own)
+              IconButton(
+                tooltip: entry['is_favorite'] == true ? 'Usuń z ulubionych' : 'Dodaj do ulubionych',
+                onPressed: _savingFavorite ? null : () => _toggleFavorite(entry),
+                icon: Icon(
+                  entry['is_favorite'] == true ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+                  color: entry['is_favorite'] == true ? context.colors.rose : context.colors.muted,
+                ),
+              )
+            else
+              Icon(Icons.chevron_right_rounded, color: context.colors.muted),
           ],
         ),
       ),
+    ),
+  );
+
+  Widget _favoriteTile(Map<String, dynamic> entry) => Card(
+    margin: const EdgeInsets.only(bottom: 8),
+    child: ListTile(
+      leading: GameCover(gameId: entry['game'] as int?, url: entry['game_cover_url'] as String?, width: 42, height: 56, borderRadius: 7),
+      title: Text(entry['game_name'] as String? ?? 'Gra', maxLines: 1, overflow: TextOverflow.ellipsis),
+      trailing: IconButton(
+        tooltip: 'Usuń z ulubionych',
+        onPressed: _savingFavorite ? null : () => _toggleFavorite(entry),
+        icon: Icon(Icons.favorite_rounded, color: context.colors.rose),
+      ),
+      onTap: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => GameDetailsScreen(inLibrary: true, game: {
+        'id': entry['game'], 'name': entry['game_name'], 'cover_url': entry['game_cover_url'], 'release_date': entry['game_release_date'],
+      }))),
     ),
   );
 

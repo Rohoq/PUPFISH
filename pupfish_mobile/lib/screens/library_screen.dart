@@ -138,6 +138,46 @@ class LibraryScreenState extends State<LibraryScreen> {
     }
   }
 
+  Future<void> _removeEntry(Map<String, dynamic> game) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Usuń grę z biblioteki'),
+        content: Text('Usunąć „${game['game_name'] ?? 'Gra'}” z biblioteki?'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Anuluj')),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            style: FilledButton.styleFrom(backgroundColor: context.colors.rose),
+            child: const Text('Usuń'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    final entryId = game['id'] as int;
+    setState(() => _updatingEntries.add(entryId));
+    try {
+      await _gameService.removeFromLibrary(entryId);
+      if (!mounted) return;
+      setState(() {
+        _games.removeWhere((entry) => entry['id'] == entryId);
+        if (_total != null) _total = _total! - 1;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Gra została usunięta z biblioteki.')),
+      );
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Nie udało się usunąć gry: $error')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _updatingEntries.remove(entryId));
+    }
+  }
+
   void _discover() {
     if (widget.onDiscover != null) {
       widget.onDiscover!();
@@ -156,6 +196,7 @@ class LibraryScreenState extends State<LibraryScreen> {
         ? game['state'] as String
         : 'playing';
     int? rating = (game['rating'] as num?)?.toInt();
+    var removeRequested = false;
     final changes = await showModalBottomSheet<Map<String, dynamic>>(
       context: context,
       useRootNavigator: true,
@@ -292,9 +333,13 @@ class LibraryScreenState extends State<LibraryScreen> {
                   icon: const Icon(Icons.open_in_new_rounded, size: 16),
                   label: const Text('Pełne szczegóły gry'),
                 ),
-                const TextButton(
-                  onPressed: null,
-                  child: Text('Usuń z biblioteki · Wkrótce'),
+                TextButton.icon(
+                  onPressed: () {
+                    removeRequested = true;
+                    Navigator.pop(sheetContext);
+                  },
+                  icon: Icon(Icons.delete_outline_rounded, color: context.colors.rose),
+                  label: Text('Usuń z biblioteki', style: TextStyle(color: context.colors.rose)),
                 ),
               ],
             ),
@@ -302,6 +347,10 @@ class LibraryScreenState extends State<LibraryScreen> {
         ),
       ),
     );
+    if (removeRequested && mounted) {
+      await _removeEntry(game);
+      return;
+    }
     if (changes != null &&
         mounted &&
         (changes['state'] != game['state'] ||

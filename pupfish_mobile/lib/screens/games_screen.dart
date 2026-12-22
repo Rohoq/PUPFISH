@@ -18,6 +18,7 @@ class GamesScreen extends StatefulWidget {
 class _GamesScreenState extends State<GamesScreen> {
   late final _gameService = widget.gameService ?? GameService();
   final _searchController = TextEditingController();
+  final _tagController = TextEditingController();
   final _scrollController = ScrollController();
   Timer? _searchTimer;
   List<Map<String, dynamic>> _games = [];
@@ -41,6 +42,7 @@ class _GamesScreenState extends State<GamesScreen> {
       final data = await _gameService.getGames(
         page: _currentPage,
         search: _searchController.text.trim(),
+        tag: _tagController.text.trim(),
       );
       if (!mounted || revision != _revision) return;
       setState(() {
@@ -68,6 +70,7 @@ class _GamesScreenState extends State<GamesScreen> {
   void dispose() {
     _searchTimer?.cancel();
     _searchController.dispose();
+    _tagController.dispose();
     _scrollController.dispose();
     super.dispose();
   }
@@ -135,6 +138,34 @@ class _GamesScreenState extends State<GamesScreen> {
                           ),
                         ],
                       ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: _tagController,
+                    textInputAction: TextInputAction.search,
+                    onSubmitted: (_) => _search(),
+                    onChanged: (_) {
+                      _searchTimer?.cancel();
+                      _searchTimer = Timer(
+                        const Duration(milliseconds: 350),
+                        _search,
+                      );
+                    },
+                    decoration: InputDecoration(
+                      hintText: 'Filtruj po gatunku lub motywie',
+                      helperText: 'Np. RPG, fantasy, science fiction',
+                      prefixIcon: const Icon(Icons.local_offer_outlined),
+                      suffixIcon: _tagController.text.isEmpty
+                          ? null
+                          : IconButton(
+                              tooltip: 'Wyczyść filtr tagu',
+                              onPressed: () {
+                                _tagController.clear();
+                                _search();
+                              },
+                              icon: const Icon(Icons.close_rounded, size: 18),
+                            ),
                     ),
                   ),
                   const SizedBox(height: 18),

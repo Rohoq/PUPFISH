@@ -1,5 +1,6 @@
 import requests
 import hashlib
+from django.db import models
 from django.core.cache import cache
 from django.http import HttpResponse, HttpResponseRedirect
 from django.shortcuts import get_object_or_404
@@ -29,6 +30,15 @@ class GameListView(generics.ListAPIView):
 
     def filter_queryset(self, queryset):
         queryset = super().filter_queryset(queryset)
+
+        # Optional free-text filter across the same genre and theme taxonomy
+        # used by recommendation matching.
+        tag = self.request.query_params.get("tag", "").strip()
+        if tag:
+            queryset = queryset.filter(
+                models.Q(genres__name__icontains=tag)
+                | models.Q(themes__name__icontains=tag)
+            ).distinct()
 
         if self.request.query_params.get("top") == "10":
             # Only Pupfish votes determine the community ranking.

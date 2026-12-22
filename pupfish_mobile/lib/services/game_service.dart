@@ -26,10 +26,18 @@ class GameService {
   Future<List<Map<String, dynamic>>> getTopGames() async =>
       ((await _get('games/', query: {'top': '10'}))['results'] as List)
           .cast<Map<String, dynamic>>();
-  Future<Map<String, dynamic>> getGames({int page = 1, String search = ''}) =>
+  Future<Map<String, dynamic>> getGames({
+    int page = 1,
+    String search = '',
+    String tag = '',
+  }) =>
       _get(
         'games/',
-        query: {'page': '$page', if (search.isNotEmpty) 'search': search},
+        query: {
+          'page': '$page',
+          if (search.isNotEmpty) 'search': search,
+          if (tag.isNotEmpty) 'tag': tag,
+        },
       );
   Future<void> addToLibrary(int gameId) async => _client.data(
     'POST',
@@ -53,6 +61,12 @@ class GameService {
       body: changes,
     );
   }
+
+  Future<void> removeFromLibrary(int entryId) async => _client.data(
+    'DELETE',
+    Uri.parse('$baseUrl/library/$entryId/'),
+    expectedStatus: 204,
+  );
 
   Future<List<dynamic>> getGameNews(int gameId, {int count = 10}) async {
     try {
