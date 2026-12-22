@@ -243,7 +243,7 @@ export default function PostDetail() {
               </div>
 
               <p className="post-comment-content">
-                {c.content}
+                {c.comment}
               </p>
 
               {c.can_delete && (

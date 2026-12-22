@@ -300,17 +300,28 @@ export type ForumPost = {
 export type PostComment = {
   id: number
   post: number
-  content: string
+  comment: string
   username: string
   created_at: string
   can_delete: boolean
 }
 
-export const fetchPosts = () => fetchAllAuth<ForumPost>('/api/posts/')
+async function fetchAllPublic<T>(url: string): Promise<T[]> {
+  const all: T[] = []
+  const sep = url.includes('?') ? '&' : '?'
+  for (let page = 1; ; page++) {
+    const res = await fetch(apiUrl(`${url}${sep}page=${page}`))
+    if (!res.ok) throw new Error(await readError(res))
+    const data: Paged<T> = await res.json()
+    all.push(...data.results)
+    if (!data.next) return all
+  }
+}
+
+export const fetchPosts = () => fetchAllPublic<ForumPost>('/api/posts/')
 
 export async function fetchPost(id: number): Promise<ForumPost> {
-  const res = await authFetch(`/api/posts/${id}/`)
-  if (res.status === 401) throw new Error('UNAUTHORIZED')
+  const res = await fetch(apiUrl(`/api/posts/${id}/`))
   if (!res.ok) throw new Error(await readError(res))
   return res.json()
 }
@@ -329,13 +340,13 @@ export async function deletePost(id: number) {
 }
 
 export const fetchComments = async (postId: number) =>
-  (await fetchAllAuth<PostComment>(`/api/post-comments/?post=${postId}`))
+  (await fetchAllPublic<PostComment>(`/api/post-comments/?post=${postId}`))
     .filter((c) => c.post === postId)   // zabezpieczenie, gdyby widok nie filtrował
 
 export async function addComment(postId: number, content: string): Promise<PostComment> {
   const res = await authFetch('/api/post-comments/', {
     method: 'POST',
-    body: JSON.stringify({ post: postId, content }),
+    body: JSON.stringify({ post: postId, comment: content }),
   })
   if (res.status === 401) throw new Error('UNAUTHORIZED')
   if (!res.ok) throw new Error(await readError(res))

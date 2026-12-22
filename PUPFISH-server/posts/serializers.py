@@ -9,6 +9,7 @@ class PostSerializer(serializers.ModelSerializer):
 
     username = serializers.CharField(source="user.username", read_only=True)
     can_delete = serializers.SerializerMethodField()
+    comments_count = serializers.IntegerField(read_only=True)
 
     def get_can_delete(self, obj):
         request = self.context.get("request")
@@ -20,5 +21,5 @@ class PostSerializer(serializers.ModelSerializer):
     class Meta:
         model = Post
         fields = ["id", "title", "content", "game", "game_name", "user",
-                  "username", "created_at", "can_delete"]
+                  "username", "created_at", "can_delete", "comments_count"]
         read_only_fields = ["id", "user", "created_at"]

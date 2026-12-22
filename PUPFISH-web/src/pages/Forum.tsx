@@ -1,196 +1,70 @@
-import { useEffect, useState, type FormEvent } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import {
-  createPost,
-  fetchGames,
-  fetchGame,
-  isLoggedIn,
-  type Game,
-} from '../api'
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { fetchPosts, isLoggedIn, type ForumPost } from '../api'
+import { fmtDate } from '../utils'
 
-export default function NewPost() {
-  const [searchParams] = useSearchParams()
-  const gameId = searchParams.get('game')
-
-  const [q, setQ] = useState('')
-  const [results, setResults] = useState<Game[]>([])
-  const [game, setGame] = useState<Game | null>(null)
-  const [title, setTitle] = useState('')
-  const [content, setContent] = useState('')
+export default function Forum() {
+  const [posts, setPosts] = useState<ForumPost[]>([])
+  const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
-  const [busy, setBusy] = useState(false)
-  const [gameLoading, setGameLoading] = useState(!!gameId)
-
-  const navigate = useNavigate()
 
   useEffect(() => {
-    if (!isLoggedIn()) navigate('/login')
-  }, [navigate])
-
-  // Automatyczny wybór gry z jej profilu
-  useEffect(() => {
-    if (!gameId) return
-
     let cancelled = false
 
-    fetchGame(Number(gameId))
-      .then((g) => {
-        if (!cancelled) setGame(g)
+    fetchPosts()
+      .then((items) => {
+        if (!cancelled) setPosts(items)
       })
-      .catch(() => {
-        if (!cancelled) {
-          setError('Nie udało się automatycznie wybrać gry.')
-        }
+      .catch((err: unknown) => {
+        if (!cancelled) setError((err as Error).message)
       })
       .finally(() => {
-        if (!cancelled) setGameLoading(false)
+        if (!cancelled) setLoading(false)
       })
 
     return () => {
       cancelled = true
     }
-  }, [gameId])
-
-  // Wyszukiwanie gry
-  useEffect(() => {
-    const term = q.trim()
-    if (term.length < 2) return
-
-    let cancelled = false
-
-    const t = setTimeout(() => {
-      fetchGames(term)
-        .then((p) => {
-          if (!cancelled) setResults(p.results)
-        })
-        .catch((e) => {
-          if (!cancelled) setError(e.message)
-        })
-    }, 300)
-
-    return () => {
-      cancelled = true
-      clearTimeout(t)
-    }
-  }, [q])
-
-  const visibleResults =
-    q.trim().length < 2 || game ? [] : results
-
-  async function submit(e: FormEvent) {
-    e.preventDefault()
-
-    if (!game) {
-      setError('Wybierz grę, której dotyczy post')
-      return
-    }
-
-    setBusy(true)
-    setError('')
-
-    try {
-      const post = await createPost({
-        title: title.trim(),
-        content: content.trim(),
-        game: game.id,
-      })
-
-      navigate(`/dyskusje/${post.id}`)
-    } catch (err) {
-      const msg = (err as Error).message
-
-      if (msg === 'UNAUTHORIZED') {
-        navigate('/login')
-      } else {
-        setError(msg)
-      }
-
-      setBusy(false)
-    }
-  }
+  }, [])
 
   return (
     <main className="container">
-      <Link
-        to={gameId ? `/gry/${gameId}` : '/dyskusje'}
-        className="back"
-      >
-        ← Nowy post
-      </Link>
-
-      <form className="post-form" onSubmit={submit}>
-        {gameLoading ? (
-          <p className="muted">Ładowanie gry…</p>
-        ) : game ? (
-          <div className="row">
-            <strong>{game.name}</strong>
-
-            <button
-              type="button"
-              className="btn-small"
-              onClick={() => {
-                setGame(null)
-                setQ('')
-                setResults([])
-              }}
-            >
-              Zmień grę
-            </button>
-          </div>
+      <header className="forum-head">
+        <div>
+          <p className="eyebrow">Społeczność Pupfish</p>
+          <h1>Dyskusje</h1>
+          <p className="muted">Rozmawiaj o grach z innymi graczami.</p>
+        </div>
+        {isLoggedIn() ? (
+          <Link className="btn-small" to="/dyskusje/nowy">Utwórz dyskusję</Link>
         ) : (
-          <input
-            className="field"
-            placeholder="Szukaj gry…"
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-          />
+          <Link className="btn-small" to="/login">Zaloguj się, aby dodać post</Link>
         )}
+      </header>
 
-        {visibleResults.length > 0 && (
-          <div className="list">
-            {visibleResults.slice(0, 6).map((g) => (
-              <div key={g.id} className="row">
-                <strong>{g.name}</strong>
+      {loading && <p className="muted">Ładowanie dyskusji…</p>}
+      {!loading && error && <p className="error">Nie udało się pobrać dyskusji: {error}</p>}
+      {!loading && !error && posts.length === 0 && (
+        <section className="post-comments-empty">
+          <h2>Nie ma jeszcze dyskusji</h2>
+          <p className="muted">Dodaj pierwszy post i rozpocznij rozmowę o grze.</p>
+        </section>
+      )}
 
-                <button
-                  type="button"
-                  className="btn-small"
-                  onClick={() => setGame(g)}
-                >
-                  Wybierz
-                </button>
-              </div>
-            ))}
-          </div>
-        )}
-
-        <input
-          className="field"
-          placeholder="Tytuł"
-          maxLength={255}
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          required
-        />
-
-        <textarea
-          className="field"
-          rows={7}
-          placeholder="Co masz na myśli?"
-          value={content}
-          onChange={(e) => setContent(e.target.value)}
-          required
-        />
-
-        {error && <p className="error">{error}</p>}
-
-        <button
-          className="btn-small"
-          disabled={busy || gameLoading}
-        >
-          {busy ? 'Publikowanie…' : 'Opublikuj'}
-        </button>
-      </form>
+      <div className="list">
+        {posts.map((post) => (
+          <Link key={post.id} to={`/dyskusje/${post.id}`} className="post-card">
+            <div className="post-meta">
+              <span className="post-user">{post.username}</span>
+              <span className="muted">{fmtDate(post.created_at)}</span>
+            </div>
+            <h2>{post.title}</h2>
+            <p className="muted">Gra: {post.game_name}</p>
+            <p className="post-excerpt">{post.content}</p>
+            <span className="post-link">{post.comments_count} komentarzy · Otwórz dyskusję →</span>
+          </Link>
+        ))}
+      </div>
     </main>
   )
 }

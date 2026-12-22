@@ -1,3 +1,4 @@
+from django.db.models import Count
 from rest_framework import viewsets
 from api.permissions import IsOwnerOrReadOnly
 from .models import Post
@@ -10,7 +11,9 @@ class PostViewSet(viewsets.ModelViewSet):
     permission_classes = [IsOwnerOrReadOnly]
 
     def get_queryset(self):
-        qs = Post.objects.select_related("user", "game").all()
+        qs = Post.objects.select_related("user", "game").annotate(
+            comments_count=Count("postcomment")
+        )
         game_id = self.request.query_params.get("game")
         if game_id:
             try:
