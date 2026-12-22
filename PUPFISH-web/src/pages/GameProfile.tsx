@@ -5,6 +5,7 @@ import {
   fetchGamePlatforms,
   fetchGameNews,
   fetchGamePosts,
+  fetchComments,
   fetchLibrary,
   addToLibrary,
   isLoggedIn,
@@ -13,6 +14,7 @@ import {
   type GamePlatform,
   type SteamNews,
   type ForumPost,
+  type PostComment,
 } from '../api'
 import { fmt10 } from '../utils'
 
@@ -21,11 +23,13 @@ type DiscussionPost = {
   id: string
   source: 'Steam' | 'Pupfish'
   author: string
+  authorId?: number
   title: string
   content: string
   date: number
   url?: string
   commentsCount?: number
+  recentComments?: PostComment[]
 }
 
 // Usuwanie HTML i BBCode z treści Steam
@@ -86,6 +90,7 @@ function mapPupfishPost(post: ForumPost): DiscussionPost {
     id: `pupfish-${post.id}`,
     source: 'Pupfish',
     author: post.username,
+    authorId: post.user,
     title: post.title,
     content: post.content,
     date: new Date(post.created_at).getTime(),
@@ -116,14 +121,26 @@ function DiscussionCard({ post }: { post: DiscussionPost }) {
           </svg>
         </div>
 
-        <strong>{post.author}</strong>
+        {post.source === 'Pupfish' && post.authorId ? (
+          <Link className="game-post-author" to={`/profil/${post.authorId}`} onClick={(event) => event.stopPropagation()}>
+            {post.author}
+          </Link>
+        ) : (
+          <strong>{post.author}</strong>
+        )}
 
         <span className="muted game-post-date">
           {new Date(post.date).toLocaleDateString('pl-PL')}
         </span>
       </div>
 
-      <h3>{post.title}</h3>
+      {post.url ? (
+        post.source === 'Steam' ? (
+          <a className="game-post-title-link" href={post.url} target="_blank" rel="noopener noreferrer" onClick={(event) => event.stopPropagation()}>{post.title}</a>
+        ) : (
+          <Link className="game-post-title-link" to={post.url} onClick={(event) => event.stopPropagation()}>{post.title}</Link>
+        )
+      ) : <h3>{post.title}</h3>}
 
       {post.content && (
         <p className="game-post-preview">
@@ -149,38 +166,24 @@ function DiscussionCard({ post }: { post: DiscussionPost }) {
         )}
       </div>
 
+      {post.recentComments && post.recentComments.length > 0 && (
+        <div className="game-post-comments">
+          {post.recentComments.map((comment) => (
+            <div className="game-post-comment" key={comment.id}>
+              <Link to={`/profil/${comment.user}`} onClick={(event) => event.stopPropagation()}>{comment.username}</Link>
+              <p>{comment.comment}</p>
+            </div>
+          ))}
+        </div>
+      )}
+
       <div className="game-post-source">
         Źródło: {post.source}
       </div>
     </>
   )
 
-  if (post.source === 'Pupfish' && post.url) {
-    return (
-      <Link to={post.url} className="game-post-card">
-        {body}
-      </Link>
-    )
-  }
-
-  if (post.url) {
-    return (
-      <a
-        href={post.url}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="game-post-card"
-      >
-        {body}
-      </a>
-    )
-  }
-
-  return (
-    <article className="game-post-card">
-      {body}
-    </article>
-  )
+  return <article className="game-post-card">{body}</article>
 }
 
 export default function GameProfile() {
@@ -325,9 +328,7 @@ export default function GameProfile() {
       const [steamResult, pupfishResult] =
         await Promise.allSettled([
           fetchGameNews(Number(id), 10),
-          logged
-            ? fetchGamePosts(Number(id))
-            : Promise.resolve([] as ForumPost[]),
+          fetchGamePosts(Number(id)),
         ])
 
       if (cancelled) return
@@ -339,7 +340,12 @@ export default function GameProfile() {
 
       const pupfishPosts =
         pupfishResult.status === 'fulfilled'
-          ? pupfishResult.value.map(mapPupfishPost)
+          ? await Promise.all(pupfishResult.value.slice(0, 10).map(async (post) => {
+              const comments = post.comments_count > 0
+                ? await fetchComments(post.id).catch(() => [] as PostComment[])
+                : []
+              return { ...mapPupfishPost(post), recentComments: comments.slice(-3) }
+            }))
           : []
 
       // Wszystkie posty od najnowszych
@@ -347,6 +353,8 @@ export default function GameProfile() {
         ...steamPosts,
         ...pupfishPosts,
       ].sort((a, b) => b.date - a.date)
+
+      if (cancelled) return
 
       setDiscussionResult({
         gameId: id,
@@ -569,14 +577,6 @@ export default function GameProfile() {
           </p>
         )}
 
-        {!logged && (
-          <p className="muted">
-            <Link to="/login" className="back-home">
-              Zaloguj się
-            </Link>
-            {' '}aby zobaczyć posty Pupfish i dołączyć do dyskusji.
-          </p>
-        )}
 
         {discussionsLoading ? (
           <div className="game-discussions-empty">
@@ -606,13 +606,23 @@ export default function GameProfile() {
             </Link>
           </div>
         ) : (
-          <div className="game-posts-list">
-            {posts.map((post) => (
-              <DiscussionCard
-                key={post.id}
-                post={post}
-              />
-            ))}
+          <div className="game-discussion-groups">
+            {posts.some((post) => post.source === 'Pupfish') && (
+              <section>
+                <h3>Dyskusje społeczności</h3>
+                <div className="game-posts-list">
+                  {posts.filter((post) => post.source === 'Pupfish').map((post) => <DiscussionCard key={post.id} post={post} />)}
+                </div>
+              </section>
+            )}
+            {posts.some((post) => post.source === 'Steam') && (
+              <section>
+                <h3>Aktualności Steam</h3>
+                <div className="game-posts-list">
+                  {posts.filter((post) => post.source === 'Steam').map((post) => <DiscussionCard key={post.id} post={post} />)}
+                </div>
+              </section>
+            )}
           </div>
         )}
       </section>

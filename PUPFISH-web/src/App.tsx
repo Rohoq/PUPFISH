@@ -14,6 +14,7 @@ import Register from './pages/Register'
 import Achievements from './pages/Achievements'
 import GameProfile from './pages/GameProfile'
 import PasswordResetRequest from './pages/PasswordResetRequest'
+import UserProfile from './pages/UserProfile'
 
 export default function App() {
   return (
@@ -28,6 +29,7 @@ export default function App() {
         <Route path="/biblioteka" element={<Library />} />
         <Route path="/osiagniecia" element={<Achievements />} />
         <Route path="/profil" element={<Profile />} />
+        <Route path="/profil/:id" element={<UserProfile />} />
         <Route path="/znajomi" element={<Friends />} />
         <Route path="/gry/:id" element={<GameProfile />} />
       </Route>

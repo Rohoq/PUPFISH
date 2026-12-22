@@ -214,6 +214,15 @@ export async function fetchGames(
     is_self: boolean
     friendship: null | { status: 'pending' | 'accepted'; direction: 'incoming' | 'outgoing' }
   }
+
+export async function fetchUserProfile(id: number): Promise<Profile> {
+  const res = await fetch(apiUrl(`/api/users/${id}/`))
+  if (!res.ok) throw new Error(await readError(res))
+  return res.json()
+}
+
+export const fetchUserLibrary = (id: number) =>
+  fetchAllPublic<LibraryEntry>(`/api/users/${id}/library/`)
   
   export type UserSummary = { id: number; username: string }
   
@@ -295,12 +304,14 @@ export type ForumPost = {
   created_at: string
   can_delete: boolean
   comments_count: number
+  user: number
 }
 
 export type PostComment = {
   id: number
   post: number
   comment: string
+  user: number
   username: string
   created_at: string
   can_delete: boolean
@@ -460,7 +471,7 @@ export async function fetchGamePlatforms(gameId: number): Promise<GamePlatform[]
 }
 
 export const fetchGamePosts = (gameId: number) =>
-  fetchAllAuth<ForumPost>(`/api/posts/?game=${gameId}`)
+  fetchAllPublic<ForumPost>(`/api/posts/?game=${gameId}`)
 
 // ---------- posty ze Steam ----------
 

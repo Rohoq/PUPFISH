@@ -173,7 +173,7 @@ export default function PostDetail() {
         <div className="game-post-header">
           <UserIcon />
 
-          <strong>{post.username}</strong>
+          <Link className="game-post-author" to={`/profil/${post.user}`}>{post.username}</Link>
 
           <span className="muted game-post-date">
             {fmtDate(post.created_at)}
@@ -235,7 +235,7 @@ export default function PostDetail() {
               <div className="game-post-header">
                 <UserIcon />
 
-                <strong>{c.username}</strong>
+                <Link className="game-post-author" to={`/profil/${c.user}`}>{c.username}</Link>
 
                 <span className="muted game-post-date">
                   {fmtDate(c.created_at)}

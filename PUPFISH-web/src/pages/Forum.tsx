@@ -53,16 +53,16 @@ export default function Forum() {
 
       <div className="list">
         {posts.map((post) => (
-          <Link key={post.id} to={`/dyskusje/${post.id}`} className="post-card">
+          <article key={post.id} className="post-card">
             <div className="post-meta">
-              <span className="post-user">{post.username}</span>
+              <Link to={`/profil/${post.user}`} className="post-user">{post.username}</Link>
               <span className="muted">{fmtDate(post.created_at)}</span>
             </div>
-            <h2>{post.title}</h2>
+            <Link to={`/dyskusje/${post.id}`} className="forum-post-title"><h2>{post.title}</h2></Link>
             <p className="muted">Gra: {post.game_name}</p>
             <p className="post-excerpt">{post.content}</p>
-            <span className="post-link">{post.comments_count} komentarzy · Otwórz dyskusję →</span>
-          </Link>
+            <Link to={`/dyskusje/${post.id}`} className="post-link">{post.comments_count} komentarzy · Otwórz dyskusję →</Link>
+          </article>
         ))}
       </div>
     </main>
