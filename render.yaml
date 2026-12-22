@@ -20,9 +20,13 @@ services:
         sync: false
       - key: CLIENT_SECRET
         sync: false
-      - key: RESEND_API_KEY
+      - key: GMAIL_CLIENT_ID
         sync: false
-      - key: RESEND_FROM_EMAIL
+      - key: GMAIL_CLIENT_SECRET
+        sync: false
+      - key: GMAIL_REFRESH_TOKEN
+        sync: false
+      - key: GMAIL_SENDER
         sync: false
       - key: PASSWORD_RESET_URL
         value: https://pupfish.onrender.com/reset-password/

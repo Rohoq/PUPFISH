@@ -1,8 +1,10 @@
 """Password reset requests and confirmation using Django's signed reset tokens."""
 import hashlib
 import logging
+import base64
 from urllib.parse import urlencode
 
+import requests
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.auth.password_validation import validate_password
@@ -48,9 +50,9 @@ class PasswordResetConfirmSerializer(serializers.Serializer):
 
 
 def _send_reset_email(user):
-    sender = settings.DEFAULT_FROM_EMAIL
-    if not settings.EMAIL_HOST_USER or not settings.EMAIL_HOST_PASSWORD or not sender:
-        logger.error("Password reset email is not configured: Gmail SMTP settings are missing.")
+    sender = settings.GMAIL_SENDER
+    if not all((settings.GMAIL_CLIENT_ID, settings.GMAIL_CLIENT_SECRET, settings.GMAIL_REFRESH_TOKEN, sender)):
+        logger.error("Password reset email is not configured: Gmail API OAuth settings are missing.")
         return
 
     uid = urlsafe_base64_encode(force_bytes(user.pk))
@@ -79,9 +81,28 @@ def _send_reset_email(user):
             to=[user.email],
         )
         message.attach_alternative(html, "text/html")
-        message.send(fail_silently=False)
-    except Exception:
-        logger.exception("Gmail SMTP failed to send a password reset email.")
+        raw_message = base64.urlsafe_b64encode(message.message().as_bytes()).decode("ascii")
+        token_response = requests.post(
+            "https://oauth2.googleapis.com/token",
+            data={
+                "client_id": settings.GMAIL_CLIENT_ID,
+                "client_secret": settings.GMAIL_CLIENT_SECRET,
+                "refresh_token": settings.GMAIL_REFRESH_TOKEN,
+                "grant_type": "refresh_token",
+            },
+            timeout=10,
+        )
+        token_response.raise_for_status()
+        access_token = token_response.json()["access_token"]
+        send_response = requests.post(
+            "https://gmail.googleapis.com/gmail/v1/users/me/messages/send",
+            headers={"Authorization": f"Bearer {access_token}"},
+            json={"raw": raw_message},
+            timeout=10,
+        )
+        send_response.raise_for_status()
+    except (requests.RequestException, KeyError, ValueError):
+        logger.exception("Gmail API failed to send a password reset email.")
 
 
 class PasswordResetRequestView(APIView):

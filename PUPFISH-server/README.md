@@ -2,14 +2,12 @@
 
 ## Reset hasła
 
-API wysyła wiadomości resetujące przez Gmail SMTP. W środowisku serwera ustaw:
+API wysyła wiadomości resetujące przez Gmail API (HTTPS/OAuth). W środowisku serwera ustaw:
 
-- `EMAIL_HOST` — host SMTP; dla Gmaila `smtp.gmail.com`.
-- `EMAIL_PORT` — port SMTP; dla Gmaila `587`.
-- `EMAIL_USE_TLS` — `True`.
-- `EMAIL_HOST_USER` — adres konta Gmail używanego do wysyłki.
-- `EMAIL_HOST_PASSWORD` — hasło aplikacji Google, nie zwykłe hasło do konta.
-- `DEFAULT_FROM_EMAIL` — adres nadawcy; ustaw taki sam jak `EMAIL_HOST_USER`.
+- `GMAIL_CLIENT_ID` — identyfikator klienta OAuth z Google Cloud.
+- `GMAIL_CLIENT_SECRET` — sekret klienta OAuth z Google Cloud.
+- `GMAIL_REFRESH_TOKEN` — refresh token wygenerowany po zgodzie na zakres `gmail.send`.
+- `GMAIL_SENDER` — adres konta Gmail, które autoryzowało wysyłkę.
 - `PASSWORD_RESET_URL` — opcjonalny adres strony formularza; domyślnie `https://pupfish.onrender.com/reset-password/`.
 
 Link resetujący jest jednorazowy i ważny przez godzinę. API zwraca taką samą
