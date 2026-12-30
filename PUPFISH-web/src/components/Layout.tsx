@@ -7,6 +7,7 @@ const links = [
   { to: '/rankingi', label: 'Rankingi' },
   { to: '/biblioteka', label: 'Biblioteka' },
   { to: '/osiagniecia', label: 'Osiągnięcia' },
+  { to: '/aplikacja-mobilna', label: 'Aplikacja mobilna' },
 ]
 
 export default function Layout() {

@@ -15,6 +15,7 @@ import Achievements from './pages/Achievements'
 import GameProfile from './pages/GameProfile'
 import PasswordResetRequest from './pages/PasswordResetRequest'
 import UserProfile from './pages/UserProfile'
+import MobileApp from './pages/MobileApp'
 
 export default function App() {
   return (
@@ -22,6 +23,7 @@ export default function App() {
       <Route element={<Layout />}>
         <Route path="/" element={<Home />} />
         <Route path="/odkrywaj" element={<Discover />} />
+        <Route path="/aplikacja-mobilna" element={<MobileApp />} />
         <Route path="/dyskusje" element={<Forum />} />
         <Route path="/dyskusje/nowy" element={<NewPost />} />
         <Route path="/dyskusje/:id" element={<PostDetail />} />

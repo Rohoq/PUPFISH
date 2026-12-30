@@ -46,6 +46,15 @@ a.btn-small { display: inline-block; text-decoration: none; }
 
 .home-title { font-size: 40px; margin: 4px 0 8px; color: #0e7490; line-height: 1.1; }
 
+.mobile-app-title { margin: 4px 0 20px; color: #0e7490; }
+.mobile-app-card { display: flex; align-items: center; gap: 16px; max-width: 620px; padding: 20px; background: #fff; border: 1px solid #e5e7eb; border-radius: 16px; }
+.mobile-app-icon { display: grid; place-items: center; width: 56px; height: 56px; flex: 0 0 auto; border-radius: 16px; background: #e0f7ef; font-size: 30px; }
+.mobile-app-icon img { width: 44px; height: 44px; object-fit: contain; }
+.mobile-app-copy { flex: 1; min-width: 0; }
+.mobile-app-copy h2 { margin: 0 0 4px; color: #134e4a; }
+.mobile-app-copy p { margin: 0; }
+.mobile-app-download { flex: 0 0 auto; text-align: center; }
+
 .hero { padding: 40px 32px; background-size: cover; background-position: center; position: relative; overflow: hidden; }
 .hero h2 { font-size: 34px; line-height: 1.15; margin: 16px 0 10px; max-width: 460px; }
 .hero p { margin: 0 0 12px; opacity: .9; }
@@ -447,4 +456,84 @@ textarea.field { resize: vertical; }
   .post-detail-title { font-size: 21px; }
   .post-comment-card { padding: 16px; }
   .post-comment-form { padding: 16px; }
+}
+
+/* ukĹ‚ad na telefonach */
+@media (max-width: 650px) {
+  .container { padding: 16px; }
+
+  .topnav {
+    flex-wrap: wrap;
+    gap: 4px;
+    padding-inline: 12px;
+    align-items: center;
+  }
+
+  .topnav .logo { flex: 0 0 auto; }
+  .topnav > a:not(.nav-profile) {
+    flex: 1 1 auto;
+    padding: 8px 10px;
+    text-align: center;
+    white-space: nowrap;
+  }
+  .topnav .nav-profile { margin-left: 0; }
+
+  .rec-grid { grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); }
+  .mobile-app-card { flex-wrap: wrap; padding: 16px; }
+  .mobile-app-copy { flex-basis: calc(100% - 72px); }
+  .mobile-app-download { width: 100%; box-sizing: border-box; }
+}
+
+@media (max-width: 600px) {
+  .library-stats,
+  .profile-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+  .grid,
+  .user-library-grid { grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr)); }
+
+  .library-progress-head,
+  .achievement-title,
+  .game-post-footer,
+  .post-detail-footer,
+  .post-comment-actions {
+    flex-wrap: wrap;
+  }
+
+  .achievements-summary-head { flex-wrap: wrap; gap: 10px; }
+  .achievements-percentage { margin-left: auto; }
+  .achievement-card { align-items: flex-start; }
+  .rank-row { gap: 8px; padding: 10px; }
+  .favorite-overlay { padding: 12px; }
+  .favorite-modal { padding: 18px; }
+}
+
+/* boczna nawigacja dla tabletĂłw i wÄ™ĹĽszych laptopĂłw */
+@media (max-width: 900px) {
+  .topnav {
+    position: fixed;
+    inset: 0 auto 0 0;
+    box-sizing: border-box;
+    width: 130px;
+    height: 100vh;
+    height: 100dvh;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: 8px;
+    padding: 16px 12px;
+    overflow-y: auto;
+    border-right: 1px solid #e5e7eb;
+    border-bottom: 0;
+  }
+
+  .topnav .logo { margin-bottom: 8px; }
+  .topnav > a:not(.nav-profile) {
+    flex: 0 0 auto;
+    text-align: left;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .topnav .nav-profile { margin: 8px 0 0; align-self: flex-start; }
+  .topnav > a:not(.nav-profile) { padding-inline: 10px; }
+  .container { margin-left: 150px; margin-right: 0; }
 }
